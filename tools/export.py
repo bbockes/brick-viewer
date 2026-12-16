@@ -16,6 +16,9 @@ used = collections.Counter(map(key, pl))
 over = [k for k, n in used.items() if n > inv.get(k, {"qty": 0})["qty"]]
 assert not over, over
 bad, dirs, b = check_order.run("model.ldr"); assert not bad, bad
+from brickscape import validate as V
+nbr = collections.defaultdict(set)
+for i, j in V.connections(b)[0]: nbr[i].add(j); nbr[j].add(i)
 import security
 _, seat, weak = security.run("model.ldr"); assert not seat and not weak, (seat, weak)
 steps = json.load(open("steps.json")); order = sorted({p.step for p in pl})
@@ -57,9 +60,16 @@ def mesh(ref):
 refs = sorted({key(p)[0] for p in pl}); lots = sorted(used, key=lambda k: (k[1], k[0]))
 col = {k[1]: {"name": inv[k]["color_name"], "rgba": server.color_rgba(k[1])} for k in lots}
 PREF = ("above", "below", "front", "back", "right", "left")
+DV = {"above": (0, -1, 0), "below": (0, 1, 0), "front": (0, 0, -1), "back": (0, 0, 1), "right": (1, 0, 0), "left": (-1, 0, 0)}
+way = [next(d for d in PREF if d in dirs[i]) for i in range(len(pl))]
+def under(i):
+    """Earlier parts this one attaches to, on the far side of its way in (what it is pulled away from)."""
+    o = np.array(b.pieces[i].M[:3]); v = np.array(DV[way[i]])
+    earlier = [j for j in nbr[i] if (b.pieces[j].step, j) < (b.pieces[i].step, i)]
+    return sorted(j for j in earlier if (np.array(b.pieces[j].M[:3]) - o) @ v < -1) or sorted(earlier)
 data = {"meta": {k: meta[k] for k in ("title", "subtitle", "key") if k in meta}, "scale": 50, "meshes": {r: mesh(r + ".dat") for r in refs}, "colors": col, "steps": steps,
         "lots": [{"part": k[0], "color": k[1], "qty": used[k], "have": inv[k]["qty"], "name": inv[k]["name"], "bl": inv[k]["bricklink"]} for k in lots],
-        "pieces": [{"l": lots.index(key(p)), "s": order.index(p.step), "d": next(d for d in PREF if d in dirs[i]),
+        "pieces": [{"l": lots.index(key(p)), "s": order.index(p.step), "d": way[i], "u": under(i),
                     "m": [round(float(v), 4) for v in (*p.pos, *p.rot.flatten())]} for i, p in enumerate(pl)]}
 json.dump(data, open("model.json", "w"), separators=(",", ":"))
 print("pieces", len(pl), "lots", len(lots), "steps", len(steps), "model.json KB", os.path.getsize("model.json") // 1024)
