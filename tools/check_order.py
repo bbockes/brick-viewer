@@ -3,16 +3,18 @@ import sys, numpy as np, check
 from brickscape import validate as V
 from brickscape.core import geom
 DIRS = {"above": (0,-1,0), "below": (0,1,0), "front": (0,0,-1), "back": (0,0,1), "right": (1,0,0), "left": (-1,0,0)}
+SLIDERS = {"32062", "4274", "2780", "32002", "6558"}   # axles and pins whose length runs along local x
+REACH = 190   # how far a part travels to be clear: about ten studs, room for a hand
 def along_axle(b, i, j, d, joined):
-    """Axle sliding along its own hole (either part may be the one that moves)."""
+    """Axle or pin sliding along its own hole (either part may be the one that moves)."""
     if (min(i, j), max(i, j)) not in joined: return False
     for k in (i, j):
-        if b.pieces[k].part == "32062": return abs(np.array(b.pieces[k].M[3:]).reshape(3, 3)[:, 0] @ d) > .999
+        if b.pieces[k].part in SLIDERS: return abs(np.array(b.pieces[k].M[3:]).reshape(3, 3)[:, 0] @ d) > .999
     return False
 clipped = set()
 def path_free(b, i, placed, d, boxes, joined):
     c, h, R = boxes[i]; d = np.array(d, float)
-    for t in (5, 9, 14, 20, 28, 40, 55, 75, 100, 140, 190, 260, 340, 440):
+    for t in (5, 9, 14, 20, 28, 40, 55, 75, 100, 140, REACH):
         for j in placed:
             q, p = b.pieces[j], b.pieces[i]
             lo, hi = np.array(p.lo) + d*t, np.array(p.hi) + d*t

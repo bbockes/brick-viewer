@@ -1,0 +1,1202 @@
+[
+{
+"part": "2412b",
+"color": 4,
+"color_name": "Red",
+"qty": 2,
+"name": "Tile, Modified 1 x 2 Grille with Bottom Groove",
+"bricklink": "2412b"
+},
+{
+"part": "2431",
+"color": 0,
+"color_name": "Black",
+"qty": 3,
+"name": "Tile 1 x 4",
+"bricklink": "2431"
+},
+{
+"part": "2432",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 2,
+"name": "Tile, Modified 1 x 2 with Bar Handle",
+"bricklink": "2432"
+},
+{
+"part": "2540",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 4,
+"name": "Plate, Modified 1 x 2 with Bar Handle on Side - Free Ends",
+"bricklink": "2540"
+},
+{
+"part": "2555",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 20,
+"name": "Tile, Modified 1 x 1 with Clip",
+"bricklink": "2555"
+},
+{
+"part": "2569",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Antenna Whip 8H",
+"bricklink": "2569"
+},
+{
+"part": "2654",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 7,
+"name": "Plate, Round 2 x 2 with Rounded Bottom (Boat Stud)",
+"bricklink": "2654"
+},
+{
+"part": "2723",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Technic, Disk 3 x 3",
+"bricklink": "2723"
+},
+{
+"part": "2730",
+"color": 15,
+"color_name": "White",
+"qty": 2,
+"name": "Technic, Brick 1 x 10 with Holes",
+"bricklink": "2730"
+},
+{
+"part": "2780",
+"color": 0,
+"color_name": "Black",
+"qty": 9,
+"name": "Technic, Pin with Short Friction Ridges",
+"bricklink": "2780"
+},
+{
+"part": "2877",
+"color": 14,
+"color_name": "Yellow",
+"qty": 1,
+"name": "Brick, Modified 1 x 2 with Grille / Fluted Profile",
+"bricklink": "2877"
+},
+{
+"part": "3001",
+"color": 1,
+"color_name": "Blue",
+"qty": 1,
+"name": "Brick 2 x 4",
+"bricklink": "3001"
+},
+{
+"part": "3001",
+"color": 4,
+"color_name": "Red",
+"qty": 1,
+"name": "Brick 2 x 4",
+"bricklink": "3001"
+},
+{
+"part": "3003",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 2,
+"name": "Brick 2 x 2",
+"bricklink": "3003"
+},
+{
+"part": "30031",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 1,
+"name": "Minifigure, Utensil Handlebars",
+"bricklink": "30031"
+},
+{
+"part": "30033",
+"color": 15,
+"color_name": "White",
+"qty": 2,
+"name": "Plate, Modified 2 x 2 with Bar Frame Octagonal",
+"bricklink": "30033"
+},
+{
+"part": "3004",
+"color": 15,
+"color_name": "White",
+"qty": 2,
+"name": "Brick 1 x 2",
+"bricklink": "3004"
+},
+{
+"part": "3008",
+"color": 4,
+"color_name": "Red",
+"qty": 2,
+"name": "Brick 1 x 8",
+"bricklink": "3008"
+},
+{
+"part": "3009",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 3,
+"name": "Brick 1 x 6",
+"bricklink": "3009"
+},
+{
+"part": "3010",
+"color": 0,
+"color_name": "Black",
+"qty": 4,
+"name": "Brick 1 x 4",
+"bricklink": "3010"
+},
+{
+"part": "3020",
+"color": 14,
+"color_name": "Yellow",
+"qty": 2,
+"name": "Plate 2 x 4",
+"bricklink": "3020"
+},
+{
+"part": "3021",
+"color": 4,
+"color_name": "Red",
+"qty": 2,
+"name": "Plate 2 x 3",
+"bricklink": "3021"
+},
+{
+"part": "3021",
+"color": 15,
+"color_name": "White",
+"qty": 1,
+"name": "Plate 2 x 3",
+"bricklink": "3021"
+},
+{
+"part": "3023",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Plate 1 x 2",
+"bricklink": "3023"
+},
+{
+"part": "3023",
+"color": 4,
+"color_name": "Red",
+"qty": 4,
+"name": "Plate 1 x 2",
+"bricklink": "3023"
+},
+{
+"part": "30236",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 2,
+"name": "Brick, Modified 1 x 2 with Bar Handle on Side",
+"bricklink": "30236"
+},
+{
+"part": "3024",
+"color": 33,
+"color_name": "Trans-Dark Blue",
+"qty": 2,
+"name": "Plate 1 x 1",
+"bricklink": "3024"
+},
+{
+"part": "3024",
+"color": 36,
+"color_name": "Trans-Red",
+"qty": 2,
+"name": "Plate 1 x 1",
+"bricklink": "3024"
+},
+{
+"part": "3033",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Plate 6 x 10",
+"bricklink": "3033"
+},
+{
+"part": "3034",
+"color": 15,
+"color_name": "White",
+"qty": 3,
+"name": "Plate 2 x 8",
+"bricklink": "3034"
+},
+{
+"part": "3035",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Plate 4 x 8",
+"bricklink": "3035"
+},
+{
+"part": "30350c",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Tile, Modified 2 x 3 with 2 U Clips",
+"bricklink": "30350c"
+},
+{
+"part": "30355",
+"color": 15,
+"color_name": "White",
+"qty": 1,
+"name": "Wedge, Plate 12 x 6 Left",
+"bricklink": "30355"
+},
+{
+"part": "30356",
+"color": 15,
+"color_name": "White",
+"qty": 1,
+"name": "Wedge, Plate 12 x 6 Right",
+"bricklink": "30356"
+},
+{
+"part": "3036",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Plate 6 x 8",
+"bricklink": "3036"
+},
+{
+"part": "30360",
+"color": 15,
+"color_name": "White",
+"qty": 2,
+"name": "Cylinder 3 x 6 x 2 2/3 Horizontal - Round Connections Between Interior Studs",
+"bricklink": "30360"
+},
+{
+"part": "30360",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Cylinder 3 x 6 x 2 2/3 Horizontal - Round Connections Between Interior Studs",
+"bricklink": "30360"
+},
+{
+"part": "30383",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Hinge Plate 1 x 2 Locking with 1 Finger on Top",
+"bricklink": "30383"
+},
+{
+"part": "3039",
+"color": 15,
+"color_name": "White",
+"qty": 4,
+"name": "Slope 45 2 x 2",
+"bricklink": "3039"
+},
+{
+"part": "3040b",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Slope 45 2 x 1",
+"bricklink": "3040"
+},
+{
+"part": "3040b",
+"color": 15,
+"color_name": "White",
+"qty": 2,
+"name": "Slope 45 2 x 1",
+"bricklink": "3040"
+},
+{
+"part": "30414",
+"color": 15,
+"color_name": "White",
+"qty": 1,
+"name": "Brick, Modified 1 x 4 with Studs on Side",
+"bricklink": "30414"
+},
+{
+"part": "30414",
+"color": 4,
+"color_name": "Red",
+"qty": 1,
+"name": "Brick, Modified 1 x 4 with Studs on Side",
+"bricklink": "30414"
+},
+{
+"part": "3045",
+"color": 15,
+"color_name": "White",
+"qty": 2,
+"name": "Slope 45 2 x 2 Double Convex Corner",
+"bricklink": "3045"
+},
+{
+"part": "30553",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Hinge Cylinder 1 x 2 Locking with 2 Fingers and Axle Hole on Ends with Slots",
+"bricklink": "30553"
+},
+{
+"part": "3069b",
+"color": 82,
+"color_name": "Metallic Gold",
+"qty": 3,
+"name": "Tile 1 x 2 - (Undetermined Version)",
+"bricklink": "3069"
+},
+{
+"part": "3069b",
+"color": 33,
+"color_name": "Trans-Dark Blue",
+"qty": 2,
+"name": "Tile 1 x 2 - (Undetermined Version)",
+"bricklink": "3069"
+},
+{
+"part": "3069b",
+"color": 14,
+"color_name": "Yellow",
+"qty": 1,
+"name": "Tile 1 x 2 - (Undetermined Version)",
+"bricklink": "3069"
+},
+{
+"part": "3069b",
+"color": 36,
+"color_name": "Trans-Red",
+"qty": 2,
+"name": "Tile 1 x 2 - (Undetermined Version)",
+"bricklink": "3069"
+},
+{
+"part": "3069b",
+"color": 15,
+"color_name": "White",
+"qty": 1,
+"name": "Tile 1 x 2 - (Undetermined Version)",
+"bricklink": "3069"
+},
+{
+"part": "3070b",
+"color": 34,
+"color_name": "Trans-Green",
+"qty": 2,
+"name": "Tile 1 x 1",
+"bricklink": "3070"
+},
+{
+"part": "32002",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 4,
+"name": "Technic, Pin 3/4",
+"bricklink": "32002"
+},
+{
+"part": "32028",
+"color": 15,
+"color_name": "White",
+"qty": 2,
+"name": "Plate, Modified 1 x 2 with Door Rail",
+"bricklink": "32028"
+},
+{
+"part": "32028",
+"color": 0,
+"color_name": "Black",
+"qty": 4,
+"name": "Plate, Modified 1 x 2 with Door Rail",
+"bricklink": "32028"
+},
+{
+"part": "32034",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Technic, Axle and Pin Connector Angled #2 - 180 degrees",
+"bricklink": "32034"
+},
+{
+"part": "32039",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Technic, Axle Connector with Axle Hole",
+"bricklink": "32039"
+},
+{
+"part": "32062",
+"color": 4,
+"color_name": "Red",
+"qty": 8,
+"name": "Technic, Axle  2L Notched",
+"bricklink": "32062"
+},
+{
+"part": "32064b",
+"color": 4,
+"color_name": "Red",
+"qty": 2,
+"name": "Technic, Brick 1 x 2 with Axle Hole (x Shape)",
+"bricklink": "32064b"
+},
+{
+"part": "32064b",
+"color": 1,
+"color_name": "Blue",
+"qty": 2,
+"name": "Technic, Brick 1 x 2 with Axle Hole (x Shape)",
+"bricklink": "32064b"
+},
+{
+"part": "32138",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Technic, Pin Double with Axle Hole",
+"bricklink": "32138"
+},
+{
+"part": "3460",
+"color": 15,
+"color_name": "White",
+"qty": 2,
+"name": "Plate 1 x 8",
+"bricklink": "3460"
+},
+{
+"part": "3623",
+"color": 1,
+"color_name": "Blue",
+"qty": 2,
+"name": "Plate 1 x 3",
+"bricklink": "3623"
+},
+{
+"part": "3660",
+"color": 0,
+"color_name": "Black",
+"qty": 7,
+"name": "Slope, Inverted 45 2 x 2 with Flat Bottom Pin",
+"bricklink": "3660"
+},
+{
+"part": "3666",
+"color": 0,
+"color_name": "Black",
+"qty": 8,
+"name": "Plate 1 x 6",
+"bricklink": "3666"
+},
+{
+"part": "3676",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Slope, Inverted 45 2 x 2 Double Convex",
+"bricklink": "3676"
+},
+{
+"part": "3678b",
+"color": 15,
+"color_name": "White",
+"qty": 1,
+"name": "Slope 65 2 x 2 x 2 with Bottom Tube",
+"bricklink": "3678b"
+},
+{
+"part": "3700",
+"color": 71,
+"color_name": "Light Bluish Gray",
+"qty": 1,
+"name": "Technic, Brick 1 x 2 with Hole",
+"bricklink": "3700"
+},
+{
+"part": "3701",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 2,
+"name": "Technic, Brick 1 x 4 with Holes",
+"bricklink": "3701"
+},
+{
+"part": "3710",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 1,
+"name": "Plate 1 x 4",
+"bricklink": "3710"
+},
+{
+"part": "3710",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Plate 1 x 4",
+"bricklink": "3710"
+},
+{
+"part": "3795",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 4,
+"name": "Plate 2 x 6",
+"bricklink": "3795"
+},
+{
+"part": "3821",
+"color": 14,
+"color_name": "Yellow",
+"qty": 1,
+"name": "Door 1 x 3 x 1 Right",
+"bricklink": "3821"
+},
+{
+"part": "3822",
+"color": 14,
+"color_name": "Yellow",
+"qty": 1,
+"name": "Door 1 x 3 x 1 Left",
+"bricklink": "3822"
+},
+{
+"part": "3829c01",
+"color": 71,
+"color_name": "Light Bluish Gray",
+"qty": 1,
+"name": "Vehicle, Steering Stand 1 x 2 with Black Steering Wheel",
+"bricklink": "3829c01"
+},
+{
+"part": "3937",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Hinge Brick 1 x 2 Base",
+"bricklink": "3937"
+},
+{
+"part": "3937",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 1,
+"name": "Hinge Brick 1 x 2 Base",
+"bricklink": "3937"
+},
+{
+"part": "3938",
+"color": 71,
+"color_name": "Light Bluish Gray",
+"qty": 1,
+"name": "Hinge Brick 1 x 2 Top Plate",
+"bricklink": "3938"
+},
+{
+"part": "3941",
+"color": 38,
+"color_name": "Trans-Neon Orange",
+"qty": 2,
+"name": "Brick, Round 2 x 2 with Axle Hole",
+"bricklink": "3941"
+},
+{
+"part": "3943b",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Cone 4 x 4 x 2 with Axle Hole",
+"bricklink": "3943b"
+},
+{
+"part": "4032a",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 7,
+"name": "Plate, Round 2 x 2 with Axle Hole",
+"bricklink": "4032"
+},
+{
+"part": "4032a",
+"color": 4,
+"color_name": "Red",
+"qty": 5,
+"name": "Plate, Round 2 x 2 with Axle Hole",
+"bricklink": "4032"
+},
+{
+"part": "4032a",
+"color": 0,
+"color_name": "Black",
+"qty": 6,
+"name": "Plate, Round 2 x 2 with Axle Hole",
+"bricklink": "4032"
+},
+{
+"part": "40490",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Technic, Liftarm Thick 1 x 9",
+"bricklink": "40490"
+},
+{
+"part": "4150",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Tile, Round 2 x 2",
+"bricklink": "4150"
+},
+{
+"part": "4150",
+"color": 14,
+"color_name": "Yellow",
+"qty": 2,
+"name": "Tile, Round 2 x 2",
+"bricklink": "4150"
+},
+{
+"part": "41747",
+"color": 15,
+"color_name": "White",
+"qty": 2,
+"name": "Wedge 6 x 2 Right",
+"bricklink": "41747"
+},
+{
+"part": "41747",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Wedge 6 x 2 Right",
+"bricklink": "41747"
+},
+{
+"part": "41748",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Wedge 6 x 2 Left",
+"bricklink": "41748"
+},
+{
+"part": "41748",
+"color": 15,
+"color_name": "White",
+"qty": 2,
+"name": "Wedge 6 x 2 Left",
+"bricklink": "41748"
+},
+{
+"part": "41764",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Wedge 6 x 2 Inverted Right",
+"bricklink": "41764"
+},
+{
+"part": "41765",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Wedge 6 x 2 Inverted Left",
+"bricklink": "41765"
+},
+{
+"part": "42022",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Slope, Curved 6 x 1 with 2 Studs",
+"bricklink": "42022"
+},
+{
+"part": "42022",
+"color": 4,
+"color_name": "Red",
+"qty": 1,
+"name": "Slope, Curved 6 x 1 with 2 Studs",
+"bricklink": "42022"
+},
+{
+"part": "4229",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Engine, Strakes, 2 x 2 Thin Top Plate",
+"bricklink": "4229"
+},
+{
+"part": "4274",
+"color": 71,
+"color_name": "Light Bluish Gray",
+"qty": 12,
+"name": "Technic, Pin 1/2 without Friction Ridges",
+"bricklink": "4274"
+},
+{
+"part": "4286",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Slope 33 3 x 1",
+"bricklink": "4286"
+},
+{
+"part": "44126",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Slope, Curved 6 x 2",
+"bricklink": "44126"
+},
+{
+"part": "44676",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Flag 2 x 2 Trapezoid",
+"bricklink": "44676"
+},
+{
+"part": "44676",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 4,
+"name": "Flag 2 x 2 Trapezoid",
+"bricklink": "44676"
+},
+{
+"part": "44728",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 9,
+"name": "Bracket 1 x 2 - 2 x 2",
+"bricklink": "44728"
+},
+{
+"part": "45705",
+"color": 33,
+"color_name": "Trans-Dark Blue",
+"qty": 1,
+"name": "Windscreen 10 x 6 x 2 Curved",
+"bricklink": "45705"
+},
+{
+"part": "4589",
+"color": 34,
+"color_name": "Trans-Green",
+"qty": 6,
+"name": "Cone 1 x 1",
+"bricklink": "4589"
+},
+{
+"part": "4589",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 8,
+"name": "Cone 1 x 1",
+"bricklink": "4589"
+},
+{
+"part": "4589",
+"color": 42,
+"color_name": "Trans-Neon Green",
+"qty": 4,
+"name": "Cone 1 x 1",
+"bricklink": "4589"
+},
+{
+"part": "4740",
+"color": 38,
+"color_name": "Trans-Neon Orange",
+"qty": 2,
+"name": "Dish 2 x 2 Inverted (Radar)",
+"bricklink": "4740"
+},
+{
+"part": "47755",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Wedge 4 x 3 Open with Cutout and 4 Studs",
+"bricklink": "47755"
+},
+{
+"part": "48336",
+"color": 4,
+"color_name": "Red",
+"qty": 1,
+"name": "Plate, Modified 1 x 2 with Bar Handle on Side - Closed Ends",
+"bricklink": "48336"
+},
+{
+"part": "4865a",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 2,
+"name": "Panel 1 x 2 x 1",
+"bricklink": "4865"
+},
+{
+"part": "50745",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 2,
+"name": "Vehicle, Mudguard 4 x 2 1/2 x 1 2/3 with Arch Round",
+"bricklink": "50745"
+},
+{
+"part": "50943",
+"color": 71,
+"color_name": "Light Bluish Gray",
+"qty": 1,
+"name": "Vehicle, Air Scoop Engine Top 2 x 2",
+"bricklink": "50943"
+},
+{
+"part": "50950",
+"color": 15,
+"color_name": "White",
+"qty": 4,
+"name": "Slope, Curved 3 x 1",
+"bricklink": "50950"
+},
+{
+"part": "50950",
+"color": 0,
+"color_name": "Black",
+"qty": 4,
+"name": "Slope, Curved 3 x 1",
+"bricklink": "50950"
+},
+{
+"part": "52031",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Wedge 4 x 6 x 2/3 Triple Curved",
+"bricklink": "52031"
+},
+{
+"part": "53451",
+"color": 4,
+"color_name": "Red",
+"qty": 1,
+"name": "Barb / Claw / Horn / Tooth - Small",
+"bricklink": "53451"
+},
+{
+"part": "53451",
+"color": 0,
+"color_name": "Black",
+"qty": 3,
+"name": "Barb / Claw / Horn / Tooth - Small",
+"bricklink": "53451"
+},
+{
+"part": "54200",
+"color": 47,
+"color_name": "Trans-Clear",
+"qty": 4,
+"name": "Slope 30 1 x 1 x 2/3",
+"bricklink": "54200"
+},
+{
+"part": "54200",
+"color": 36,
+"color_name": "Trans-Red",
+"qty": 4,
+"name": "Slope 30 1 x 1 x 2/3",
+"bricklink": "54200"
+},
+{
+"part": "54200",
+"color": 15,
+"color_name": "White",
+"qty": 4,
+"name": "Slope 30 1 x 1 x 2/3",
+"bricklink": "54200"
+},
+{
+"part": "54200",
+"color": 0,
+"color_name": "Black",
+"qty": 10,
+"name": "Slope 30 1 x 1 x 2/3",
+"bricklink": "54200"
+},
+{
+"part": "54200",
+"color": 4,
+"color_name": "Red",
+"qty": 2,
+"name": "Slope 30 1 x 1 x 2/3",
+"bricklink": "54200"
+},
+{
+"part": "57028a",
+"color": 71,
+"color_name": "Light Bluish Gray",
+"qty": 2,
+"name": "Projectile Arrow, Liftarm Shaft with Molded Black Flexible Rubber Hollow End Pattern",
+"bricklink": "57028pb01"
+},
+{
+"part": "57539",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Hose, Flexible Ribbed with 8mm Ends 19L / 15.2cm",
+"bricklink": "57539"
+},
+{
+"part": "57029c01",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Projectile Launcher, Cannon, Flat Bottom",
+"bricklink": "57029c01"
+},
+{
+"part": "58176",
+"color": 36,
+"color_name": "Trans-Red",
+"qty": 1,
+"name": "Bar with Light Cover (Bulb) / Bionicle Barraki Eye",
+"bricklink": "58176"
+},
+{
+"part": "58176",
+"color": 33,
+"color_name": "Trans-Dark Blue",
+"qty": 1,
+"name": "Bar with Light Cover (Bulb) / Bionicle Barraki Eye",
+"bricklink": "58176"
+},
+{
+"part": "58181",
+"color": 47,
+"color_name": "Trans-Clear",
+"qty": 1,
+"name": "Slope 33 3 x 6 without Inner Walls",
+"bricklink": "58181"
+},
+{
+"part": "59900",
+"color": 0,
+"color_name": "Black",
+"qty": 16,
+"name": "Cone 1 x 1 with Top Groove",
+"bricklink": "4589b"
+},
+{
+"part": "60219",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Slope, Inverted 45 6 x 4 Double with 4 x 4 Cutout and 3 Holes",
+"bricklink": "60219"
+},
+{
+"part": "61252",
+"color": 15,
+"color_name": "White",
+"qty": 2,
+"name": "Plate, Modified 1 x 1 with Open O Clip (Horizontal Grip)",
+"bricklink": "61252"
+},
+{
+"part": "6140",
+"color": 0,
+"color_name": "Black",
+"qty": 1,
+"name": "Bar 1 x 6 with Hollow Studs",
+"bricklink": "6140"
+},
+{
+"part": "61409",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 6,
+"name": "Slope 18 2 x 1 x 2/3 with Grille",
+"bricklink": "61409"
+},
+{
+"part": "61409",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Slope 18 2 x 1 x 2/3 with Grille",
+"bricklink": "61409"
+},
+{
+"part": "6141",
+"color": 36,
+"color_name": "Trans-Red",
+"qty": 2,
+"name": "Plate, Round 1 x 1",
+"bricklink": "4073"
+},
+{
+"part": "6141",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 10,
+"name": "Plate, Round 1 x 1",
+"bricklink": "4073"
+},
+{
+"part": "6141",
+"color": 38,
+"color_name": "Trans-Neon Orange",
+"qty": 22,
+"name": "Plate, Round 1 x 1",
+"bricklink": "4073"
+},
+{
+"part": "61800",
+"color": 0,
+"color_name": "Black",
+"qty": 4,
+"name": "Bionicle Wing Small / Tail with Axle Hole",
+"bricklink": "61800"
+},
+{
+"part": "6222",
+"color": 15,
+"color_name": "White",
+"qty": 1,
+"name": "Brick, Round 4 x 4 with 4 Side Pin Holes and Center Axle Hole",
+"bricklink": "6222"
+},
+{
+"part": "62462",
+"color": 0,
+"color_name": "Black",
+"qty": 4,
+"name": "Technic, Pin Connector Round 2L with Slot (Pin Joiner Round)",
+"bricklink": "62462"
+},
+{
+"part": "6266",
+"color": 15,
+"color_name": "White",
+"qty": 1,
+"name": "Leg Skeleton",
+"bricklink": "6266"
+},
+{
+"part": "63965",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Bar   6L with Stop Ring",
+"bricklink": "63965"
+},
+{
+"part": "64392",
+"color": 15,
+"color_name": "White",
+"qty": 1,
+"name": "Technic, Panel Fairing #17 Large Smooth, Side A",
+"bricklink": "64392"
+},
+{
+"part": "64682",
+"color": 15,
+"color_name": "White",
+"qty": 1,
+"name": "Technic, Panel Fairing #18 Large Smooth, Side B",
+"bricklink": "64682"
+},
+{
+"part": "6536",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 8,
+"name": "Technic, Axle and Pin Connector Perpendicular",
+"bricklink": "6536"
+},
+{
+"part": "6553",
+"color": 71,
+"color_name": "Light Bluish Gray",
+"qty": 1,
+"name": "Technic, Axle  2L with Reverser Handle Axle Connector",
+"bricklink": "6553"
+},
+{
+"part": "6558",
+"color": 1,
+"color_name": "Blue",
+"qty": 1,
+"name": "Technic, Pin 3L with Friction Ridges",
+"bricklink": "6558"
+},
+{
+"part": "6583",
+"color": 0,
+"color_name": "Black",
+"qty": 2,
+"name": "Plate, Modified 1 x 6 with Train Wagon End / Fence",
+"bricklink": "6583"
+},
+{
+"part": "6587",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 5,
+"name": "Technic, Axle  3L with Stud",
+"bricklink": "6587"
+},
+{
+"part": "85941",
+"color": 33,
+"color_name": "Trans-Dark Blue",
+"qty": 2,
+"name": "Cylinder Half 2 x 4 x 5 with 1 x 2 Cutout",
+"bricklink": "85941"
+},
+{
+"part": "85943",
+"color": 72,
+"color_name": "Dark Bluish Gray",
+"qty": 1,
+"name": "Technic, Brick Modified 1 x 2 with Hole and Dual Liftarm Extensions",
+"bricklink": "85943"
+},
+{
+"part": "85959",
+"color": 36,
+"color_name": "Trans-Red",
+"qty": 2,
+"name": "minifig flame  7 l with bar  0.8",
+"bricklink": "85959"
+}
+]
