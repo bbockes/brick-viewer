@@ -8,7 +8,7 @@
 :root{color-scheme:light dark;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;
 --bg:light-dark(#f5f5f7,#000);--panel:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6e6e73,#98989d);
 --line:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.12));--fill:light-dark(#f0f0f3,#2c2c2e);--card:light-dark(#f5f5f7,#2c2c2e);--track:light-dark(#d2d2d7,#48484a);
---blue:light-dark(#0071e3,#0a84ff);--glass:light-dark(rgba(255,255,255,.74),rgba(44,44,46,.74));
+--blue:light-dark(#0071e3,#0a84ff);--glass:light-dark(rgba(255,255,255,.42),rgba(58,58,64,.34));--rim:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.16));--rim2:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.05));--sheen:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.07));
 --s1:light-dark(#fff,#3a3a3c);--s2:light-dark(#fff,#161618);--shadow:0 1px 2px rgba(0,0,0,.06),0 10px 30px rgba(0,0,0,.12)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 :root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
@@ -20,12 +20,20 @@ button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:2px}
 h1,h2,h3,p{margin:0}
 .app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100%;min-height:560px}
+.app{transition:grid-template-columns .6s cubic-bezier(.32,.72,0,1)}
+.app.wide{grid-template-columns:minmax(0,1fr) 0}
+.side{min-width:380px;transition:opacity .45s ease,transform .6s cubic-bezier(.32,.72,0,1),visibility 0s}
+.app.wide .side{opacity:0;transform:translateX(24px);visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .6s cubic-bezier(.32,.72,0,1),visibility 0s .6s}
+.app{overflow:hidden}
+@media(prefers-reduced-motion:reduce){.app,.side,.app.wide .side{transition:none}}
+#panel{width:44px;padding:0;justify-content:center}#panel svg{width:20px;height:20px}
 .view{position:relative;display:flex;flex-direction:column;min-height:0}
 .stage{position:relative;flex:1;overflow:hidden;background:radial-gradient(130% 100% at 50% 30%,var(--s1),var(--s2))}
 :root[data-mode=dark] .stage.wire{background:radial-gradient(130% 100% at 50% 30%,#2a2b30,#0e0f12)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .stage canvas:active{cursor:grabbing}
-.glass{background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border:1px solid var(--line);box-shadow:var(--shadow)}
+.glass{background:linear-gradient(160deg,var(--sheen),transparent 55%),var(--glass);-webkit-backdrop-filter:saturate(190%) blur(26px);backdrop-filter:saturate(190%) blur(26px);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--rim2),0 1px 2px rgba(0,0,0,.06),0 12px 32px light-dark(rgba(0,0,0,.12),rgba(0,0,0,.4))}
+.glass .glass{box-shadow:inset 0 1px 0 var(--rim)}
 .top{position:absolute;top:16px;left:20px;right:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
 .top>*{pointer-events:auto}
 .brand{pointer-events:none}
@@ -36,7 +44,7 @@ h1,h2,h3,p{margin:0}
 .seg{display:inline-flex;padding:3px;gap:2px;border-radius:12px}
 .seg button{border:0;background:none;border-radius:9px;min-height:38px;padding:0 14px;font-size:14px;font-weight:500}
 .seg button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.seg button[aria-selected=true]{background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.seg button[aria-selected=true]{background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.16));box-shadow:inset 0 1px 0 var(--rim),0 1px 3px rgba(0,0,0,.12)}
 .pill{display:inline-flex;align-items:center;gap:8px;border-radius:12px;min-height:44px;padding:0 14px;font-size:14px;font-weight:500}
 .pill[aria-expanded=true]{background:var(--blue);color:#fff;border-color:transparent}
 .pill svg{width:18px;height:18px}
@@ -45,8 +53,6 @@ h1,h2,h3,p{margin:0}
 .row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 16px;min-height:56px;cursor:pointer}
 .row+.row{border-top:1px solid var(--line)}
 .row b{display:block;font-size:15px;font-weight:500}.row small{display:block;font-size:13px;color:var(--soft);line-height:1.3}
-.row.col{flex-direction:column;align-items:stretch;gap:4px;cursor:default}
-.row.col div{display:flex;justify-content:space-between;align-items:baseline}
 .row output{font-size:14px;color:var(--soft);font-variant-numeric:tabular-nums}
 .sw{-webkit-appearance:none;appearance:none;width:51px;height:31px;border-radius:31px;background:var(--track);position:relative;flex:none;cursor:pointer;margin:0;transition:background .2s}
 .sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.22);transition:transform .2s}
@@ -56,13 +62,19 @@ input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;ba
 input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(var(--blue),var(--blue)) 0/var(--p) 100% no-repeat,var(--track)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 2px 7px rgba(0,0,0,.28)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 2px 7px rgba(0,0,0,.28)}
-.dock{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);width:min(680px,calc(100% - 32px));display:flex;align-items:center;gap:16px;padding:14px;border-radius:999px}
+.view{container-type:inline-size}
+.dock{position:absolute;left:20px;bottom:20px;width:min(460px,calc(100% - 340px));display:flex;align-items:center;gap:16px;padding:14px;border-radius:999px}
 .dock .mid{flex:1;padding:6px 6px 0}
+.pull{position:absolute;right:20px;bottom:20px;width:280px;padding:14px 26px 14px 28px;border-radius:999px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
+.pull label{font-size:16px;font-weight:600;padding-top:6px;line-height:1.2}.pull output{font-size:13px;color:var(--soft);padding-top:6px;font-variant-numeric:tabular-nums}
+.pull input{grid-column:1/-1}
+@container (max-width:780px){.dock{width:calc(100% - 40px)}.pull{bottom:122px}}
 .dock .lbl{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--soft);line-height:1.2}
 .dock .lbl b{color:var(--ink);font-weight:600;font-size:16px}.dock .lbl>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.round{width:44px;height:44px;flex:none;border-radius:50%;border:0;background:light-dark(#e3e3e8,#4a4a4f);display:grid;place-items:center}
+.round{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--rim);background:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 var(--rim),0 1px 3px rgba(0,0,0,.08);display:grid;place-items:center}
+.round:not(.go):hover{background:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.18))}
 .round svg{width:22px;height:22px;stroke-width:2.4}
-.round.go{background:var(--blue);color:#fff}.round.go:hover{filter:brightness(1.08)}
+.round.go{background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 60%),var(--blue);color:#fff;border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 14px color-mix(in srgb,var(--blue) 40%,transparent)}.round.go:hover{filter:brightness(1.08)}
 .primary{border:0;background:var(--blue);color:#fff;border-radius:980px;min-height:44px;padding:0 22px;font-size:15px;font-weight:600;min-width:104px;flex:none}
 .primary:hover{filter:brightness(1.08)}
 #dicebox{position:absolute;left:14px;top:70px;width:84px;display:flex;flex-direction:column;align-items:center}
@@ -105,9 +117,11 @@ h3 span{color:var(--soft);font-weight:500}
  .stage{flex:none;height:60vh;height:60svh;min-height:360px}
  .top{left:14px;right:12px;top:12px;flex-direction:column}
  .tools{justify-content:flex-start}
+ #panel{display:none}.app.wide .side{opacity:1;transform:none;visibility:visible;pointer-events:auto}.side{min-width:0}
  .brand h1{font-size:20px}
  .seg button{padding:0 11px}
  .pop{top:auto;bottom:12px;right:12px}
+ .pull{position:static;width:auto;margin:12px 12px 0;box-shadow:none;background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}
  .dock{position:static;transform:none;width:auto;margin:12px 12px 0;box-shadow:none;background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}
  .pick{bottom:12px;left:12px}
  #dicebox{top:auto;left:auto;right:8px;bottom:6px}
@@ -126,8 +140,8 @@ h3 span{color:var(--soft);font-weight:500}
   <div class="top">
     <div class="brand"><h1>Starfighter</h1><p>Built from LEGO set 5973</p></div>
     <div class="tools">
-      <div class="seg glass" id="views" aria-label="Camera views"><button data-v="hero">Main</button><button data-v="top">Top</button><button data-v="rear">Rear</button><button data-v="under">Under</button></div>
-      <button class="pill glass" id="disp" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h8M15 5h2M3 10h2M9 10h8M3 15h10M17 15h0"/><circle cx="13" cy="5" r="2"/><circle cx="7" cy="10" r="2"/><circle cx="15" cy="15" r="2"/></svg><span>Display</span></button>
+            <div class="seg glass" id="views" aria-label="Camera views"><button data-v="hero">Main</button><button data-v="top">Top</button><button data-v="rear">Rear</button><button data-v="under">Under</button></div>
+      <button class="pill glass" id="disp" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h8M15 5h2M3 10h2M9 10h8M3 15h10M17 15h0"/><circle cx="13" cy="5" r="2"/><circle cx="7" cy="10" r="2"/><circle cx="15" cy="15" r="2"/></svg><span>Display</span></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><path d="M12.5 4v12"/></svg></button>
     </div>
   </div>
   <div class="pop glass" id="pop" hidden role="group" aria-label="Display settings">
@@ -135,7 +149,6 @@ h3 span{color:var(--soft);font-weight:500}
     <label class="row"><div><b>Follow each step</b><small>The camera turns to show the new parts.</small></div><input type="checkbox" class="sw" id="auto" role="switch"></label>
     <label class="row"><div><b>Wireframe</b><small>Outlines in each part's color.</small></div><input type="checkbox" class="sw" id="wire" role="switch"></label>
     <label class="row"><div><b>Fade earlier parts</b><small>Only the new parts stay solid.</small></div><input type="checkbox" class="sw" id="fade" role="switch"></label>
-    <div class="row col"><div><b><label for="boom">Pull apart</label></b><output id="boomv" for="boom">Off</output></div><input type="range" id="boom" min="0" max="100" value="0"><small>Spreads the layers up and down.</small></div>
   </div>
   <div id="dicebox"><canvas id="dice" aria-label="Orientation cube. Drag it to turn the ship, or click a face to look from that side." role="img"></canvas><span id="facing">Front</span></div>
   <div class="pick glass" id="pick" hidden role="status"></div>
@@ -145,8 +158,9 @@ h3 span{color:var(--soft);font-weight:500}
   <div class="mid"><div class="lbl"><b id="dstep">Step 1</b></div><input type="range" id="step" min="1" value="1" aria-label="Building step"></div>
   <button class="round go" id="next" aria-label="Next step"></button>
 </nav>
+<div class="pull glass"><label for="boom">Pull apart</label><output id="boomv" for="boom">Off</output><input type="range" id="boom" min="0" max="100" value="0" aria-describedby="boomh"><span id="boomh" hidden>Spreads the layers up and down.</span></div>
 </div>
-<aside class="side">
+<aside class="side" id="side">
   <div class="seg" role="tablist"><button role="tab" id="t1" aria-selected="true" aria-controls="p1">This step</button><button role="tab" id="t2" aria-selected="false" aria-controls="p2">All parts</button></div>
   <div class="pane" id="p1" role="tabpanel" aria-labelledby="t1" aria-live="polite"></div>
   <div class="pane" id="p2" role="tabpanel" aria-labelledby="t2" hidden><p class="eye">Sort these first</p><h2 class="big" id="lotsn"></h2><div class="tally"><span id="tally"></span><span id="tallyp"></span></div><div class="bar"><i id="tallyf"></i></div><div id="lots"></div></div>
@@ -186,14 +200,15 @@ const main=async()=>{
     return new THREE.MeshStandardMaterial({color:col(c),roughness:.38,metalness:0,side:THREE.DoubleSide,transparent:o<1,opacity:o,depthWrite:o===1,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})});
   const WBG=new THREE.Color(0x17181c).convertSRGBToLinear(),HOT=0x1a8cff;
   const isDark=()=>document.documentElement.dataset.mode==='dark';
-  const wfill=(c,mode)=>{const dk=isDark();return once('w'+c+mode+dk,()=>new THREE.MeshBasicMaterial({color:new THREE.Color(mode==='now'?HOT:dk?0x3a3b42:0xe4e4ea).convertSRGBToLinear(),transparent:true,opacity:mode==='now'?(dk?.3:.2):dk?.18:.35,depthWrite:true,side:THREE.DoubleSide,visible:mode!=='fade',polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}))};
+  const wfill=(c,mode)=>{const dk=isDark();return once('w'+c+mode+dk,()=>new THREE.MeshBasicMaterial({color:new THREE.Color(mode==='now'?HOT:dk?0x3a3b42:0xe4e4ea).convertSRGBToLinear(),transparent:true,opacity:mode==='now'?(dk?.3:.2):dk?.18:.35,depthWrite:false,side:THREE.DoubleSide,visible:mode!=='fade',polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}))};
   const wline=(c,dim,hot,soft)=>{const dk=isDark();return once('l'+c+dim+hot+soft+dk,()=>{const o=(dim?.16:1)*(soft?.45:1),k=col(c).clone().convertLinearToSRGB(),lum=.3*k.r+.59*k.g+.11*k.b;      // on white, pale parts get a gray line and black parts a near-black one
     return new THREE.LineBasicMaterial({color:hot?new THREE.Color(HOT):c==0?new THREE.Color(dk?0x9a9aa2:0x2c2c30).convertSRGBToLinear():!dk&&lum>.78?new THREE.Color(0x8e8e96).convertSRGBToLinear():col(c),transparent:true,opacity:o,depthWrite:!soft})})};      // drawn after the see-through fills, so the fills hide lines behind them
   const line=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:o<1,opacity:o}),LN={dark:line(0x7b8688,1),lite:line(0x2a3231,.75),now:line(HOT,1),fade:line(0x23302f,.14)};
   const DIR={above:[0,-1,0],below:[0,1,0],front:[0,0,-1],back:[0,0,1],right:[1,0,0],left:[-1,0,0]};
+  const SKIN=new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});      // wireframe: records only the outermost surface, so inner and far-side lines and tint are hidden
   const P=D.pieces.map((p,i)=>{const L=D.lots[p.l],G=geo[L.part],h=new THREE.Group(),b=new THREE.Mesh(G.g,mat(L.color,'')),ln=new THREE.LineSegments(G.e,LN.lite),lk=new THREE.LineSegments(G.k,LN.lite),m=p.m;
-    const M=new THREE.Matrix4().set(m[3],m[4],m[5],m[0],m[6],m[7],m[8],m[1],m[9],m[10],m[11],m[2],0,0,0,1);for(const o of[b,ln,lk]){o.matrixAutoUpdate=false;o.matrix.copy(M);h.add(o)}
-    ln.renderOrder=lk.renderOrder=1;b.userData.i=i;root.add(h);const box=G.g.boundingBox.clone().applyMatrix4(M),A=G.g.attributes.position,st=Math.max(1,Math.floor(A.count/80)),pts=[];for(let j=0;j<A.count;j+=st)pts.push(new V().fromBufferAttribute(A,j).applyMatrix4(M));return{...p,L,h,b,ln,lk,box,pts,mid:box.getCenter(new V()),dir:new V(...DIR[p.d])}});
+    const M=new THREE.Matrix4().set(m[3],m[4],m[5],m[0],m[6],m[7],m[8],m[1],m[9],m[10],m[11],m[2],0,0,0,1);const sk=new THREE.Mesh(G.g,SKIN);sk.visible=false;for(const o of[b,ln,lk,sk]){o.matrixAutoUpdate=false;o.matrix.copy(M);h.add(o)}
+    ln.renderOrder=lk.renderOrder=1;b.userData.i=i;root.add(h);const box=G.g.boundingBox.clone().applyMatrix4(M),A=G.g.attributes.position,st=Math.max(1,Math.floor(A.count/80)),pts=[];for(let j=0;j<A.count;j+=st)pts.push(new V().fromBufferAttribute(A,j).applyMatrix4(M));return{...p,L,h,b,ln,lk,sk,box,pts,mid:box.getCenter(new V()),dir:new V(...DIR[p.d])}});
   const whole=P.reduce((a,p)=>a.union(p.box),new THREE.Box3()),mid=whole.getCenter(new V()),diag=whole.getSize(new V()).length();
 
   // part pictures
@@ -267,7 +282,7 @@ const main=async()=>{
     u.expandByVector(new V(Math.max(0,m-sz.x)/2,Math.max(0,m-sz.y)/2,Math.max(0,m-sz.z)/2));fit([u],keep?camDir():bestDir(s,now),snap)};
 
   const paint=()=>{const s=cur-1,fd=$('fade').checked&&cur<=N,w=$('wire').checked;$('stage').classList.toggle('wire',w);
-    P.forEach((p,i)=>{const now=p.s===s,hot=i===picked,dim=fd&&p.s<s&&!hot;p.h.visible=p.s<=s;p.lk.visible=w;
+    P.forEach((p,i)=>{const now=p.s===s,hot=i===picked,dim=fd&&p.s<s&&!hot;p.h.visible=p.s<=s;p.lk.visible=w;p.sk.visible=w&&!dim;
       if(w){p.b.material=wfill(p.L.color,dim?'fade':now||hot?'now':'');p.ln.material=wline(p.L.color,dim,hot,0);p.lk.material=wline(p.L.color,dim,hot,1)}
       else{p.b.material=mat(p.L.color,dim?'fade':'');p.ln.material=hot||now?LN.now:dim?LN.fade:p.L.color==0?LN.dark:LN.lite}});draw()};
   const card=(i,q)=>{const L=D.lots[i];return`<div class="card"><b>${q}×</b><img src="${shots[i]}" alt=""><span class="n">${esc(L.name)}</span><span>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</span></div>`};
@@ -283,9 +298,9 @@ const main=async()=>{
     paint();if(first)wholeView('hero',true);if($('auto').checked){const k=++ask;requestAnimationFrame(()=>k===ask&&follow(first))}};
   const pose=now=>{let busy=false,k=0;const s=cur-1,n=P.filter(p=>p.s===s).length,gap=Math.min(160,1500/n);P.forEach(p=>{if(!p.h.visible)return;const o=p.h.position.copy(burst(p,boom));
       if(p.s===s&&t0){const u=Math.min(1,Math.max(0,(now-t0-k++*gap)/TIME)),e=(1-u)**3;if(u<1)busy=true;o.addScaledVector(p.dir,DROP*e)}});if(!busy)t0=0;return busy};
-  const lift=()=>{const p=$('pick').style;if(docked()){const a=$('stage').getBoundingClientRect(),d=document.querySelector('.dock').getBoundingClientRect();p.bottom=(a.bottom-d.top+20)+'px'}else p.bottom=''};
-  const size=()=>{lift();const b=$('stage').getBoundingClientRect();if(!b.width||!b.height)return;gl.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();draw()};
-  const ro=new ResizeObserver(()=>{const a=cam.aspect;size();if(cur&&Math.abs(a-cam.aspect)>.15)mode==='step'?follow(true,true):wholeView('keep',true)});size();ro.observe($('stage'));
+  const lift=()=>{const p=$('pick').style;if(docked()){const a=$('stage').getBoundingClientRect(),k=$('pick').getBoundingClientRect(),t=Math.min(...['.dock','.pull'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return r.left<k.right&&r.right>k.left?r.top:a.bottom}));p.bottom=(a.bottom-t+20)+'px'}else p.bottom=''};
+  const size=()=>{lift();const b=$('stage').getBoundingClientRect();if(!b.width||!b.height)return;gl.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();gl.render(scene,cam);draw()};      // render now: a resize clears the canvas before the next frame
+  let sliding=false;const ro=new ResizeObserver(()=>{const a=cam.aspect;size();if(sliding)return;if(cur&&Math.abs(a-cam.aspect)>.15)mode==='step'?follow(true,true):wholeView('keep',true)});size();ro.observe($('stage'));
   const tick=now=>{requestAnimationFrame(tick);
     if(fly){const u=Math.min(1,(now-fly.t)/700),e=u*u*(3-2*u),A=fly.A,B=fly.B,m=(a,b)=>a+(b-a)*e;ctl.target.lerpVectors(fly.f,fly.c,e);cam.position.setFromSpherical(new THREE.Spherical(m(A.radius,B.radius),m(A.phi,B.phi),m(A.theta,B.theta))).add(ctl.target);ctl.update();if(u===1)fly=null;dirty=true}
     if(dirty||t0){dirty=false;if(pose(now))dirty=true;cam.updateMatrixWorld();const up=cam.position.y>grid.position.y+2;grid.visible=shadow.visible=up;gl.render(scene,cam);bearings()}};
@@ -296,6 +311,8 @@ const main=async()=>{
   const opt=(id,fn)=>{$(id).checked=!!saved[id];$(id).onchange=e=>{saved[id]=e.target.checked;save();fn()}};
   const dm=matchMedia('(prefers-color-scheme: dark)'),theme=()=>{const h=document.documentElement.dataset.theme,d=saved.dark??(h?h==='dark':dm.matches);$('dark').checked=d;document.documentElement.dataset.mode=d?'dark':'light';if(window.__floor){__floor();__paint()}};theme();dm.onchange=()=>{if(saved.dark==null)theme()};
   $('dark').onchange=e=>{saved.dark=e.target.checked;save();theme()};
+  const wide=(w,first)=>{const app=document.querySelector('.app');if(!first&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sliding=true;clearTimeout(wide.t);wide.t=setTimeout(()=>{sliding=false;size();mode==='step'?follow(false,true):wholeView('keep',false)},640)}app.classList.toggle('wide',w);const b=$('panel');b.setAttribute('aria-pressed',w);b.setAttribute('aria-label',w?'Show step panel':'Hide step panel');b.title=w?'Show panel':'Hide panel'};
+  wide(!!saved.wide,true);$('panel').onclick=()=>{saved.wide=!saved.wide;save();wide(saved.wide)};
   opt('fade',paint);opt('wire',()=>{paint();floor()});opt('auto',()=>{if($('auto').checked)follow()});
   const bv=()=>{$('boomv').textContent=boom?Math.round(boom*100)+'%':'Off';fill($('boom'))};
   $('boom').value=Math.round((saved.boom||0)*100);boom=$('boom').value/100;bv();
@@ -310,7 +327,7 @@ const main=async()=>{
   const tab=a=>{for(const n of[1,2]){$('t'+n).setAttribute('aria-selected',n===a);$('p'+n).hidden=n!==a}};$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
   let dn=null;$('c').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});$('c').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);
     const hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!($('fade').checked&&cur<=N&&p.s<cur-1)).map(p=>p.b))[0];picked=hit?hit.object.userData.i:-1;
-    if(hit){const p=P[picked];$('pick').innerHTML=`<b>${esc(p.L.name)}</b>${esc(D.colors[p.L.color].name)}, part ${esc(p.L.bl)}. Added in step ${p.s+1}.`}$('pick').hidden=!hit;paint()});
+    if(hit){const p=P[picked];$('pick').innerHTML=`<b>${esc(p.L.name)}</b>${esc(D.colors[p.L.color].name)}, part ${esc(p.L.bl)}. Added in step ${p.s+1}.`}$('pick').hidden=!hit;lift();paint()});
   const tally=()=>{const g=D.lots.reduce((a,L)=>a+(saved.got[L.part+'-'+L.color]?L.qty:0),0);$('tally').textContent=`${g} of ${P.length} found`;$('tallyp').textContent=Math.round(g/P.length*100)+'%';$('tallyf').style.width=g/P.length*100+'%'};
   $('lotsn').innerHTML=`${P.length}<span>pieces in ${D.lots.length} kinds</span>`;
   $('lots').innerHTML=D.lots.map((L,i)=>{const k=L.part+'-'+L.color;return`<label class="lot"><input type="checkbox" data-k="${esc(k)}" ${saved.got[k]?'checked':''}><img src="${shots[i]}" alt=""><span>${esc(L.name)}<small>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</small></span><b>${L.qty}×</b></label>`}).join('');
