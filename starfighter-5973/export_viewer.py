@@ -1,0 +1,63 @@
+"""starfighter.ldr -> starfighter.io, then starfighter.io -> viewer/model.json (so the guide matches the Studio file)."""
+import base64, collections, json, os, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
+os.environ.setdefault("STUDIO_DIR", "/Applications/Studio 2.0")
+sys.path[:0] = [HERE, "/Users/Brendan/mcp-servers/BrickLink-Studio-MCP"]
+import numpy as np, server, check, check_order
+server.convert_model("starfighter.ldr", "starfighter.io", overwrite=True)
+io = server.Model.load("starfighter.io"); pl = io.subs[0].placements()
+inv = {(i["part"], i["color"]): i for i in json.load(open("inventory.json"))}
+key = lambda p: (p.ref.lower().removesuffix(".dat"), p.color)
+used = collections.Counter(map(key, pl))
+over = [k for k, n in used.items() if n > inv.get(k, {"qty": 0})["qty"]]
+assert not over, over
+bad, dirs, b = check_order.run("starfighter.ldr"); assert not bad, bad
+import security
+_, seat, weak = security.run("starfighter.ldr"); assert not seat and not weak, (seat, weak)
+steps = json.load(open("steps.json")); order = sorted({p.step for p in pl})
+assert len(order) == len(steps) and len(pl) == len(b.pieces), (len(order), len(steps))
+assert all(key(p) == (q.part, q.color) and np.allclose(p.pos, q.M[:3], atol=.01) for p, q in zip(pl, b.pieces))
+
+def lines(ref, M=np.eye(4), depth=0, cond=None):
+    """Hard edges (LDraw type 2 lines) of a part; outline lines of curved faces (type 5) go in cond."""
+    f = server.lib_index().get(server.norm_ref(ref)); out = []
+    if f is None or depth > 14: return out
+    for ln in open(f, encoding="utf-8-sig", errors="replace"):
+        t = ln.split()
+        if not t: continue
+        if t[0] == "1" and len(t) >= 15:
+            v = list(map(float, t[2:14])); S = np.eye(4); S[:3, :3] = np.array(v[3:]).reshape(3, 3); S[:3, 3] = v[:3]
+            out += lines(" ".join(t[14:]), M @ S, depth + 1, cond)
+        elif t[0] == "2" and len(t) >= 8:
+            out.append(np.array(list(map(float, t[2:8]))).reshape(2, 3) @ M[:3, :3].T + M[:3, 3])
+        elif t[0] == "5" and len(t) >= 14 and cond is not None:
+            cond.append(np.array(list(map(float, t[2:14]))).reshape(4, 3) @ M[:3, :3].T + M[:3, 3])
+    return out
+def b64(a): return base64.b64encode(a.tobytes()).decode()
+def mesh(ref):
+    V, _ = server._lib_geo.tris(ref, True); V = V.astype(float)
+    n = np.cross(V[:, 1] - V[:, 0], V[:, 2] - V[:, 0]); a = np.linalg.norm(n, axis=1); V, n, a = V[a > 1e-6], n[a > 1e-6], a[a > 1e-6]
+    u = n / a[:, None]; q = np.round(V * 50).astype(int)
+    at = collections.defaultdict(list)
+    for t in range(len(V)):
+        for c in range(3): at[tuple(q[t, c])].append(t)
+    verts, idx = {}, []
+    for t in range(len(V)):           # smooth normals inside a 32 degree crease
+        for c in range(3):
+            k = tuple(q[t, c]); ts = np.array(at[k]); d = u[ts] @ u[t]; w = (np.abs(d) > .848) * np.sign(d) * a[ts]
+            s = (u[ts] * w[:, None]).sum(0); s = np.round(s / np.linalg.norm(s) * 120).astype(int)
+            idx.append(verts.setdefault((*k, *s), len(verts)))
+    C = []; A = np.array(list(verts)); E = np.array(lines(ref, cond=C)).reshape(-1, 3); C = np.array(C).reshape(-1, 3)
+    assert len(A) < 65536 and abs(A[:, :3]).max() < 32767
+    return {"p": b64(A[:, :3].astype("<i2")), "n": b64(A[:, 3:].astype("i1")), "i": b64(np.array(idx, "<u2")), "e": b64(np.round(E * 50).astype("<i2")), "k": b64(np.round(C * 50).astype("<i2"))}
+refs = sorted({key(p)[0] for p in pl}); lots = sorted(used, key=lambda k: (k[1], k[0]))
+col = {k[1]: {"name": inv[k]["color_name"], "rgba": server.color_rgba(k[1])} for k in lots}
+PREF = ("above", "below", "front", "back", "right", "left")
+data = {"scale": 50, "meshes": {r: mesh(r + ".dat") for r in refs}, "colors": col, "steps": steps,
+        "lots": [{"part": k[0], "color": k[1], "qty": used[k], "have": inv[k]["qty"], "name": inv[k]["name"], "bl": inv[k]["bricklink"]} for k in lots],
+        "pieces": [{"l": lots.index(key(p)), "s": order.index(p.step), "d": next(d for d in PREF if d in dirs[i]),
+                    "m": [round(float(v), 4) for v in (*p.pos, *p.rot.flatten())]} for i, p in enumerate(pl)]}
+json.dump(data, open("viewer/model.json", "w"), separators=(",", ":"))
+print("pieces", len(pl), "lots", len(lots), "steps", len(steps), "model.json KB", os.path.getsize("viewer/model.json") // 1024)
+print("over budget (recounted from .io):", over); print("ways in:", collections.Counter(p["d"] for p in data["pieces"]))
+print("parts per step:", [sum(p["s"] == s for p in data["pieces"]) for s in range(len(steps))])
