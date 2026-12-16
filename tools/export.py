@@ -1,19 +1,23 @@
-"""starfighter.ldr -> starfighter.io, then starfighter.io -> viewer/model.json (so the guide matches the Studio file)."""
+"""export.py MODEL: MODEL/model.ldr -> MODEL/<name>.io for Studio, then that .io -> MODEL/model.json for the guide.
+
+Reading the guide's data back from the .io file keeps the guide and the Studio file identical. Every
+check runs again first (parts budget, build order, seating and strength); nothing is written if one fails.
+"""
 import base64, collections, json, os, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); os.chdir(HERE)
-os.environ.setdefault("STUDIO_DIR", "/Applications/Studio 2.0")
-sys.path[:0] = [HERE, "/Users/Brendan/mcp-servers/BrickLink-Studio-MCP"]
+import _env
+D = _env.model_dir(sys.argv[1]); NAME = os.path.basename(D); os.chdir(D)
 import numpy as np, server, check, check_order
-server.convert_model("starfighter.ldr", "starfighter.io", overwrite=True)
-io = server.Model.load("starfighter.io"); pl = io.subs[0].placements()
+meta = json.load(open("meta.json"))
+server.convert_model("model.ldr", NAME + ".io", overwrite=True)
+io = server.Model.load(NAME + ".io"); pl = io.subs[0].placements()
 inv = {(i["part"], i["color"]): i for i in json.load(open("inventory.json"))}
 key = lambda p: (p.ref.lower().removesuffix(".dat"), p.color)
 used = collections.Counter(map(key, pl))
 over = [k for k, n in used.items() if n > inv.get(k, {"qty": 0})["qty"]]
 assert not over, over
-bad, dirs, b = check_order.run("starfighter.ldr"); assert not bad, bad
+bad, dirs, b = check_order.run("model.ldr"); assert not bad, bad
 import security
-_, seat, weak = security.run("starfighter.ldr"); assert not seat and not weak, (seat, weak)
+_, seat, weak = security.run("model.ldr"); assert not seat and not weak, (seat, weak)
 steps = json.load(open("steps.json")); order = sorted({p.step for p in pl})
 assert len(order) == len(steps) and len(pl) == len(b.pieces), (len(order), len(steps))
 assert all(key(p) == (q.part, q.color) and np.allclose(p.pos, q.M[:3], atol=.01) for p, q in zip(pl, b.pieces))
@@ -53,11 +57,12 @@ def mesh(ref):
 refs = sorted({key(p)[0] for p in pl}); lots = sorted(used, key=lambda k: (k[1], k[0]))
 col = {k[1]: {"name": inv[k]["color_name"], "rgba": server.color_rgba(k[1])} for k in lots}
 PREF = ("above", "below", "front", "back", "right", "left")
-data = {"scale": 50, "meshes": {r: mesh(r + ".dat") for r in refs}, "colors": col, "steps": steps,
+data = {"meta": {k: meta[k] for k in ("title", "subtitle", "noun", "key") if k in meta}, "scale": 50, "meshes": {r: mesh(r + ".dat") for r in refs}, "colors": col, "steps": steps,
         "lots": [{"part": k[0], "color": k[1], "qty": used[k], "have": inv[k]["qty"], "name": inv[k]["name"], "bl": inv[k]["bricklink"]} for k in lots],
         "pieces": [{"l": lots.index(key(p)), "s": order.index(p.step), "d": next(d for d in PREF if d in dirs[i]),
                     "m": [round(float(v), 4) for v in (*p.pos, *p.rot.flatten())]} for i, p in enumerate(pl)]}
-json.dump(data, open("viewer/model.json", "w"), separators=(",", ":"))
-print("pieces", len(pl), "lots", len(lots), "steps", len(steps), "model.json KB", os.path.getsize("viewer/model.json") // 1024)
+json.dump(data, open("model.json", "w"), separators=(",", ":"))
+print("pieces", len(pl), "lots", len(lots), "steps", len(steps), "model.json KB", os.path.getsize("model.json") // 1024)
+total = sum(i["qty"] for i in inv.values()); print(f"uses {len(pl)} of the set's {total} pieces ({len(pl) / total:.0%}), {len(lots)} of {len(inv)} lots")
 print("over budget (recounted from .io):", over); print("ways in:", collections.Counter(p["d"] for p in data["pieces"]))
 print("parts per step:", [sum(p["s"] == s for p in data["pieces"]) for s in range(len(steps))])

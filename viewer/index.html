@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<title>Starfighter Build Guide</title>
-<meta name="claude:search" content="Interactive 3D building instructions for a brick-built starfighter made only from LEGO set 5973, Hyperspeed Pursuit. Step through the build while the camera turns to show each step's new parts, pull the layers apart with a slider, switch to a colored wireframe view, turn it with an draggable orientation cube over a stud-grid floor, and tick parts off a checklist. A clean, minimal digital version of a paper instruction booklet.">
+<title>Build Guide</title>
+<meta name="claude:search" content="Interactive 3D building instructions for a new model rebuilt only from the parts of one LEGO set. Step through the build while the camera turns to show each step's new parts, pull the layers apart with a slider, switch to a colored wireframe view, turn it with an draggable orientation cube over a stud-grid floor, and tick parts off a checklist. A clean, minimal digital version of a paper instruction booklet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -138,7 +138,7 @@ h3 span{color:var(--soft);font-weight:500}
   <canvas id="c"></canvas>
   <div id="load" role="status"><span id="loadmsg">Loading 3D parts…</span><div class="bar" id="loadbar"><i id="loadfill"></i></div></div>
   <div class="top">
-    <div class="brand"><h1>Starfighter</h1><p>Built from LEGO set 5973</p></div>
+    <div class="brand"><h1 id="mtitle">Build guide</h1><p id="msub"></p></div>
     <div class="tools">
             <div class="seg glass" id="views" aria-label="Camera views"><button data-v="hero">Main</button><button data-v="top">Top</button><button data-v="rear">Rear</button><button data-v="under">Under</button></div>
       <button class="pill glass" id="disp" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 5h8M15 5h2M3 10h2M9 10h8M3 15h10M17 15h0"/><circle cx="13" cy="5" r="2"/><circle cx="7" cy="10" r="2"/><circle cx="15" cy="15" r="2"/></svg><span>Display</span></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="15" height="12" rx="2.5"/><path d="M12.5 4v12"/></svg></button>
@@ -150,7 +150,7 @@ h3 span{color:var(--soft);font-weight:500}
     <label class="row"><div><b>Wireframe</b><small>Outlines in each part's color.</small></div><input type="checkbox" class="sw" id="wire" role="switch"></label>
     <label class="row"><div><b>Fade earlier parts</b><small>Only the new parts stay solid.</small></div><input type="checkbox" class="sw" id="fade" role="switch"></label>
   </div>
-  <div id="dicebox"><canvas id="dice" aria-label="Orientation cube. Drag it to turn the ship, or click a face to look from that side." role="img"></canvas><span id="facing">Front</span></div>
+  <div id="dicebox"><canvas id="dice" aria-label="Orientation cube. Drag it to turn the model, or click a face to look from that side." role="img"></canvas><span id="facing">Front</span></div>
   <div class="pick glass" id="pick" hidden role="status"></div>
 </section>
 <nav class="dock glass" aria-label="Steps">
@@ -171,8 +171,12 @@ h3 span{color:var(--soft);font-weight:500}
 <script>
 {
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const KEY='starfighter-5973-v2';let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-saved.got=saved.got||{};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
+// Display settings are shared by every model; step and parts checklist are kept per model (meta.key).
+const KEY='lego-rebuilds',OLD='starfighter-5973-v2',rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){}};
+let saved=rd(KEY)||rd(OLD)||{},prog={got:{}},PKEY='';delete saved.step;delete saved.got;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved));if(PKEY)localStorage.setItem(PKEY,JSON.stringify(prog))}catch(e){}};
+// ?m=NAME loads models/NAME/model.json (local copy); a published guide has its model.json beside the page
+const MP=new URLSearchParams(location.search).get('m'),SRC=MP&&/^[\w-]+$/.test(MP)?`../models/${MP}/model.json`:'model.json';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fail=m=>{$('load').hidden=false;$('loadmsg').textContent=m;$('loadbar').hidden=true};
 const fill=el=>el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%');
@@ -183,7 +187,10 @@ const load=async url=>{const r=await fetch(url);if(!r.ok)throw Error(r.status);i
   return JSON.parse(new TextDecoder().decode(await new Blob(bits).arrayBuffer()))};
 const main=async()=>{
   if(!window.THREE||!THREE.OrbitControls)return fail('The 3D library could not load. Check your connection and reload.');
-  const D=await load('model.json'),N=D.steps.length,V=THREE.Vector3;
+  const D=await load(SRC),N=D.steps.length,V=THREE.Vector3;
+  const meta=D.meta||{},noun=meta.noun||'model',done='Finished '+noun,MK=meta.key||MP||'model';
+  PKEY=KEY+':'+MK;prog=rd(PKEY)||(MK===OLD&&rd(OLD))||{};prog={step:prog.step,got:prog.got||{}};
+  if(meta.title){$('mtitle').textContent=meta.title;document.title=meta.title+' Build Guide'}$('msub').textContent=meta.subtitle||'';
   let gl;try{gl=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true})}catch(e){return fail('This browser has 3D graphics (WebGL) turned off.')}
   gl.setPixelRatio(Math.min(devicePixelRatio,2));gl.outputEncoding=THREE.sRGBEncoding;
   const lit=s=>{s.add(new THREE.HemisphereLight(0xffffff,0x9aa0a6,.75));for(const[x,y,z,i]of[[3,6,5,.65],[-5,2,-4,.3],[0,-6,2,.25]]){const l=new THREE.DirectionalLight(0xffffff,i);l.position.set(x,y,z);s.add(l)}};
@@ -288,10 +295,10 @@ const main=async()=>{
   const card=(i,q)=>{const L=D.lots[i];return`<div class="card"><b>${q}×</b><img src="${shots[i]}" alt=""><span class="n">${esc(L.name)}</span><span>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</span></div>`};
   const dims=(()=>{const z=whole.getSize(new V()),cm=v=>Math.round(v/20*.8);return`About ${Math.round(z.z/20)} studs long, ${Math.round(z.x/20)} wide and ${Math.round(z.y/8)} plates tall: ${cm(z.z)} × ${cm(z.x)} × ${Math.round(z.y/20*.8*10)/10} cm. The grid on the floor is one stud per square.`})();
   const svg=d=>`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,ICON={next:svg('M7.5 4l6 6-6 6'),again:svg('M4 10a6 6 0 1 0 1.8-4.3M4 3.5V6h2.5')};
-  const go=(n,first)=>{cur=Math.max(1,Math.min(N+1,n));picked=-1;$('pick').hidden=true;saved.step=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===1;$('next').innerHTML=cur>N?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>N?'Start over':cur===N?'Finish':'Next step');
-    $('step').setAttribute('aria-valuetext',cur>N?'Finished ship':'Step '+cur+' of '+N);$('dstep').textContent=cur>N?'Finished ship':`Step ${cur} of ${N}`;
-    if(cur>N){$('p1').innerHTML=`<p class="eye">Finished ship</p><h2 class="big">${P.length}<span>pieces, ${N} steps</span></h2><p class="note">Drag to turn it, pinch or scroll to zoom, and tap any part to see what it is.</p><button class="primary wide" id="begin">Start building</button>
-      <div class="info"><h3>Before you start</h3><p>Sort your bricks with the All parts list. Each step's new parts are outlined in blue.</p><h3>Size</h3><p>${dims}</p><h3>How it was checked</h3><p>Software checked that every part sits fully on its studs, that nothing is held by too few joints for its weight, and that each step can be built in order. It cannot feel grip: press each part down firmly, and lift the ship by its body.</p></div>`;$('begin').onclick=()=>go(1)}
+  const go=(n,first)=>{cur=Math.max(1,Math.min(N+1,n));picked=-1;$('pick').hidden=true;prog.step=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===1;$('next').innerHTML=cur>N?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>N?'Start over':cur===N?'Finish':'Next step');
+    $('step').setAttribute('aria-valuetext',cur>N?done:'Step '+cur+' of '+N);$('dstep').textContent=cur>N?done:`Step ${cur} of ${N}`;
+    if(cur>N){$('p1').innerHTML=`<p class="eye">${esc(done)}</p><h2 class="big">${P.length}<span>pieces, ${N} steps</span></h2><p class="note">Drag to turn it, pinch or scroll to zoom, and tap any part to see what it is.</p><button class="primary wide" id="begin">Start building</button>
+      <div class="info"><h3>Before you start</h3><p>Sort your bricks with the All parts list. Each step's new parts are outlined in blue.</p><h3>Size</h3><p>${dims}</p><h3>How it was checked</h3><p>Software checked that every part sits fully on its studs, that nothing is held by too few joints for its weight, and that each step can be built in order. It cannot feel grip: press each part down firmly, and lift the ${esc(noun)} by its body.</p></div>`;$('begin').onclick=()=>go(1)}
     else{const S=D.steps[cur-1],c={};let n=0;P.forEach(p=>{if(p.s===cur-1){c[p.l]=(c[p.l]||0)+1;n++}});
       $('p1').innerHTML=`<p class="eye">${esc(S.section)}</p><h2 class="big">Step ${cur}<span>of ${N}</span></h2><p class="note">${esc(S.note)}</p><h3>Parts <span>${n}</span></h3><div class="need">${Object.keys(c).map(i=>card(i,c[i])).join('')}</div>`}
     $('p1').scrollTop=0;t0=calm||first?0:performance.now();
@@ -328,11 +335,11 @@ const main=async()=>{
   let dn=null;$('c').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});$('c').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);
     const hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!($('fade').checked&&cur<=N&&p.s<cur-1)).map(p=>p.b))[0];picked=hit?hit.object.userData.i:-1;
     if(hit){const p=P[picked];$('pick').innerHTML=`<b>${esc(p.L.name)}</b>${esc(D.colors[p.L.color].name)}, part ${esc(p.L.bl)}. Added in step ${p.s+1}.`}$('pick').hidden=!hit;lift();paint()});
-  const tally=()=>{const g=D.lots.reduce((a,L)=>a+(saved.got[L.part+'-'+L.color]?L.qty:0),0);$('tally').textContent=`${g} of ${P.length} found`;$('tallyp').textContent=Math.round(g/P.length*100)+'%';$('tallyf').style.width=g/P.length*100+'%'};
+  const tally=()=>{const g=D.lots.reduce((a,L)=>a+(prog.got[L.part+'-'+L.color]?L.qty:0),0);$('tally').textContent=`${g} of ${P.length} found`;$('tallyp').textContent=Math.round(g/P.length*100)+'%';$('tallyf').style.width=g/P.length*100+'%'};
   $('lotsn').innerHTML=`${P.length}<span>pieces in ${D.lots.length} kinds</span>`;
-  $('lots').innerHTML=D.lots.map((L,i)=>{const k=L.part+'-'+L.color;return`<label class="lot"><input type="checkbox" data-k="${esc(k)}" ${saved.got[k]?'checked':''}><img src="${shots[i]}" alt=""><span>${esc(L.name)}<small>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</small></span><b>${L.qty}×</b></label>`}).join('');
-  $('lots').onchange=e=>{saved.got[e.target.dataset.k]=e.target.checked;save();tally()};tally();
-  $('load').hidden=true;go(Number.isInteger(saved.step)?saved.step:N+1,true);requestAnimationFrame(tick);
+  $('lots').innerHTML=D.lots.map((L,i)=>{const k=L.part+'-'+L.color;return`<label class="lot"><input type="checkbox" data-k="${esc(k)}" ${prog.got[k]?'checked':''}><img src="${shots[i]}" alt=""><span>${esc(L.name)}<small>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</small></span><b>${L.qty}×</b></label>`}).join('');
+  $('lots').onchange=e=>{prog.got[e.target.dataset.k]=e.target.checked;save();tally()};tally();
+  $('load').hidden=true;go(Number.isInteger(prog.step)?prog.step:N+1,true);requestAnimationFrame(tick);
 };
 main().catch(e=>{console.error(e);fail('The model could not load. Reload the page to try again.')});
 }

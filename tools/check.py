@@ -1,9 +1,6 @@
 """check.py MODEL.ldr [--no-budget]: parts budget, collisions, connections, build order."""
 import collections, json, os, sys
-HERE = os.path.dirname(os.path.abspath(__file__))
-os.environ["LDRAW_LIBRARY_PATH"] = "/Applications/Studio 2.0/ldraw"
-os.environ["BRICKSCAPE_DATA"] = os.path.join(HERE, "checker", "data")
-sys.path.insert(0, os.path.join(HERE, "checker"))
+import _env
 from brickscape.core.brick import Build
 from brickscape import validate as V
 
@@ -16,8 +13,9 @@ def load(path):
             p = b.raw(t[14].lower().removesuffix(".dat"), int(t[1]), tuple(map(float, t[2:14]))); p.step = step
     return b
 
-def budget(b):
-    inv = {(i["part"], i["color"]): i["qty"] for i in json.load(open(os.path.join(HERE, "inventory.json")))}
+def budget(b, path):
+    """Parts over the set's quantities. The inventory is the inventory.json beside the model."""
+    inv = {(i["part"], i["color"]): i["qty"] for i in json.load(open(os.path.join(os.path.dirname(os.path.abspath(path)), "inventory.json")))}
     used = collections.Counter((p.part, p.color) for p in b.pieces)
     return [f"{k[0]} colour {k[1]}: used {n}, have {inv.get(k, 0)}" for k, n in used.items() if n > inv.get(k, 0)]
 
@@ -38,7 +36,7 @@ def report(path, use_budget=True):
     r["checks"]["collisions"] = [f"{b.pieces[i].part}#{i} x {b.pieces[j].part}#{j}" for i, j in V.collisions(b, joined) if not recess_fit(b, i, j)]
     deg = collections.Counter(i for e in edges for i in e)
     out = {"pieces": len(b.pieces), **r["checks"], "connections": r["connections"], "no_data": r["no_connection_data"]}
-    if use_budget: out["over_budget"] = budget(b)
+    if use_budget: out["over_budget"] = budget(b, path)
     out["single_joint"] = sum(1 for i in range(len(b.pieces)) if deg[i] == 1)
     return b, edges, out
 
