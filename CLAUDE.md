@@ -42,8 +42,8 @@ confirm earlier models still pass and export unchanged.
 - Software can't feel grip: check clips, hinges and long overhangs by render, and say so.
 
 ## 5. Export and check in Studio
-- Fill in `meta.json` (title, subtitle "Built from LEGO set N", noun such as "ship" or "truck",
-  key = folder name). `./rb all <name>`.
+- Fill in `meta.json` (title, subtitle "Built from LEGO set N", key = folder
+  name). `./rb all <name>`.
 - Ask the user to open `models/<name>/<name>.io` in Studio and confirm it looks right.
 
 ## 6. Publish the guide

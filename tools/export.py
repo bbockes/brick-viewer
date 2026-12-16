@@ -57,7 +57,7 @@ def mesh(ref):
 refs = sorted({key(p)[0] for p in pl}); lots = sorted(used, key=lambda k: (k[1], k[0]))
 col = {k[1]: {"name": inv[k]["color_name"], "rgba": server.color_rgba(k[1])} for k in lots}
 PREF = ("above", "below", "front", "back", "right", "left")
-data = {"meta": {k: meta[k] for k in ("title", "subtitle", "noun", "key") if k in meta}, "scale": 50, "meshes": {r: mesh(r + ".dat") for r in refs}, "colors": col, "steps": steps,
+data = {"meta": {k: meta[k] for k in ("title", "subtitle", "key") if k in meta}, "scale": 50, "meshes": {r: mesh(r + ".dat") for r in refs}, "colors": col, "steps": steps,
         "lots": [{"part": k[0], "color": k[1], "qty": used[k], "have": inv[k]["qty"], "name": inv[k]["name"], "bl": inv[k]["bricklink"]} for k in lots],
         "pieces": [{"l": lots.index(key(p)), "s": order.index(p.step), "d": next(d for d in PREF if d in dirs[i]),
                     "m": [round(float(v), 4) for v in (*p.pos, *p.rot.flatten())]} for i, p in enumerate(pl)]}

@@ -25,11 +25,20 @@ h1,h2,h3,p{margin:0}
 .side{min-width:380px;transition:opacity .45s ease,transform .6s cubic-bezier(.32,.72,0,1),visibility 0s}
 .app.wide .side{opacity:0;transform:translateX(24px);visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .6s cubic-bezier(.32,.72,0,1),visibility 0s .6s}
 .app{overflow:hidden}
-@media(prefers-reduced-motion:reduce){.app,.side,.app.wide .side{transition:none}}
+/* Cmd/Ctrl + / hides every control, like Figma; the panel slides away as with the panel button */
+.app.clean{grid-template-columns:minmax(0,1fr) 0}
+.app.clean .side{opacity:0;transform:translateX(24px);visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .6s cubic-bezier(.32,.72,0,1),visibility 0s .6s}
+.top,#dicebox,.dock,.pull{transition:opacity .3s ease}
+.app.clean :is(.top,#dicebox,.dock,.pull,.pick,.pop){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
+.hint{position:absolute;left:50%;bottom:24px;transform:translate(-50%,8px);border-radius:999px;padding:9px 16px;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
+.hint.on{opacity:1;transform:translate(-50%,0)}
+.keys{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 8px;font-size:13px;color:var(--soft);border-top:1px solid var(--line)}
+@media(hover:none) and (pointer:coarse){.keys{display:none}}
+kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.app,.side,.app.wide .side,.app.clean .side{transition:none}}
 #panel{width:44px;padding:0;justify-content:center}#panel svg{width:20px;height:20px}
 .view{position:relative;display:flex;flex-direction:column;min-height:0}
 .stage{position:relative;flex:1;overflow:hidden;background:radial-gradient(130% 100% at 50% 30%,var(--s1),var(--s2))}
-:root[data-mode=dark] .stage.wire{background:radial-gradient(130% 100% at 50% 30%,#2a2b30,#0e0f12)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .stage canvas:active{cursor:grabbing}
 .glass{background:linear-gradient(160deg,var(--sheen),transparent 55%),var(--glass);-webkit-backdrop-filter:saturate(190%) blur(26px);backdrop-filter:saturate(190%) blur(26px);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--rim2),0 1px 2px rgba(0,0,0,.06),0 12px 32px light-dark(rgba(0,0,0,.12),rgba(0,0,0,.4))}
@@ -86,7 +95,12 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 #load[hidden]{display:none}
 .bar{width:200px;height:4px;border-radius:4px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
 .side{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
-.side .seg{margin:16px 20px 0;display:flex;background:var(--fill)}.side .seg button{flex:1;min-height:38px}
+.side .seg{margin:16px 20px 0;display:flex;background:var(--fill);position:relative}.side .seg button{flex:1;min-height:38px;position:relative;z-index:1}
+/* one highlight that slides between the two tabs */
+.side .seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 4px);border-radius:9px;background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.16));box-shadow:inset 0 1px 0 var(--rim),0 1px 3px rgba(0,0,0,.12);transition:transform .38s cubic-bezier(.32,.72,0,1)}
+.side .seg:has(#t2[aria-selected=true])::before{transform:translateX(calc(100% + 2px))}
+.side .seg button[aria-selected=true]{background:none;box-shadow:none}.side .seg button[aria-selected=true]:hover{background:none}
+@media(prefers-reduced-motion:reduce){.side .seg::before{transition:none}}
 .pane{overflow:auto;padding:22px 20px 32px;flex:1}.pane[hidden]{display:none}
 .eye{font-size:13px;font-weight:600;color:var(--soft)}
 .big{font-size:40px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin:2px 0 10px}
@@ -149,9 +163,11 @@ h3 span{color:var(--soft);font-weight:500}
     <label class="row"><div><b>Follow each step</b><small>The camera turns to show the new parts.</small></div><input type="checkbox" class="sw" id="auto" role="switch"></label>
     <label class="row"><div><b>Wireframe</b><small>Outlines in each part's color.</small></div><input type="checkbox" class="sw" id="wire" role="switch"></label>
     <label class="row"><div><b>Fade earlier parts</b><small>Only the new parts stay solid.</small></div><input type="checkbox" class="sw" id="fade" role="switch"></label>
+    <div class="keys">Hide all controls<kbd id="kbd">⌘ /</kbd></div>
   </div>
   <div id="dicebox"><canvas id="dice" aria-label="Orientation cube. Drag it to turn the model, or click a face to look from that side." role="img"></canvas><span id="facing">Front</span></div>
   <div class="pick glass" id="pick" hidden role="status"></div>
+  <div class="hint glass" id="hint" aria-live="polite"></div>
 </section>
 <nav class="dock glass" aria-label="Steps">
   <button class="round" id="prev" aria-label="Previous step"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
@@ -188,7 +204,7 @@ const load=async url=>{const r=await fetch(url);if(!r.ok)throw Error(r.status);i
 const main=async()=>{
   if(!window.THREE||!THREE.OrbitControls)return fail('The 3D library could not load. Check your connection and reload.');
   const D=await load(SRC),N=D.steps.length,V=THREE.Vector3;
-  const meta=D.meta||{},noun=meta.noun||'model',done='Finished '+noun,MK=meta.key||MP||'model';
+  const meta=D.meta||{},done='Finished build',MK=meta.key||MP||'model';
   PKEY=KEY+':'+MK;prog=rd(PKEY)||(MK===OLD&&rd(OLD))||{};prog={step:prog.step,got:prog.got||{}};
   if(meta.title){$('mtitle').textContent=meta.title;document.title=meta.title+' Build Guide'}$('msub').textContent=meta.subtitle||'';
   let gl;try{gl=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true})}catch(e){return fail('This browser has 3D graphics (WebGL) turned off.')}
@@ -207,7 +223,7 @@ const main=async()=>{
     return new THREE.MeshStandardMaterial({color:col(c),roughness:.38,metalness:0,side:THREE.DoubleSide,transparent:o<1,opacity:o,depthWrite:o===1,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})});
   const WBG=new THREE.Color(0x17181c).convertSRGBToLinear(),HOT=0x1a8cff;
   const isDark=()=>document.documentElement.dataset.mode==='dark';
-  const wfill=(c,mode)=>{const dk=isDark();return once('w'+c+mode+dk,()=>new THREE.MeshBasicMaterial({color:new THREE.Color(mode==='now'?HOT:dk?0x3a3b42:0xe4e4ea).convertSRGBToLinear(),transparent:true,opacity:mode==='now'?(dk?.3:.2):dk?.18:.35,depthWrite:false,side:THREE.DoubleSide,visible:mode!=='fade',polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}))};
+  const wfill=(c,mode)=>{const dk=isDark();return once('w'+c+mode+dk,()=>new THREE.MeshBasicMaterial({color:new THREE.Color(mode==='now'?HOT:dk?0xffffff:0xe4e4ea).convertSRGBToLinear(),transparent:true,opacity:mode==='now'?(dk?.3:.2):dk?.05:.35,depthWrite:false,side:THREE.DoubleSide,visible:mode!=='fade',polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}))};
   const wline=(c,dim,hot,soft)=>{const dk=isDark();return once('l'+c+dim+hot+soft+dk,()=>{const o=(dim?.16:1)*(soft?.45:1),k=col(c).clone().convertLinearToSRGB(),lum=.3*k.r+.59*k.g+.11*k.b;      // on white, pale parts get a gray line and black parts a near-black one
     return new THREE.LineBasicMaterial({color:hot?new THREE.Color(HOT):c==0?new THREE.Color(dk?0x9a9aa2:0x2c2c30).convertSRGBToLinear():!dk&&lum>.78?new THREE.Color(0x8e8e96).convertSRGBToLinear():col(c),transparent:true,opacity:o,depthWrite:!soft})})};      // drawn after the see-through fills, so the fills hide lines behind them
   const line=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:o<1,opacity:o}),LN={dark:line(0x7b8688,1),lite:line(0x2a3231,.75),now:line(HOT,1),fade:line(0x23302f,.14)};
@@ -270,7 +286,7 @@ const main=async()=>{
     for(let k=0;k<8;k++){d=0;for(const p of pts){q.copy(p).sub(c);d=Math.max(d,q.dot(f)+Math.max(Math.abs(q.dot(rt))/(tn*cam.aspect*side),Math.abs(q.dot(up))/(tn*top)))}
       let x0=9,x1=-9,y0=9,y1=-9;for(const p of pts){q.copy(p).sub(c);const z=d-q.dot(f),x=q.dot(rt)/z,y=q.dot(up)/z;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}let xs=(x0+x1)/2;if(A){q.copy(A).sub(c);xs=q.dot(rt)/(d-q.dot(f))}c.addScaledVector(rt,xs*d).addScaledVector(up,(y0+y1)/2*d)}      // whole-ship views put the ship's middle at the middle of the screen
     c.addScaledVector(up,(dk?-.07:.12)*tn*d);      // keep the model clear of the step bar, or of the buttons on a phone
-    d=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,d));move(f.multiplyScalar(d).add(c),c,snap)};
+    d*=o.zoom||1;d=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,d));move(f.multiplyScalar(d).add(c),c,snap)};
   const move=(to,c,snap)=>{if(!isFinite(to.x+c.x))return;if(snap||calm||!isFinite(cam.position.x)||cam.position.distanceTo(ctl.target)<1){cam.position.copy(to);ctl.target.copy(c);fly=null;ctl.update()}else{const A=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),B=new THREE.Spherical().setFromVector3(to.clone().sub(c));while(B.theta-A.theta>Math.PI)B.theta-=2*Math.PI;while(A.theta-B.theta>Math.PI)B.theta+=2*Math.PI;fly={A,B,f:ctl.target.clone(),c,t:performance.now()}}draw()};
   const wholeView=(v,snap)=>{mode='whole';const bs=P.map(wbox);fit(bs,v==='keep'?camDir():new V(...VIEW[v]),snap,{pts:P.flatMap(p=>{const b=burst(p,boom);return p.pts.map(v=>v.clone().add(b).applyMatrix4(root.matrixWorld))}),anchor:bs.reduce((a,x)=>a.union(x),new THREE.Box3()).getCenter(new V()),side:.97,top:docked()?.8:.86})};
 
@@ -286,7 +302,7 @@ const main=async()=>{
     return best};
   const follow=(snap,keep)=>{const s=cur-1,now=P.filter(p=>p.s===s);if(cur>N||!now.length)return wholeView(keep?'keep':'hero',snap);mode='step';
     const u=now.map(wbox).reduce((a,x)=>a.union(x),new THREE.Box3()),sz=u.getSize(new V()),m=diag*.32;
-    u.expandByVector(new V(Math.max(0,m-sz.x)/2,Math.max(0,m-sz.y)/2,Math.max(0,m-sz.z)/2));fit([u],keep?camDir():bestDir(s,now),snap)};
+    u.expandByVector(new V(Math.max(0,m-sz.x)/2,Math.max(0,m-sz.y)/2,Math.max(0,m-sz.z)/2));fit([u],keep?camDir():bestDir(s,now),snap,{zoom:.7})};      // follow each step: 30% closer than a snug fit
 
   const paint=()=>{const s=cur-1,fd=$('fade').checked&&cur<=N,w=$('wire').checked;$('stage').classList.toggle('wire',w);
     P.forEach((p,i)=>{const now=p.s===s,hot=i===picked,dim=fd&&p.s<s&&!hot;p.h.visible=p.s<=s;p.lk.visible=w;p.sk.visible=w&&!dim;
@@ -298,7 +314,7 @@ const main=async()=>{
   const go=(n,first)=>{cur=Math.max(1,Math.min(N+1,n));picked=-1;$('pick').hidden=true;prog.step=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===1;$('next').innerHTML=cur>N?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>N?'Start over':cur===N?'Finish':'Next step');
     $('step').setAttribute('aria-valuetext',cur>N?done:'Step '+cur+' of '+N);$('dstep').textContent=cur>N?done:`Step ${cur} of ${N}`;
     if(cur>N){$('p1').innerHTML=`<p class="eye">${esc(done)}</p><h2 class="big">${P.length}<span>pieces, ${N} steps</span></h2><p class="note">Drag to turn it, pinch or scroll to zoom, and tap any part to see what it is.</p><button class="primary wide" id="begin">Start building</button>
-      <div class="info"><h3>Before you start</h3><p>Sort your bricks with the All parts list. Each step's new parts are outlined in blue.</p><h3>Size</h3><p>${dims}</p><h3>How it was checked</h3><p>Software checked that every part sits fully on its studs, that nothing is held by too few joints for its weight, and that each step can be built in order. It cannot feel grip: press each part down firmly, and lift the ${esc(noun)} by its body.</p></div>`;$('begin').onclick=()=>go(1)}
+      <div class="info"><h3>Before you start</h3><p>Sort your bricks with the All parts list. Each step's new parts are outlined in blue.</p><h3>Size</h3><p>${dims}</p></div>`;$('begin').onclick=()=>go(1)}
     else{const S=D.steps[cur-1],c={};let n=0;P.forEach(p=>{if(p.s===cur-1){c[p.l]=(c[p.l]||0)+1;n++}});
       $('p1').innerHTML=`<p class="eye">${esc(S.section)}</p><h2 class="big">Step ${cur}<span>of ${N}</span></h2><p class="note">${esc(S.note)}</p><h3>Parts <span>${n}</span></h3><div class="need">${Object.keys(c).map(i=>card(i,c[i])).join('')}</div>`}
     $('p1').scrollTop=0;t0=calm||first?0:performance.now();
@@ -310,7 +326,7 @@ const main=async()=>{
   let sliding=false;const ro=new ResizeObserver(()=>{const a=cam.aspect;size();if(sliding)return;if(cur&&Math.abs(a-cam.aspect)>.15)mode==='step'?follow(true,true):wholeView('keep',true)});size();ro.observe($('stage'));
   const tick=now=>{requestAnimationFrame(tick);
     if(fly){const u=Math.min(1,(now-fly.t)/700),e=u*u*(3-2*u),A=fly.A,B=fly.B,m=(a,b)=>a+(b-a)*e;ctl.target.lerpVectors(fly.f,fly.c,e);cam.position.setFromSpherical(new THREE.Spherical(m(A.radius,B.radius),m(A.phi,B.phi),m(A.theta,B.theta))).add(ctl.target);ctl.update();if(u===1)fly=null;dirty=true}
-    if(dirty||t0){dirty=false;if(pose(now))dirty=true;cam.updateMatrixWorld();const up=cam.position.y>grid.position.y+2;grid.visible=shadow.visible=up;gl.render(scene,cam);bearings()}};
+    if(dirty||t0){dirty=false;if(pose(now))dirty=true;cam.updateMatrixWorld();const up=cam.position.y>grid.position.y+2;grid.visible=up;shadow.visible=up&&!$('wire').checked;gl.render(scene,cam);bearings()}};
   ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>{fly=null});ctl.minDistance=120;ctl.maxDistance=3500;
 
   // controls
@@ -318,7 +334,12 @@ const main=async()=>{
   const opt=(id,fn)=>{$(id).checked=!!saved[id];$(id).onchange=e=>{saved[id]=e.target.checked;save();fn()}};
   const dm=matchMedia('(prefers-color-scheme: dark)'),theme=()=>{const h=document.documentElement.dataset.theme,d=saved.dark??(h?h==='dark':dm.matches);$('dark').checked=d;document.documentElement.dataset.mode=d?'dark':'light';if(window.__floor){__floor();__paint()}};theme();dm.onchange=()=>{if(saved.dark==null)theme()};
   $('dark').onchange=e=>{saved.dark=e.target.checked;save();theme()};
-  const wide=(w,first)=>{const app=document.querySelector('.app');if(!first&&!matchMedia('(prefers-reduced-motion: reduce)').matches){sliding=true;clearTimeout(wide.t);wide.t=setTimeout(()=>{sliding=false;size();mode==='step'?follow(false,true):wholeView('keep',false)},640)}app.classList.toggle('wide',w);const b=$('panel');b.setAttribute('aria-pressed',w);b.setAttribute('aria-label',w?'Show step panel':'Hide step panel');b.title=w?'Show panel':'Hide panel'};
+  const reflow=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;sliding=true;clearTimeout(reflow.t);reflow.t=setTimeout(()=>{sliding=false;size();mode==='step'?follow(false,true):wholeView('keep',false)},640)};
+  const MAC=/Mac|iP/.test(navigator.platform),KEY_HIDE=(MAC?'⌘':'Ctrl')+' /';$('kbd').textContent=KEY_HIDE;
+  const clean=()=>{const app=document.querySelector('.app'),on=!app.classList.contains('clean');if(!$('pop').hidden)pop(false);
+    if(!app.classList.contains('wide'))reflow();app.classList.toggle('clean',on);
+    const h=$('hint');clearTimeout(clean.t);if(on){h.textContent=`Press ${KEY_HIDE} to show controls`;h.classList.add('on');clean.t=setTimeout(()=>h.classList.remove('on'),2400)}else h.classList.remove('on')};
+  const wide=(w,first)=>{const app=document.querySelector('.app');if(!first)reflow();app.classList.toggle('wide',w);const b=$('panel');b.setAttribute('aria-pressed',w);b.setAttribute('aria-label',w?'Show step panel':'Hide step panel');b.title=w?'Show panel':'Hide panel'};
   wide(!!saved.wide,true);$('panel').onclick=()=>{saved.wide=!saved.wide;save();wide(saved.wide)};
   opt('fade',paint);opt('wire',()=>{paint();floor()});opt('auto',()=>{if($('auto').checked)follow()});
   const bv=()=>{$('boomv').textContent=boom?Math.round(boom*100)+'%':'Off';fill($('boom'))};
@@ -329,7 +350,7 @@ const main=async()=>{
   $('disp').onclick=e=>{e.stopPropagation();pop($('pop').hidden)};
   addEventListener('pointerdown',e=>{if(!$('pop').hidden&&!e.target.closest('#pop,#disp'))pop(false)});
   $('views').onclick=e=>{const v=e.target.dataset.v;if(v)wholeView(v)};window.__floor=floor;window.__paint=paint;floor();
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('pop').hidden){pop(false);$('disp').focus();return}
+  addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key==='/'||e.code==='Slash')){e.preventDefault();clean();return}if(e.key==='Escape'&&!$('pop').hidden){pop(false);$('disp').focus();return}
     if(e.target.matches('input,[role=tab]')||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowRight'&&cur<=N)go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
   const tab=a=>{for(const n of[1,2]){$('t'+n).setAttribute('aria-selected',n===a);$('p'+n).hidden=n!==a}};$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
   let dn=null;$('c').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});$('c').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);
