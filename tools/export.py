@@ -8,22 +8,28 @@ to a BrickLink wanted list, and parts-list.md.
 import base64, collections, json, os, sys
 import _env
 D = _env.model_dir(sys.argv[1]); NAME = os.path.basename(D); os.chdir(D)
+PREVIEW = "--preview" in sys.argv   # dev loop: model.json straight from model.ldr, no .io, failures reported not fatal
 import numpy as np, server, check, check_order, budget
 meta = json.load(open("meta.json"))
-server.convert_model("model.ldr", NAME + ".io", overwrite=True)
-io = server.Model.load(NAME + ".io"); pl = io.subs[0].placements()
+if PREVIEW:
+    class _P:
+        def __init__(s, q): s.ref, s.color, s.pos, s.rot, s.step = q.part, q.color, np.array(q.M[:3]), np.array(q.M[3:]).reshape(3, 3), q.step
+    pl = [_P(q) for q in check.load("model.ldr").pieces]
+else:
+    server.convert_model("model.ldr", NAME + ".io", overwrite=True)
+    io = server.Model.load(NAME + ".io"); pl = io.subs[0].placements()
 BUD = budget.Budget(D)
 key = lambda p: (p.ref.lower().removesuffix(".dat"), p.color)
 used = collections.Counter(map(key, pl))
 over = BUD.over(used)
-assert not over, over
+assert PREVIEW or not over, over
 inv = {k: BUD.lot(*k) for k in used}
-bad, dirs, b = check_order.run("model.ldr"); assert not bad, bad
+bad, dirs, b = check_order.run("model.ldr"); assert PREVIEW or not bad, bad
 from brickscape import validate as V
 nbr = collections.defaultdict(set)
 for i, j in V.connections(b)[0]: nbr[i].add(j); nbr[j].add(i)
 import security
-_, seat, weak = security.run("model.ldr"); assert not seat and not weak, (seat, weak)
+_, seat, weak = security.run("model.ldr"); assert PREVIEW or (not seat and not weak), (seat, weak)
 steps = json.load(open("steps.json")); order = sorted({p.step for p in pl})
 assert len(order) == len(steps) and len(pl) == len(b.pieces), (len(order), len(steps))
 assert all(key(p) == (q.part, q.color) and np.allclose(p.pos, q.M[:3], atol=.01) for p, q in zip(pl, b.pieces))
@@ -64,7 +70,7 @@ refs = sorted({key(p)[0] for p in pl}); lots = sorted(used, key=lambda k: (k[1],
 col = {k[1]: {"name": inv[k]["color_name"], "rgba": server.color_rgba(k[1])} for k in lots}
 PREF = ("above", "below", "front", "back", "right", "left")
 DV = {"above": (0, -1, 0), "below": (0, 1, 0), "front": (0, 0, -1), "back": (0, 0, 1), "right": (1, 0, 0), "left": (-1, 0, 0)}
-way = [next(d for d in PREF if d in dirs[i]) for i in range(len(pl))]
+way = [next((d for d in PREF if d in dirs[i]), "above") for i in range(len(pl))]
 def under(i):
     """Earlier parts this one attaches to, on the far side of its way in (what it is pulled away from)."""
     o = np.array(b.pieces[i].M[:3]); v = np.array(DV[way[i]])
@@ -77,6 +83,14 @@ data = {"meta": {k: meta[k] for k in ("title", "subtitle", "key") if k in meta},
                     "m": [round(float(v), 4) for v in (*p.pos, *p.rot.flatten())]} for i, p in enumerate(pl)]}
 json.dump(data, open("model.json", "w"), separators=(",", ":"))
 print("pieces", len(pl), "lots", len(lots), "steps", len(steps), "model.json KB", os.path.getsize("model.json") // 1024)
+if PREVIEW:
+    nm = lambda i: f"{b.pieces[i].part}#{i}(step {b.pieces[i].step + 1})"
+    _, _, r = check.report("model.ldr", False)
+    probs = (list(over) + ["collision " + c for c in r["collisions"]] + ["not connected " + c for c in r["not_connected"]] + bad
+             + [f"seating: {nm(i)} {why}" for i, why in sorted(seat.items())]
+             + [f"strength: {x} joint(s) hold " + ", ".join(map(nm, side[:6])) for x, side in weak])
+    print("preview:", "all checks pass" if not probs else f"{len(probs)} problem(s)", *probs[:12], sep="\n  ")
+    sys.exit(0)
 if BUD.free:
     xml, md, nocol = BUD.wanted_list(used)
     open("bricklink-wanted-list.xml", "w").write(xml)

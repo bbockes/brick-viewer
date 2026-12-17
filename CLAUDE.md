@@ -29,6 +29,17 @@ confirm earlier models still pass and export unchanged.
 - Aim for the most parts used, without decoration that isn't attached properly. `./rb export`
   reports the share of the set used.
 
+### Faster: shape first (new models)
+- Write `build.py` with `tools/kit.py` (`Builder.put` places by stud grid: no outline guesswork for
+  teeth, plants or round bricks; long steps split themselves; `finish()` fixes build order).
+- Sculpt organic forms (creatures, rock, hulls) with `tools/shape.py`: `Shape().tube/ball/box/cut`,
+  then `fill()` lays bonded bricks, drops what can't be held and tests strength itself; `cap()`
+  rounds the top. Put special bricks (side studs for wings) inside a shape with `fixed=`.
+- Reuse `tools/parts.py` (rock blocks, round towers, battlements, rubble, ground cover, spikes,
+  upright wings) before writing new placement code. `models/castle-dragon/build.py` shows it all.
+- Iterate live: `./rb serve` and `./rb dev <name>`, then open
+  `/viewer/live.html?m=<name>`. Every save rebuilds, checks and reloads the 3D view.
+
 ## 4. Rules (all must pass: `./rb check <name>`)
 - **Budget**: never more of a part and colour than the set has.
 - **Fit**: no collisions; every part connected into one model.

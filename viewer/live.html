@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live model</title>
+<style>html,body{margin:0;height:100%;background:#111}iframe{border:0;width:100%;height:100%;display:block}
+#st{position:fixed;right:10px;bottom:10px;font:12px system-ui;color:#fff;background:#0009;padding:4px 8px;border-radius:6px}</style>
+</head><body>
+<!-- Dev page for ./rb dev: shows the guide for ?m=MODEL at its finished step and reloads it
+     whenever models/MODEL/model.json changes. Not published; the guide itself is index.html. -->
+<iframe id="f"></iframe><div id="st">waiting…</div>
+<script>
+const m=new URLSearchParams(location.search).get('m')||'',ok=/^[\w-]+$/.test(m),src=`../models/${m}/model.json`;
+const f=document.getElementById('f'),st=document.getElementById('st');let last='';
+const show=()=>{try{localStorage.setItem('lego-rebuilds:'+m,JSON.stringify({step:9999,got:{}}))}catch(e){}
+  f.src=`index.html?m=${m}&t=${Date.now()}`;st.textContent='updated '+new Date().toLocaleTimeString()};
+const poll=async()=>{try{const r=await fetch(src,{method:'HEAD',cache:'no-store'});const k=r.headers.get('last-modified')+r.headers.get('content-length');
+  if(r.ok&&k!==last){last=k;show()}}catch(e){st.textContent='server not running?'}setTimeout(poll,1500)};
+if(ok)poll();else st.textContent='add ?m=MODEL';
+</script></body></html>

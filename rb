@@ -10,6 +10,8 @@
 #   ./rb all MODEL           build, check and export
 #   ./rb serve               preview every guide at http://localhost:8973/viewer/?m=MODEL
 #   ./rb index               rebuild the part index from Studio's files and check palette.md
+#   ./rb dev MODEL           watch build.py: on every save rebuild, check and refresh the live viewer
+#                            (http://localhost:8973/viewer/live.html?m=MODEL, with ./rb serve running)
 set -eo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 PY="${PY:-/Users/Brendan/mcp-servers/BrickLink-Studio-MCP/.venv/bin/python}"
@@ -39,8 +41,19 @@ case "$cmd" in
   export) need; "$PY" "$ROOT/tools/export.py" "$D" ;;
   all) need; "$PY" "$D/build.py"; check; "$PY" "$ROOT/tools/export.py" "$D" ;;
   index) "$PY" "$ROOT/tools/index.py" ;;
+  dev)
+    need; echo "Watching models/$m (Ctrl-C to stop). Live view: http://localhost:8973/viewer/live.html?m=$m"
+    last=""
+    while true; do
+      now=$(stat -f %m "$D/build.py" "$D/meta.json" "$ROOT"/tools/{kit,shape,parts}.py 2>/dev/null | tr '\n' ' ')
+      if [ "$now" != "$last" ]; then
+        last="$now"; echo "== $(date +%H:%M:%S) rebuilding"
+        if "$PY" "$D/build.py" && "$PY" "$ROOT/tools/export.py" "$D" --preview | grep -v "^ways in\|^parts per step"; then :; else echo "build failed"; fi
+      fi
+      sleep 1
+    done ;;
   serve)
     echo "Open http://localhost:8973/viewer/?m=MODEL  (models: $(ls "$ROOT/models" | grep -v '^_' | tr '\n' ' '))"
     exec python3 -m http.server 8973 --bind 127.0.0.1 --directory "$ROOT" ;;
-  *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+  *) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
