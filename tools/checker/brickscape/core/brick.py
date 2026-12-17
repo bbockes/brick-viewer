@@ -16,6 +16,10 @@ import os, re, functools, itertools, collections
 
 from brickscape.config import LDRAW as LIB
 SEARCH = ["parts", "p", "parts/s", "p/48", "p/8", "parts/textures"]
+# Studio's unofficial library (newer parts, and the targets of some official "~Moved to" stubs such
+# as 3665 -> 3665a). Searched after the official folders, so nothing official resolves differently.
+UNOFFICIAL = "UnOfficial"
+SEARCH += [os.path.join(UNOFFICIAL, d) for d in SEARCH]
 TOP_STUD = re.compile(r"^(stud|stud2|stud2a|stud6|stud6a|stud10|stud13|stud15|stud17|stud17a|stud26|stud19)\.dat$"
                       r"|^stud-logo\d*\.dat$|^stu2-logo\d*\.dat$")
 

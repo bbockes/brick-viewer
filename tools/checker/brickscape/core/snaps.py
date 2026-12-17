@@ -50,7 +50,9 @@ def _shadow_path(ldraw_path):
     root = _shadow_root()
     if not root or not ldraw_path:
         return None
-    rel = os.path.relpath(ldraw_path, LDRAW)
+    rel = os.path.relpath(ldraw_path, LDRAW).replace("\\", "/")
+    if rel.lower().startswith("unofficial/"):   # the shadow library mirrors parts/ and p/ only
+        rel = rel.split("/", 1)[1]
     p = os.path.join(root, rel)
     if os.path.exists(p):
         return p

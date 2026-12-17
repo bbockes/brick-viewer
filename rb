@@ -9,6 +9,7 @@
 #   ./rb export MODEL        re-check, then write MODEL/MODEL.io (Studio) and MODEL/model.json (guide)
 #   ./rb all MODEL           build, check and export
 #   ./rb serve               preview every guide at http://localhost:8973/viewer/?m=MODEL
+#   ./rb index               rebuild the part index from Studio's files and check palette.md
 set -eo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 PY="${PY:-/Users/Brendan/mcp-servers/BrickLink-Studio-MCP/.venv/bin/python}"
@@ -32,6 +33,7 @@ case "$cmd" in
   render) need; mkdir -p "$D/renders"; "$PY" "$ROOT/tools/render.py" "$D/renders/${3:-latest}.png" "$D/model.ldr"; echo "$D/renders/${3:-latest}.png" ;;
   export) need; "$PY" "$ROOT/tools/export.py" "$D" ;;
   all) need; "$PY" "$D/build.py"; check; "$PY" "$ROOT/tools/export.py" "$D" ;;
+  index) "$PY" "$ROOT/tools/index.py" ;;
   serve)
     echo "Open http://localhost:8973/viewer/?m=MODEL  (models: $(ls "$ROOT/models" | grep -v '^_' | tr '\n' ' '))"
     exec python3 -m http.server 8973 --bind 127.0.0.1 --directory "$ROOT" ;;
