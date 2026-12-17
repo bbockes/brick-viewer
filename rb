@@ -1,7 +1,7 @@
 #!/bin/bash
 # rb: run one stage of the pipeline for a model in models/.
 #
-#   ./rb new MODEL           start models/MODEL from the template files
+#   ./rb new MODEL [--free]  start models/MODEL from the template files (--free: no set, palette parts)
 #   ./rb inventory MODEL     inventory-source.md (+ aliases.json) -> inventory.json
 #   ./rb build MODEL         run MODEL/build.py -> model.ldr + steps.json
 #   ./rb check MODEL         parts budget, collisions, connections, seating, strength, build order
@@ -26,7 +26,12 @@ check() {
 case "$cmd" in
   new)
     [ -n "$m" ] && [ ! -e "$D" ] || { echo "Give a new model name, like ./rb new hovercraft-6000"; exit 1; }
-    cp -R "$ROOT/models/_template" "$D"; echo "Created models/$m. Next: fill in inventory-source.md and meta.json." ;;
+    cp -R "$ROOT/models/_template" "$D"
+    if [ "$3" = "--free" ]; then
+      rm "$D/inventory-source.md" "$D/aliases.json"
+      printf '{\n  "title": "Model name",\n  "subtitle": "An original LEGO design",\n  "key": "%s",\n  "free": true,\n  "colors": [],\n  "extra_parts": [],\n  "artifact": ""\n}\n' "$m" > "$D/meta.json"
+      echo "Created free build models/$m. Next: fill in meta.json (title; colors to limit colours; extra_parts beyond palette.md)."
+    else echo "Created models/$m. Next: fill in inventory-source.md and meta.json."; fi ;;
   inventory) need; "$PY" "$ROOT/tools/inventory.py" "$D" ;;
   build) need; "$PY" "$D/build.py" ;;
   check) need; check ;;

@@ -2,19 +2,22 @@
 
 Reading the guide's data back from the .io file keeps the guide and the Studio file identical. Every
 check runs again first (parts budget, build order, seating and strength); nothing is written if one fails.
+A free model (no set: see budget.py) also gets a shopping list: bricklink-wanted-list.xml, to upload
+to a BrickLink wanted list, and parts-list.md.
 """
 import base64, collections, json, os, sys
 import _env
 D = _env.model_dir(sys.argv[1]); NAME = os.path.basename(D); os.chdir(D)
-import numpy as np, server, check, check_order
+import numpy as np, server, check, check_order, budget
 meta = json.load(open("meta.json"))
 server.convert_model("model.ldr", NAME + ".io", overwrite=True)
 io = server.Model.load(NAME + ".io"); pl = io.subs[0].placements()
-inv = {(i["part"], i["color"]): i for i in json.load(open("inventory.json"))}
+BUD = budget.Budget(D)
 key = lambda p: (p.ref.lower().removesuffix(".dat"), p.color)
 used = collections.Counter(map(key, pl))
-over = [k for k, n in used.items() if n > inv.get(k, {"qty": 0})["qty"]]
+over = BUD.over(used)
 assert not over, over
+inv = {k: BUD.lot(*k) for k in used}
 bad, dirs, b = check_order.run("model.ldr"); assert not bad, bad
 from brickscape import validate as V
 nbr = collections.defaultdict(set)
@@ -68,11 +71,19 @@ def under(i):
     earlier = [j for j in nbr[i] if (b.pieces[j].step, j) < (b.pieces[i].step, i)]
     return sorted(j for j in earlier if (np.array(b.pieces[j].M[:3]) - o) @ v < -1) or sorted(earlier)
 data = {"meta": {k: meta[k] for k in ("title", "subtitle", "key") if k in meta}, "scale": 50, "meshes": {r: mesh(r + ".dat") for r in refs}, "colors": col, "steps": steps,
-        "lots": [{"part": k[0], "color": k[1], "qty": used[k], "have": inv[k]["qty"], "name": inv[k]["name"], "bl": inv[k]["bricklink"]} for k in lots],
+        "lots": [{"part": k[0], "color": k[1], "qty": used[k], **({"have": inv[k]["have"]} if inv[k]["have"] is not None else {}),
+                  "name": inv[k]["name"], "bl": inv[k]["bricklink"]} for k in lots],
         "pieces": [{"l": lots.index(key(p)), "s": order.index(p.step), "d": way[i], "u": under(i),
                     "m": [round(float(v), 4) for v in (*p.pos, *p.rot.flatten())]} for i, p in enumerate(pl)]}
 json.dump(data, open("model.json", "w"), separators=(",", ":"))
 print("pieces", len(pl), "lots", len(lots), "steps", len(steps), "model.json KB", os.path.getsize("model.json") // 1024)
-total = sum(i["qty"] for i in inv.values()); print(f"uses {len(pl)} of the set's {total} pieces ({len(pl) / total:.0%}), {len(lots)} of {len(inv)} lots")
+if BUD.free:
+    xml, md, nocol = BUD.wanted_list(used)
+    open("bricklink-wanted-list.xml", "w").write(xml)
+    open("parts-list.md", "w").write(f"# {meta.get('title', NAME)}: parts list\n\n{len(pl)} pieces in {len(lots)} kinds.\n\n" + md)
+    print(f"free build: {len(pl)} pieces in {len(lots)} kinds -> bricklink-wanted-list.xml, parts-list.md")
+    if nocol: print("no BrickLink colour for:", nocol)
+else:
+    total = sum(i["qty"] for i in BUD.inv.values()); print(f"uses {len(pl)} of the set's {total} pieces ({len(pl) / total:.0%}), {len(lots)} of {len(BUD.inv)} lots")
 print("over budget (recounted from .io):", over); print("ways in:", collections.Counter(p["d"] for p in data["pieces"]))
 print("parts per step:", [sum(p["s"] == s for p in data["pieces"]) for s in range(len(steps))])

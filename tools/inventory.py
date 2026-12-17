@@ -15,6 +15,8 @@ import json, os, sys
 import _env, server
 
 d = _env.model_dir(sys.argv[1])
+if json.load(open(os.path.join(d, "meta.json"))).get("free"):
+    print("Free build: no set inventory. It may use palette.md parts (see tools/budget.py)."); sys.exit(0)
 src = os.path.join(d, "inventory-source.md")
 fix = json.load(open(os.path.join(d, "aliases.json"))) if os.path.exists(os.path.join(d, "aliases.json")) else {}
 alias, skip = fix.get("part", {}), set(fix.get("skip", []))
@@ -60,6 +62,8 @@ for ln in open(src, encoding="utf-8"):
                    name=i.get("description") or name, bricklink=part)
 if problems:
     print(*problems, sep="\n"); sys.exit(1)
+if not rows:   # never replace a working budget with an empty one (an unfilled inventory-source.md)
+    print("inventory-source.md has no parts rows: inventory.json left as it is"); sys.exit(1)
 out = sorted(rows.values(), key=lambda r: (r["part"], r["color"]))
 json.dump(out, open(os.path.join(d, "inventory.json"), "w"), indent=0)
 print(len(out), "lots,", sum(o["qty"] for o in out), "pieces;", "left out:", skipped or "nothing")

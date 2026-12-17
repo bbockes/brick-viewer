@@ -52,3 +52,18 @@ confirm earlier models still pass and export unchanged.
 - Before publishing, preview it: `./rb serve`, then `/viewer/?m=<name>` at desktop and phone sizes.
 - Save the artifact link in `meta.json`. When the shared page changes, republish every model's
   artifact (links are in each meta.json).
+
+## Free builds (an idea, no set)
+When the user gives an idea instead of a set number, everything above applies except step 1:
+- Folder name: `<short-name>` (no set number). `./rb new <name> --free` writes a `meta.json` with
+  `"free": true`; there is no inventory to fetch.
+- Parts: any part in `palette.md`, in any colour LEGO made it in (`tools/budget.py` checks both).
+  Pick 3-5 colours with the user and list them in `meta.json` `colors`. For a part outside the
+  palette, search the index (`tools/checker/data/part-index.json`, built by `./rb index`): use only
+  parts with `"checker": true` and `snaps` "part" or "primitives", and add them to `extra_parts`.
+  Render parts marked unofficial before relying on them. Studio's colour list misses some older
+  colours: after checking BrickLink sells it, allow one with `"part:colour"` in `extra_parts`.
+- Concepts: propose two or three with a rough size and piece count, instead of a share of a set.
+- Aim for a sturdy, good-looking model with sensible part choices, not the most parts.
+- `./rb export` also writes `bricklink-wanted-list.xml` (upload at BrickLink: Want > Upload) and
+  `parts-list.md`. Point the user to them when the model is done.

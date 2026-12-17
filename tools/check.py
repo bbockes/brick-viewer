@@ -14,10 +14,11 @@ def load(path):
     return b
 
 def budget(b, path):
-    """Parts over the set's quantities. The inventory is the inventory.json beside the model."""
-    inv = {(i["part"], i["color"]): i["qty"] for i in json.load(open(os.path.join(os.path.dirname(os.path.abspath(path)), "inventory.json")))}
+    """Parts the model may not use: over the set's quantities, or for a free model outside the
+    palette and the colours LEGO made (see budget.py). Reads the model folder beside model.ldr."""
+    import budget as B
     used = collections.Counter((p.part, p.color) for p in b.pieces)
-    return [f"{k[0]} colour {k[1]}: used {n}, have {inv.get(k, 0)}" for k, n in used.items() if n > inv.get(k, 0)]
+    return B.Budget(os.path.dirname(os.path.abspath(path))).over(used)
 
 def recess_fit(b, i, j):
     """Round 2x2 plate seated in the open front of a 30360 cylinder. The checker's ray-cast fills that
