@@ -464,6 +464,7 @@ const main=async()=>{
   addEventListener('keydown',e=>{if(pov||rec||e.target.matches('input,textarea'))return;
     if((e.key==='Delete'||e.key==='Backspace')&&(picked>=0||sel.size)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();sel.size?delMany([...sel]):del(picked)}
     else if(e.key==='Escape'&&sel.size){sel.clear();$('pick').hidden=true;paint()}
+    else if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='a'){e.preventDefault();picked=-1;P.forEach((p,i)=>{if(!p.del&&p.s<=cur)sel.add(i)});paint();selNote()}   // every part built so far
     else if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&trash.length){e.preventDefault();undoDel()}});
   // Shift-drag a box: selects every part you can see inside it (Delete then removes them). A hidden pass paints each part in its own flat colour, and the box's pixels say which parts show through.
   let idT=null,idM=null;
