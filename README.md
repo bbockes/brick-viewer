@@ -4,8 +4,9 @@ A small web app: upload a BrickLink Studio `.io` file and step through the build
 model around, follow Studio's building steps, pull it apart layer by layer, and tick parts off
 a checklist.
 
-The video button in the viewer makes an MP4 of the model building up, spinning or pulling apart,
-in square, tall or wide shapes for social media. Videos are made in the browser.
+The video button in the viewer makes an MP4 of the model building up, spinning or pulling
+apart, in square, tall or wide shapes for
+social media, in HD or 4K. Videos are made in the browser.
 
 The plan for where this goes next is in [NEXT-STEPS.md](NEXT-STEPS.md).
 

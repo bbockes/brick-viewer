@@ -36,7 +36,7 @@ h1,h2,h3,p{margin:0}
 @media(hover:none) and (pointer:coarse){.keys{display:none}}
 kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.app,.side,.app.wide .side,.app.clean .side{transition:none}}
-#panel,#disp,#home,#vid{width:44px;padding:0;justify-content:center}#panel .pane{transition:opacity .25s}#panel[aria-pressed=true] .pane{opacity:.3}#panel svg,#disp svg,#home svg{width:20px;height:20px}
+#panel,#disp,#vid{width:44px;padding:0;justify-content:center}#panel .pane{transition:opacity .25s}#panel[aria-pressed=true] .pane{opacity:.3}#panel svg,#disp svg{width:20px;height:20px}
 .view{position:relative;display:flex;flex-direction:column;min-height:0}
 .stage{position:relative;flex:1;overflow:hidden;background:radial-gradient(130% 100% at 50% 30%,var(--s1),var(--s2))}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
@@ -61,13 +61,15 @@ a.pill{text-decoration:none;color:inherit}a.pill[hidden]{display:none}
 .pop{position:absolute;top:72px;right:16px;width:min(330px,calc(100% - 32px));border-radius:18px;padding:4px 0;z-index:5}
 .pop[hidden]{display:none}
 /* video panel */
-#vpop{max-height:calc(100% - 88px);overflow:auto}
+#vpop{width:min(400px,calc(100% - 32px));max-height:calc(100% - 88px);overflow:auto}
 .vrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px}.vrow+.vrow,.vpop-end{border-top:1px solid var(--line)}
 .vrow>b{font-size:15px;font-weight:500}
 .vs{display:flex;padding:3px;gap:2px;border-radius:10px;background:var(--fill)}
 .vs button{border:0;background:none;border-radius:8px;min-height:32px;padding:0 10px;font-size:13px;font-weight:500;white-space:nowrap}
 .vs button[aria-selected=true]{background:light-dark(#fff,rgba(255,255,255,.16));box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.vpop-end{padding:12px 16px 10px}.vpop-end small{display:block;font-size:12px;color:var(--soft);margin-top:8px;line-height:1.35}
+.vest{font-size:14px;color:var(--soft);text-align:right}
+#vpop [hidden]{display:none}
+.vpop-end{padding:12px 16px 14px}.vpop-end small{display:block;font-size:12px;color:var(--soft);margin-top:8px;line-height:1.35}
 #vrec{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:light-dark(rgba(245,245,247,.72),rgba(0,0,0,.66));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 #vrec[hidden]{display:none}
 .vbox{width:min(440px,100%);border-radius:22px;padding:22px;display:grid;gap:14px;text-align:center}
@@ -174,8 +176,7 @@ h3 span{color:var(--soft);font-weight:500}
   <div class="top">
     <div class="brand"><h1 id="mtitle">Build guide</h1><p id="msub"></p></div>
     <div class="tools">
-            <div class="seg glass" id="views" aria-label="Camera views"><button data-v="hero">Main</button><button data-v="top">Top</button><button data-v="rear">Rear</button><button data-v="under">Under</button></div>
-      <a class="pill glass" id="home" href="/" hidden title="Upload another model" aria-label="Upload another model"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 14v3.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V14"/></svg></a><button class="pill glass" id="vid" title="Make a video" aria-label="Make a video" aria-expanded="false" aria-controls="vpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/></svg></button><button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
+            <div class="seg glass" id="views" aria-label="Camera views"><button data-v="hero">Main</button><button data-v="top">Top</button><button data-v="rear">Rear</button><button data-v="under">Under</button></div><button class="pill glass" id="vid" title="Make a video" aria-label="Make a video" aria-expanded="false" aria-controls="vpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/></svg></button><button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
     </div>
   </div>
   <div class="pop glass" id="pop" hidden role="group" aria-label="Display settings">
@@ -192,10 +193,12 @@ h3 span{color:var(--soft);font-weight:500}
   <div class="pop glass" id="vpop" hidden role="group" aria-label="Make a video">
     <div class="vrow"><b>Style</b><div class="vs" data-k="style"><button data-v="build" aria-selected="true">Build up</button><button data-v="spin">Spin</button><button data-v="pull">Pull apart</button></div></div>
     <div class="vrow"><b>Shape</b><div class="vs" data-k="shape"><button data-v="square" aria-selected="true">Square</button><button data-v="tall">Tall</button><button data-v="wide">Wide</button></div></div>
-    <div class="vrow"><b>Length</b><div class="vs" data-k="secs"><button data-v="10">10 s</button><button data-v="15" aria-selected="true">15 s</button><button data-v="30">30 s</button></div></div>
+    <div class="vrow"><b>Length</b><div class="vs" data-k="secs" id="vlen"><button data-v="15" aria-selected="true">15 s</button><button data-v="30">30 s</button><button data-v="60">60 s</button><button data-v="90">90 s</button><button data-v="120">120 s</button></div><span class="vest" id="vest" hidden></span></div>
+    <div class="vrow" id="vpace" hidden><b>Pace</b><div class="vs" data-k="pace"><button data-v="1" aria-selected="true">Like the viewer</button><button data-v="2">Twice as fast</button></div></div>
+    <div class="vrow"><b>Quality</b><div class="vs" data-k="q"><button data-v="hd" aria-selected="true">HD</button><button data-v="4k">4K</button></div></div>
     <div class="vrow"><b>Background</b><div class="vs" data-k="bg"><button data-v="dark" aria-selected="true">Dark</button><button data-v="light">Light</button></div></div>
     <label class="row"><div><b>Show title</b><small>The model's name in the corner.</small></div><input type="checkbox" class="sw" id="vtitle" role="switch" checked></label>
-    <div class="vpop-end"><button class="primary wide" id="vmake">Make video</button><small>Square suits Instagram posts, Tall suits Reels, TikTok and Shorts, Wide suits YouTube and listings.</small></div>
+    <div class="vpop-end"><button class="primary wide" id="vmake">Make video</button></div>
   </div>
 </section>
 <nav class="dock glass" aria-label="Steps">
@@ -373,8 +376,9 @@ const main=async()=>{
   const lift=()=>{const p=$('pick').style;if(docked()){const a=$('stage').getBoundingClientRect(),k=$('pick').getBoundingClientRect(),t=Math.min(...['.dock','.pull'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return r.left<k.right&&r.right>k.left?r.top:a.bottom}));p.bottom=(a.bottom-t+20)+'px'}else p.bottom=''};
   const size=()=>{if(rec)return;lift();const b=$('stage').getBoundingClientRect();if(!b.width||!b.height)return;gl.setSize(b.width,b.height,false);for(const m of Object.values(FAT))m.resolution.set(b.width,b.height);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();gl.render(scene,cam);draw()};      // render now: a resize clears the canvas before the next frame
   let sliding=false;const ro=new ResizeObserver(()=>{const a=cam.aspect;size();if(sliding)return;if(cur&&Math.abs(a-cam.aspect)>.15)mode==='step'?follow(true,true):wholeView('keep',true)});size();ro.observe($('stage'));
+  const flyAt=now=>{if(!fly)return;const u=Math.min(1,(now-fly.t)/700),e=u*u*(3-2*u),A=fly.A,B=fly.B,m=(a,b)=>a+(b-a)*e;ctl.target.lerpVectors(fly.f,fly.c,e);cam.position.setFromSpherical(new THREE.Spherical(m(A.radius,B.radius),m(A.phi,B.phi),m(A.theta,B.theta))).add(ctl.target);ctl.update();if(u===1)fly=null;dirty=true};
   const tick=now=>{requestAnimationFrame(tick);if(rec)return;
-    if(fly){const u=Math.min(1,(now-fly.t)/700),e=u*u*(3-2*u),A=fly.A,B=fly.B,m=(a,b)=>a+(b-a)*e;ctl.target.lerpVectors(fly.f,fly.c,e);cam.position.setFromSpherical(new THREE.Spherical(m(A.radius,B.radius),m(A.phi,B.phi),m(A.theta,B.theta))).add(ctl.target);ctl.update();if(u===1)fly=null;dirty=true}
+    flyAt(now);
     if(dirty||t0){dirty=false;if(pose(now))dirty=true;cam.updateMatrixWorld();const up=cam.position.y>grid.position.y+2;grid.visible=up;shadow.visible=up&&!$('wire').checked;gl.render(scene,cam);bearings()}};
   ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>{fly=null});ctl.minDistance=120;ctl.maxDistance=Math.max(3500,diag*3);cam.far=Math.max(9000,diag*8);cam.updateProjectionMatrix();
 
@@ -417,10 +421,15 @@ const main=async()=>{
   $('lotsn').innerHTML=`${P.length}<span>pieces in ${D.lots.length} kinds</span>`;
   $('lots').innerHTML=D.lots.map((L,i)=>{const k=L.part+'-'+L.color;return`<label class="lot"><input type="checkbox" data-k="${esc(k)}" ${prog.got[k]?'checked':''}><img src="${shots[i]}" alt=""><span>${esc(L.name)}<small>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</small></span><b>${L.qty}×</b></label>`}).join('');
   $('lots').onchange=e=>{prog.got[e.target.dataset.k]=e.target.checked;save();tally()};tally();
-  $('home').hidden=!MP;
+
   // ---- video export: build-up, spin or pull-apart clips, made frame by frame (so big models still play smoothly) and saved as MP4
-  const VO={style:'build',shape:'square',secs:'15',bg:'dark'},SHAPES={square:[1080,1080],tall:[1080,1920],wide:[1920,1080]};
-  for(const g of document.querySelectorAll('#vpop .vs'))g.onclick=e=>{const b=e.target.closest('button');if(!b)return;VO[g.dataset.k]=b.dataset.v;for(const x of g.children)x.setAttribute('aria-selected',x===b)};
+  const VO={style:'build',shape:'square',secs:'15',bg:'dark',q:'hd',pace:'1'},SHAPES={square:[1080,1080],tall:[1080,1920],wide:[1920,1080]};
+  for(const g of document.querySelectorAll('#vpop .vs'))g.onclick=e=>{const b=e.target.closest('button');if(!b)return;VO[g.dataset.k]=b.dataset.v;for(const x of g.children)x.setAttribute('aria-selected',x===b);vsync()};
+  // Follow plays every step the way the viewer does with Follow new parts on: the camera flies to each step's parts (0.7 s),
+  // they drop in one after another, then a short pause. Times are in milliseconds of the viewer's clock, from 1000.
+  const fplan=()=>{const n=new Array(N).fill(0);for(const p of P)n[p.s]++;const T=[];let t=1000;for(let s=0;s<N;s++){T.push(t);t+=Math.max(700,(n[s]-1)*Math.min(160,1500/n[s])+TIME)+450}return{T,end:t,total:t+2800}};
+  const mins=sec=>sec<60?`${sec} s`:`${Math.floor(sec/60)} min${sec%60?` ${sec%60} s`:''}`;
+  const vsync=()=>{const f=VO.style==='follow';$('vlen').hidden=f;$('vest').hidden=!f;$('vpace').hidden=!f;if(f)$('vest').textContent=`Every step, ${mins(Math.ceil((fplan().total-1000)/+VO.pace/1000))}`};
   const vpop=open=>{$('vpop').hidden=!open;$('vid').setAttribute('aria-expanded',open);if(open)pop(false)};
   $('vid').onclick=e=>{e.stopPropagation();vpop($('vpop').hidden)};$('disp').addEventListener('click',()=>vpop(false));
   addEventListener('pointerdown',e=>{if(!$('vpop').hidden&&!e.target.closest('#vpop,#vid'))vpop(false)});
@@ -431,44 +440,77 @@ const main=async()=>{
   // where every part is at time t (0..1) of each style: [visible, pull-apart amount, drop offset], and the camera's turn
   const VS={
     spin:{turn:t=>2*Math.PI*t,k:()=>0,show:()=>[true,0]},
-    build:{turn:t=>Math.PI/2*ease(t),k:()=>0,show:(p,t,sec)=>{const b=Math.min(1,t/.85),a=N>1?p.s/N:0,w=Math.min(.25,.45/(sec*.85));return b<a?[false,0]:[true,DROP*(1-ease((b-a)/w))**2]}},
+    build:{turn:t=>Math.PI/2*ease(t),k:()=>0,show:(p,t,sec)=>{const b=Math.min(1,t/.85),a=N>1?p.s/N:0,w=Math.min(.25,.45/(sec*.85));return b<a?[false,0]:[true,DROP*(1-ease((b-a)/w))**2]},cam:'grow',el:.45,tau:.5},
+    follow:{turn:()=>0,k:()=>0,show:()=>[true,0],viewer:true},
     pull:{turn:t=>Math.PI*.75*t,k:t=>.6*ease(t<.15?0:t<.45?(t-.15)/.3:t<.65?1:t<.95?1-(t-.65)/.3:0),show:()=>[true,0]}};
   const frame=(st,t,sec)=>{const k=st.k(t);for(const p of P){const[v,drop]=st.show(p,t,sec);p.h.visible=v;if(v)p.h.position.copy(burst(p,k)).addScaledVector(p.dir,drop)}};
-  // the camera distance that keeps every part in frame at each angle the camera passes through (sampled), at the pull-apart's widest
-  const vcam=(k,asp,a0,a1)=>{root.updateMatrixWorld(true);const pts=[];for(const p of P){const b=burst(p,k);for(const v of p.pts)pts.push(v.clone().add(b).applyMatrix4(root.matrixWorld))}
-    const c=new THREE.Box3().setFromPoints(pts).getCenter(new V()),el=.42,tv=Math.tan(cam.fov*Math.PI/360)*.92,th=tv*asp,q=new V();let d=0;
-    for(let j=0;j<=24;j++){const a=a0+(a1-a0)*j/24,f=new V(Math.cos(el)*Math.sin(a),Math.sin(el),Math.cos(el)*Math.cos(a)),rt=new V(0,1,0).cross(f).normalize(),up=f.clone().cross(rt);
-      for(const v of pts){q.copy(v).sub(c);d=Math.max(d,q.dot(f)+Math.max(Math.abs(q.dot(rt))/th,Math.abs(q.dot(up))/tv))}}
-    return{c,d,el}};
+  // Framing: the parts' outline points in world space, ordered by step, so the parts built so far are always the first `n`.
+  // fitAt() finds the distance that keeps them in frame from one camera angle, then moves the aim so they sit in the
+  // middle of the picture as seen (not the middle of their bounding box, which for a tall, uneven model is mostly air).
+  const framer=asp=>{root.updateMatrixWorld(true);const ord=P.map((p,i)=>i).sort((a,b)=>P[a].s-P[b].s),n=P.reduce((a,p)=>a+p.pts.length,0);
+    const W=new Float32Array(n*3),OWN=new Int32Array(n),UPTO=new Int32Array(N),OFF=new Float32Array(P.length*3),w=new V();let j=0;
+    for(const i of ord){for(const v of P[i].pts){w.copy(v).applyMatrix4(root.matrixWorld);W[j*3]=w.x;W[j*3+1]=w.y;W[j*3+2]=w.z;OWN[j++]=i}UPTO[P[i].s]=j}
+    for(let s=1;s<N;s++)UPTO[s]=Math.max(UPTO[s],UPTO[s-1]);
+    const LIN=new THREE.Matrix3().setFromMatrix4(root.matrixWorld);let kNow=-1;const spread=k=>{if(k===kNow)return;kNow=k;for(let i=0;i<P.length;i++){const o=burst(P[i],k).applyMatrix3(LIN);OFF[i*3]=o.x;OFF[i*3+1]=o.y;OFF[i*3+2]=o.z}};
+    const tv=Math.tan(cam.fov*Math.PI/360)*.9,th=tv*asp;
+    const fitAt=(cnt,a,el,k,dFix)=>{spread(k);const f=new V(Math.cos(el)*Math.sin(a),Math.sin(el),Math.cos(el)*Math.cos(a)),rt=new V(0,1,0).cross(f).normalize(),up=f.clone().cross(rt);
+      const X=new Float32Array(cnt),Y=new Float32Array(cnt),Z=new Float32Array(cnt);let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+      for(let i=0;i<cnt;i++){const o=OWN[i]*3,x=W[i*3]+OFF[o],y=W[i*3+1]+OFF[o+1],z=W[i*3+2]+OFF[o+2];X[i]=x*rt.x+y*rt.y+z*rt.z;Y[i]=x*up.x+y*up.y+z*up.z;Z[i]=x*f.x+y*f.y+z*f.z}
+      // work in the camera's own axes: (cx, cy, cz) is the aim point
+      let cx=0,cy=0,cz=0;{let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9,c0=1e9,c1=-1e9;for(let i=0;i<cnt;i++){a0=Math.min(a0,X[i]);a1=Math.max(a1,X[i]);b0=Math.min(b0,Y[i]);b1=Math.max(b1,Y[i]);c0=Math.min(c0,Z[i]);c1=Math.max(c1,Z[i])}cx=(a0+a1)/2;cy=(b0+b1)/2;cz=(c0+c1)/2}
+      let d=dFix||0;
+      for(let it=0;it<6;it++){if(!dFix){d=0;for(let i=0;i<cnt;i++){const z=Z[i]-cz;d=Math.max(d,z+Math.max(Math.abs(X[i]-cx)/th,Math.abs(Y[i]-cy)/tv))}}
+        let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<cnt;i++){const z=d-(Z[i]-cz),x=(X[i]-cx)/z,y=(Y[i]-cy)/z;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+        cx+=(x0+x1)/2*d;cy+=(y0+y1)/2*d}      // nudge the aim until the picture is balanced
+      return{c:rt.multiplyScalar(cx).add(up.multiplyScalar(cy)).add(f.multiplyScalar(cz)),d}};
+    return{fitAt,count:s=>s<0?0:UPTO[Math.min(N-1,s)],all:n}};
   let stop=false;$('vrx').onclick=()=>{if(rec)stop=true;else{$('vrec').hidden=true;const v=$('vrv');v.pause();v.removeAttribute('src');v.load()}};
   $('vrec').addEventListener('keydown',e=>{if(e.key==='Escape')$('vrx').click()});
   const record=async()=>{
-    vpop(false);const[Wd,Ht]=SHAPES[VO.shape],sec=+VO.secs,FPS=30,F=sec*FPS,st=VS[VO.style],light=VO.bg==='light',withTitle=$('vtitle').checked;
+    vpop(false);const k4=VO.q==='4k',[Wd,Ht]=SHAPES[VO.shape].map(v=>k4?v*2:v),st=VS[VO.style],FO=st.viewer?fplan():null,speed=+VO.pace,FPS=30,light=VO.bg==='light',withTitle=$('vtitle').checked;
+    const sec=FO?Math.ceil((FO.total-1000)/speed/1000):+VO.secs,F=sec*FPS,bitrate=Math.round(Wd*Ht*FPS*(FO?(k4?.06:.08):(k4?.1:.12)));
+    // a long video is written straight to a file (where the browser allows it), so it doesn't fill the memory
+    let file=null;const big=bitrate*sec/8>4e8;
+    if(big&&window.showSaveFilePicker){try{file=await showSaveFilePicker({suggestedName:`${(meta.title||'model').replace(/[^\w\- ]+/g,'').trim()||'model'} follow${k4?' 4K':''}.mp4`,types:[{description:'MP4 video',accept:{'video/mp4':['.mp4']}}]})}catch(e){return}}
+    else if(bitrate*sec/8>1.5e9){$('vrec').hidden=false;$('vrv').hidden=$('vrd').hidden=true;$('vrh').textContent='This video would be too big to make here';$('vrp').textContent='Choose HD or Twice as fast, or use Chrome or Edge, which can save it straight to a file.';$('vrx').textContent='Close';return}
     const ui=(h,pc)=>{$('vrh').textContent=h;$('vrp').textContent=pc;},bar=f=>$('vrf').style.width=f*100+'%';
     $('vrec').hidden=false;$('vrv').hidden=true;$('vrd').hidden=true;$('vrx').textContent='Cancel';$('vrx').focus();ui('Making your video…','Getting ready');bar(0);
     // set the scene up for filming: every part plain, no outlines or fading, the chosen background
     const keep={cur,boom,mode:document.documentElement.dataset.mode,hl:$('hl').checked,fade:$('fade').checked,wire:$('wire').checked,pos:cam.position.clone(),tgt:ctl.target.clone(),asp:cam.aspect};
-    rec=true;stop=false;fly=null;picked=-1;$('pick').hidden=true;$('hl').checked=$('fade').checked=$('wire').checked=false;document.documentElement.dataset.mode=light?'light':'dark';cur=N+1;paint();
+    rec=true;stop=false;fly=null;picked=-1;$('pick').hidden=true;if(!FO)$('hl').checked=$('fade').checked=$('wire').checked=false;document.documentElement.dataset.mode=light?'light':'dark';cur=N+1;paint();
     const kmax=VO.style==='pull'?.6:0;boom=kmax;floor();boom=0;
-    const A0=Math.atan2(.4,1),view=vcam(kmax,Wd/Ht,A0+st.turn(0),A0+st.turn(1)),title=meta.title||'Model';
+    const A0=Math.atan2(.4,1),asp=Wd/Ht,title=meta.title||'Model',fr=FO?null:framer(asp),EL=st.el||.42;
+    // which parts are in the picture at time t, and how far apart they are
+    const shown=t=>st.cam==='grow'?fr.count(Math.floor(Math.min(1,t/.85)*N)):fr.all;
+    // spin and pull apart keep one distance (the widest they need) so the model doesn't breathe in and out; build-up grows,
+    // but never closer than 40% of the finished model's distance, so the first plates aren't filmed from an inch away
+    let dFix=0,dMin=0;if(fr){for(let j=0;j<=24;j++){const t=j/24,a=A0+st.turn(t);if(st.cam==='grow')dMin=Math.max(dMin,fr.fitAt(fr.all,a,EL,0).d*.4);else dFix=Math.max(dFix,fr.fitAt(fr.all,a,EL,st.k(t)).d)}}
+    const tau=st.cam==='grow'?.5:.25;
+    let sc=null,sd=0,last=-1,fs=-1;
+    const viewerFrame=i=>{const vt=1000+i*1000/FPS*speed;let s=fs<0?0:fs;while(s<N&&FO.T[s+1]!==undefined&&FO.T[s+1]<=vt)s++;if(vt>=FO.end)s=N;
+      if(s!==fs){fs=s;picked=-1;if(s<N){cur=s+1;paint();t0=FO.T[s];follow(s===0);if(fly)fly.t=FO.T[s]}else{cur=N+1;t0=0;paint();wholeView('hero');if(fly)fly.t=FO.end}}
+      flyAt(vt);pose(vt);root.updateMatrixWorld(true);cam.updateMatrixWorld()};
     gl.setPixelRatio(1);gl.setSize(Wd,Ht,false);for(const m of Object.values(FAT))m.resolution.set(Wd,Ht);cam.aspect=Wd/Ht;cam.updateProjectionMatrix();
     const out=document.createElement('canvas');out.width=Wd;out.height=Ht;const x=out.getContext('2d');
     const bg=x.createRadialGradient(Wd/2,Ht*.3,0,Wd/2,Ht*.3,Math.hypot(Wd,Ht)*.65);bg.addColorStop(0,light?'#ffffff':'#3a3a3c');bg.addColorStop(1,light?'#e8e8ed':'#161618');
-    const draw1=i=>{const t=F>1?i/(F-1):1;frame(st,t,sec);root.updateMatrixWorld(true);const a=A0+st.turn(t),{c,d,el}=view;
-      cam.position.set(c.x+d*Math.cos(el)*Math.sin(a),c.y+d*Math.sin(el),c.z+d*Math.cos(el)*Math.cos(a));cam.lookAt(c);cam.updateMatrixWorld();
-      grid.visible=shadow.visible=cam.position.y>grid.position.y+2;gl.render(scene,cam);
+    const draw1=i=>{if(FO)viewerFrame(i);else{const t=F>1?i/(F-1):1;frame(st,t,sec);root.updateMatrixWorld(true);const a=A0+st.turn(t);let c,d,el;
+      {const g=fr.fitAt(Math.max(1,shown(t)),a,EL,st.k(t),dFix);g.d=Math.max(g.d,dMin);const k=sc?1-Math.exp(-(i-last)/FPS/tau):1;sc=sc?sc.lerp(g.c,k):g.c;sd=sd?sd+(g.d-sd)*k:g.d;last=i;c=sc;d=sd;el=EL}      // ease toward each frame's aim, so the camera glides
+      cam.position.set(c.x+d*Math.cos(el)*Math.sin(a),c.y+d*Math.sin(el),c.z+d*Math.cos(el)*Math.cos(a));cam.lookAt(c);cam.updateMatrixWorld()}
+      grid.visible=cam.position.y>grid.position.y+2;shadow.visible=grid.visible&&!$('wire').checked;gl.render(scene,cam);
       x.fillStyle=bg;x.fillRect(0,0,Wd,Ht);x.drawImage(gl.domElement,0,0);
-      if(withTitle){const s=Math.min(Wd,Ht)/1080,pad=56*s;x.textBaseline='alphabetic';x.fillStyle=light?'#1d1d1f':'#f5f5f7';x.font=`700 ${46*s}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;x.fillText(title,pad,Ht-pad-(meta.subtitle?40*s:0),Wd-pad*2);
-        if(meta.subtitle){x.fillStyle=light?'#6e6e73':'#98989d';x.font=`500 ${28*s}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;x.fillText(meta.subtitle,pad,Ht-pad,Wd-pad*2)}}};
+      if(withTitle){const s=Math.min(Wd,Ht)/1080,pad=56*s;x.textBaseline='alphabetic';x.shadowColor=light?'rgba(255,255,255,.9)':'rgba(0,0,0,.75)';x.shadowBlur=14*s;x.fillStyle=light?'#1d1d1f':'#f5f5f7';x.font=`700 ${46*s}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;x.fillText(title,pad,Ht-pad-(meta.subtitle?40*s:0),Wd-pad*2);
+        if(meta.subtitle){x.fillStyle=light?'#6e6e73':'#98989d';x.font=`500 ${28*s}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;x.fillText(meta.subtitle,pad,Ht-pad,Wd-pad*2)}x.shadowBlur=0;x.shadowColor='transparent'}};
     let url='',ext='mp4',err=null;
     try{
-      const cfg={width:Wd,height:Ht,bitrate:Math.round(Wd*Ht*FPS*.12),framerate:FPS},codec=window.VideoEncoder&&(await(async()=>{for(const c of['avc1.640028','avc1.4d0028','avc1.42e028']){try{if((await VideoEncoder.isConfigSupported({...cfg,codec:c})).supported)return c}catch(e){}}})());
+      const cfg={width:Wd,height:Ht,bitrate,framerate:FPS},codec=window.VideoEncoder&&(await(async()=>{for(const c of k4?['avc1.640033','avc1.640034','avc1.4d0033']:['avc1.640028','avc1.4d0028','avc1.42e028','avc1.640033']){try{if((await VideoEncoder.isConfigSupported({...cfg,codec:c})).supported)return c}catch(e){}}})());
       if(codec){      // exact frames: encode each one as it is drawn, however long drawing takes
-        await muxer();const tgt=new Mp4Muxer.ArrayBufferTarget(),mx=new Mp4Muxer.Muxer({target:tgt,video:{codec:'avc',width:Wd,height:Ht,frameRate:FPS},fastStart:'in-memory'});
+        await muxer();const ws=file&&await file.createWritable(),tgt=ws?new Mp4Muxer.FileSystemWritableFileStreamTarget(ws):new Mp4Muxer.ArrayBufferTarget(),mx=new Mp4Muxer.Muxer({target:tgt,video:{codec:'avc',width:Wd,height:Ht,frameRate:FPS},fastStart:ws?false:'in-memory'});
         const enc=new VideoEncoder({output:(c,m)=>mx.addVideoChunk(c,m),error:e=>{err=e}});enc.configure({...cfg,codec});
         for(let i=0;i<F&&!stop&&!err;i++){draw1(i);const vf=new VideoFrame(out,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(vf,{keyFrame:i%(FPS*2)===0});vf.close();
-          while(enc.encodeQueueSize>6)await sleep(4);if(i%2===0){bar(i/F);ui('Making your video…',Math.round(i/F*100)+'%');await sleep(0)}}
-        if(!stop&&!err){ui('Making your video…','Finishing');await enc.flush();mx.finalize();url=URL.createObjectURL(new Blob([tgt.buffer],{type:'video/mp4'}))}enc.close();
+          while(enc.encodeQueueSize>6)await sleep(4);if(i%2===0){bar(i/F);ui('Making your video…',`${Math.round(i/F*100)}%${F>FPS*90?` of ${mins(sec)}`:''}`);await sleep(0)}}
+        if(!stop&&!err){ui('Making your video…','Finishing');await enc.flush();mx.finalize();if(ws){await ws.close();url=URL.createObjectURL(await file.getFile())}else url=URL.createObjectURL(new Blob([tgt.buffer],{type:'video/mp4'}))}
+        else if(ws)await ws.abort().catch(()=>{});enc.close();
+      }else if(k4){err=Error('This browser can’t make 4K videos. Choose HD, or try Chrome or Edge.')
       }else if(window.MediaRecorder&&out.captureStream){      // older browsers: film in real time instead
         const types=['video/mp4','video/webm;codecs=vp9','video/webm'],type=types.find(t=>MediaRecorder.isTypeSupported(t))||'';ext=type.includes('mp4')?'mp4':'webm';
         const strm=out.captureStream(FPS),mr=new MediaRecorder(strm,type?{mimeType:type,videoBitsPerSecond:cfg.bitrate}:{}),bits=[];mr.ondataavailable=e=>e.data.size&&bits.push(e.data);
@@ -479,11 +521,11 @@ const main=async()=>{
     }catch(e){err=e}
     // put the viewer back as it was
     rec=false;cur=keep.cur;boom=keep.boom;document.documentElement.dataset.mode=keep.mode;$('hl').checked=keep.hl;$('fade').checked=keep.fade;$('wire').checked=keep.wire;
-    gl.setPixelRatio(Math.min(devicePixelRatio,2));cam.position.copy(keep.pos);ctl.target.copy(keep.tgt);size();ctl.update();P.forEach(p=>p.h.position.copy(burst(p,boom)));paint();floor();draw();
+    fly=null;t0=0;gl.setPixelRatio(Math.min(devicePixelRatio,2));cam.position.copy(keep.pos);ctl.target.copy(keep.tgt);size();ctl.update();P.forEach(p=>p.h.position.copy(burst(p,boom)));paint();floor();draw();
     if(err){console.error(err);ui('The video couldn’t be made',String(err.message||err));$('vrx').textContent='Close';return}
     if(stop||!url){$('vrec').hidden=true;return}
-    const v=$('vrv');v.src=url;v.hidden=false;v.play().catch(()=>{});bar(1);ui('Your video is ready',`${Wd} × ${Ht}, ${sec} seconds`);
-    const a=$('vrd');a.href=url;a.download=`${title.replace(/[^\w\- ]+/g,'').trim()||'model'} ${({build:'build',spin:'spin',pull:'pull apart'})[VO.style]}.${ext}`;a.hidden=false;$('vrx').textContent='Close';a.focus()};
+    const v=$('vrv');v.src=url;v.hidden=false;v.play().catch(()=>{});bar(1);ui('Your video is ready',`${k4?'4K, ':''}${Wd} × ${Ht}, ${mins(sec)}${file?`, saved as ${file.name}`:''}`);
+    const a=$('vrd');a.href=url;a.download=`${title.replace(/[^\w\- ]+/g,'').trim()||'model'} ${({build:'build',follow:'follow',spin:'spin',pull:'pull apart'})[VO.style]}${k4?' 4K':''}.${ext}`;a.hidden=!!file;$('vrx').textContent='Close';(file?$('vrx'):a).focus()};
   $('vmake').onclick=()=>{record().catch(e=>{console.error(e);rec=false})};
 
   $('load').hidden=true;go(Number.isInteger(prog.step)?prog.step:N+1,true);requestAnimationFrame(tick);

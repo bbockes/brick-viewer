@@ -107,13 +107,17 @@ Do these in order. Each phase is useful on its own.
 - [x] Make videos in the browser, frame by frame, as MP4 (the browser's video encoder plus the
       mp4-muxer library; older browsers fall back to recording in real time). Done: the video
       button in the viewer. A 15-second tall video of a 5,000-part model takes about 9 seconds.
-- [x] Three styles: **build up** (steps playing in order, parts dropping in), **spin** (finished
-      model turning a full circle), **pull apart** (layers separating and closing).
-- [x] Shapes: square 1080×1080 (Instagram), tall 1080×1920 (TikTok, Reels, Shorts),
-      wide 1920×1080 (YouTube, listings). Lengths 10, 15 or 30 seconds.
+- [x] Three styles: **build up** (steps playing in order, parts dropping in, the camera growing
+      with the model), **spin** (finished model turning a full circle), **pull apart** (layers separating and closing).
+- [x] Shapes: square (Instagram), tall (TikTok, Reels, Shorts), wide (YouTube, listings), in HD
+      (1080) or 4K (2160). Lengths 15, 30, 60, 90 or 120 seconds. The camera keeps the model in
+      the middle of every frame, going by what is actually on screen. 4K needs a browser with a 4K
+      video encoder (Chrome, Edge, Safari on recent Macs).
 - [x] Options: dark or light background, the model's title in the corner.
+- [ ] **Follow** style (taken out for now): every step played as the viewer shows it with Follow
+      new parts on. The code is still in the viewer; long videos are saved straight to a file.
 - [ ] Later: any background colour, music, a "made with" mark that paid plans can remove
-      (needs a product name first), a custom camera path.
+      (needs a product name first), a custom camera path, choosing which steps a video covers.
 - Videos show the finished model, not where each part goes, so they give nothing away.
 
 ### Phase 2: more file formats
@@ -195,5 +199,5 @@ The current server (`app/server.py`) is a local prototype. For a hosted product:
   (any step over 15 parts, into steps of up to 10, lowest layer first).
 - `app/server.py`: local upload server, cached conversions, demo models.
 - `viewer/index.html`: 3D viewer with steps, pull-apart, part callouts, parts checklist,
-  phone layout, and MP4 video export (build up, spin, pull apart). Handles models of 5,000+ parts.
+  phone layout, and MP4 video export (build up, spin, pull apart; HD or 4K). Handles models of 5,000+ parts.
 - `demos/`: the Starfighter and Twin-Boom Pulse, for showing people.
