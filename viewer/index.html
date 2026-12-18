@@ -224,7 +224,7 @@ h3 span{color:var(--soft);font-weight:500}
 </section>
 <nav class="dock glass" aria-label="Steps">
   <button class="round" id="prev" aria-label="Previous step"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
-  <div class="mid"><div class="lbl"><b id="dstep">Step 1</b></div><input type="range" id="step" min="1" value="1" aria-label="Building step"></div>
+  <div class="mid"><div class="lbl"><b id="dstep">Step 1</b></div><input type="range" id="step" min="0" value="0" aria-label="Building step"></div>
   <button class="round go" id="next" aria-label="Next step"></button>
 </nav>
 <div class="pull glass"><label for="boom">Pull apart</label><input id="boomv" type="text" inputmode="numeric" value="Off" autocomplete="off" spellcheck="false" aria-label="Pull apart amount: type a percentage and press Enter" title="Click to type a percentage"><input type="range" id="boom" min="0" max="100" value="0" aria-describedby="boomh"><span id="boomh" hidden>Spreads the layers up and down.</span></div>
@@ -286,8 +286,8 @@ const main=async()=>{
   const WBG=new THREE.Color(0x17181c).convertSRGBToLinear(),HOT=0x1a8cff,HOTL=new THREE.Color(0x0a58d0).convertSRGBToLinear();      // HOTL: a deeper blue that stands out on the white background
   const isDark=()=>document.documentElement.dataset.mode==='dark';
   const wfill=(c,mode)=>{const dk=isDark();return once('w'+c+mode+dk,()=>new THREE.MeshBasicMaterial({color:mode==='now'?col(c).clone().lerp(new THREE.Color(dk?0xffffff:0),dk?(c==0?.22:.12):.08):new THREE.Color(dk?0xffffff:0xe4e4ea).convertSRGBToLinear(),transparent:true,opacity:mode==='now'?(dk?.55:.5):dk?.05:.35,depthWrite:false,side:THREE.DoubleSide,visible:mode!=='fade',polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}))};
-  const wline=(c,dim,hot,soft)=>{const dk=isDark();return once('l'+c+dim+hot+soft+dk,()=>{const o=(dim?(dk?.4:.62):1)*(soft?.45:1),k=col(c).clone().convertLinearToSRGB(),lum=.3*k.r+.59*k.g+.11*k.b;      // on white, pale parts get a gray line and black parts a near-black one
-    return new THREE.LineBasicMaterial({color:hot?(dk?new THREE.Color(HOT):HOTL.clone()):c==0?new THREE.Color(dk?0x9a9aa2:0x2c2c30).convertSRGBToLinear():!dk&&lum>.78?new THREE.Color(0x8e8e96).convertSRGBToLinear():col(c),transparent:true,opacity:o,depthWrite:!soft})})};      // drawn after the see-through fills, so the fills hide lines behind them
+  const wline=(c,dim,hot,soft)=>{const dk=isDark();return once('l'+c+dim+hot+soft+dk,()=>{const o=(dim?(dk?.4:.62):1)*(soft?.75:1),k=col(c).clone().convertLinearToSRGB(),lum=.3*k.r+.59*k.g+.11*k.b;      // on white, pale parts get a gray line and black parts a near-black one
+    return new THREE.LineBasicMaterial({color:hot?(dk?new THREE.Color(HOT):HOTL.clone()):c==0?new THREE.Color(dk?0xcfcfd6:0x1a1a1e).convertSRGBToLinear():!dk&&lum>.78?new THREE.Color(0x66666e).convertSRGBToLinear():col(c).clone().lerp(new THREE.Color(dk?1:0,dk?1:0,dk?1:0),dk?(lum<.25?.3:0):.25),transparent:true,opacity:o,depthWrite:!soft})})};      // drawn after the see-through fills, so the fills hide lines behind them
   const line=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:o<1,opacity:o}),LN={dark:line(0x7b8688,1),lite:line(0x2a3231,.75),now:line(HOT,1),nowL:line(HOTL,1),fade:line(0x8a9496,.3)};
   const FAT={d:new THREE.LineMaterial({color:new THREE.Color(HOT).convertSRGBToLinear(),linewidth:1.5}),l:new THREE.LineMaterial({color:HOTL.clone(),linewidth:1.5})},fatG=part=>once('f'+part,()=>new THREE.LineSegmentsGeometry().setPositions(geo[part].e.attributes.position.array));      // 1.5px outlines for this step's parts (plain WebGL lines are always 1px)
   const DIR={above:[0,-1,0],below:[0,1,0],front:[0,0,-1],back:[0,0,1],right:[1,0,0],left:[-1,0,0]};
@@ -312,7 +312,7 @@ const main=async()=>{
   // and carries whatever attaches to it. Parts on side studs slide sideways in line with those studs.
   const GAP=34;P.forEach(p=>{const d=new V(...DIR[p.d]);let q=null;for(const j of p.u||[])if(!q||P[j].O.dot(d)>q.O.dot(d))q=P[j];
     p.O=p.u?q?q.O.clone().addScaledVector(d,GAP):new V():new V(0,(p.mid.y-mid.y)*2.6,0)});      // older model.json without attachments: spread by height
-  const burst=(p,k)=>p.O.clone().multiplyScalar(k);
+  const burst=(p,k)=>cur>N||p.s===cur-1?p.O.clone().multiplyScalar(k):new V();      // pull apart moves only this step's parts; the finished build pulls everything
   const wbox=p=>p.box.clone().translate(burst(p,boom)).applyMatrix4(root.matrixWorld);
   const camDir=()=>{const v=cam.position.clone().sub(ctl.target);return v.lengthSq()>1e-6&&isFinite(v.x)?v.normalize():new V(...VIEW.hero).normalize()};
   const docked=()=>getComputedStyle(document.querySelector('.dock')).position==='absolute';
@@ -384,14 +384,14 @@ const main=async()=>{
   const card=(i,q)=>{const L=D.lots[i];return`<div class="card"><b>${q}×</b><img src="${shots[i]}" alt=""><span class="n">${esc(L.name)}</span><span>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</span></div>`};
   const dims=(()=>{const z=whole.getSize(new V()),cm=v=>Math.round(v/20*.8);return`About ${Math.round(z.z/20)} studs long, ${Math.round(z.x/20)} wide and ${Math.round(z.y/8)} plates tall: ${cm(z.z)} × ${cm(z.x)} × ${Math.round(z.y/20*.8*10)/10} cm. The grid on the floor is one stud per square.`})();
   const svg=d=>`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,ICON={next:svg('M7.5 4l6 6-6 6'),again:svg('M4 10a6 6 0 1 0 1.8-4.3M4 3.5V6h2.5')};
-  const go=(n,first)=>{cur=Math.max(1,Math.min(N+1,n));picked=-1;$('pick').hidden=true;prog.step=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===1;$('next').innerHTML=cur>N?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>N?'Start over':cur===N?'Finish':'Next step');
-    $('step').setAttribute('aria-valuetext',cur>N?done:'Step '+cur+' of '+N);$('dstep').textContent=cur>N?done:`Step ${cur} of ${N}`;
-    if(cur>N){$('p1').innerHTML=`<p class="eye">${esc(done)}</p><h2 class="big">${P.length}<span>pieces, ${N} steps</span></h2><p class="note">Drag to turn it, pinch or scroll to zoom, and tap any part to see what it is.</p><button class="primary wide" id="begin">Start building</button>
+  const go=(n,first)=>{cur=Math.max(0,Math.min(N+1,n));picked=-1;$('pick').hidden=true;prog.step=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===0;$('next').innerHTML=cur>N?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>N?'Start over':cur===N?'Finish':'Next step');
+    $('step').setAttribute('aria-valuetext',cur>N?done:'Step '+cur+' of '+N);$('dstep').textContent=cur>N?done:`Step ${cur} of ${N}`;      // step 0 is the empty table: nothing is shown until step 1
+    if(cur>N||cur===0){$('p1').innerHTML=`<p class="eye">${cur?esc(done):'Step 0 · nothing built yet'}</p><h2 class="big">${P.length}<span>pieces, ${N} steps</span></h2><p class="note">Drag to turn it, pinch or scroll to zoom, and tap any part to see what it is.</p><button class="primary wide" id="begin">Start building</button>
       <div class="info"><h3>Before you start</h3><p>Sort your bricks with the All parts list. Each step's new parts are outlined in blue.</p><h3>Size</h3><p>${dims}</p>${(meta.warnings||[]).map(w=>`<h3>Not shown</h3><p>${esc(w)}</p>`).join('')}</div>`;$('begin').onclick=()=>go(1)}
     else{const c={};let n=0;P.forEach(p=>{if(p.s===cur-1){c[p.l]=(c[p.l]||0)+1;n++}});
       $('p1').innerHTML=`<h2 class="big">Step ${cur}<span>of ${N}</span></h2><h3>Parts <span>${n}</span></h3><div class="need">${Object.keys(c).map(i=>card(i,c[i])).join('')}</div>`}
     $('p1').scrollTop=0;t0=calm||first?0:performance.now();
-    paint();if(first)wholeView('hero',true);if($('auto').checked){const k=++ask;requestAnimationFrame(()=>k===ask&&follow(first))}};
+    paint();floor();if(first)wholeView('hero',true);if($('auto').checked){const k=++ask;requestAnimationFrame(()=>k===ask&&follow(first))}};
   const pose=now=>{let busy=false,k=0;const s=cur-1,n=P.filter(p=>p.s===s).length,gap=Math.min(160,1500/n);P.forEach(p=>{if(!p.h.visible)return;const o=p.h.position.copy(burst(p,boom));
       if(p.s===s&&t0){const u=Math.min(1,Math.max(0,(now-t0-k++*gap)/TIME)),e=(1-u)**3;if(u<1)busy=true;o.addScaledVector(p.dir,DROP*e)}});if(!busy)t0=0;return busy};
   const lift=()=>{const p=$('pick').style;if(docked()){const a=$('stage').getBoundingClientRect(),k=$('pick').getBoundingClientRect(),t=Math.min(...['.dock','.pull'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return r.left<k.right&&r.right>k.left?r.top:a.bottom}));p.bottom=(a.bottom-t+20)+'px'}else p.bottom=''};
@@ -404,7 +404,7 @@ const main=async()=>{
   ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>{fly=null});ctl.minDistance=120;ctl.maxDistance=Math.max(3500,diag*3);cam.far=Math.max(9000,diag*8);cam.updateProjectionMatrix();
 
   // controls
-  $('step').max=N+1;$('step').oninput=e=>go(+e.target.value);$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur>N?1:cur+1);
+  $('step').min=0;$('step').max=N+1;$('step').oninput=e=>go(+e.target.value);$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur>N?0:cur+1);
   const opt=(id,fn)=>{$(id).checked=!!saved[id];$(id).onchange=e=>{saved[id]=e.target.checked;save();fn()}};
   // dark unless the viewer turned on Light mode (or turned Dark mode off on the older page)
   if(saved.light==null&&saved.dark===false)saved.light=true;delete saved.dark;
