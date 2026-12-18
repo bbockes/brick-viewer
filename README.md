@@ -4,6 +4,8 @@ A small web app: upload a BrickLink Studio `.io` file and step through the build
 model around, follow Studio's building steps, pull it apart layer by layer, and tick parts off
 a checklist.
 
+The plan for where this goes next is in [NEXT-STEPS.md](NEXT-STEPS.md).
+
 ## Run it
 
 ```bash

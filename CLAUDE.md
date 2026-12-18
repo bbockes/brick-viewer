@@ -1,7 +1,8 @@
 # Build viewer
 
 A web app: users upload a BrickLink Studio `.io` file and step through the build in the 3D viewer.
-See README.md for the layout and how a file is converted.
+See README.md for the layout and how a file is converted, and NEXT-STEPS.md for the product
+plan (an instructions tool for MOC designers, with licence keys for buyers) and build order.
 
 - Run: `./rb serve` (preview config "app" in `.claude/launch.json`), then http://localhost:8973.
 - Test the converter without the server: `./rb convert path/to/file.io /tmp/out.json`.
