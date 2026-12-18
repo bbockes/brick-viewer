@@ -410,7 +410,7 @@ const main=async()=>{
   ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>{fly=null});ctl.minDistance=120;ctl.maxDistance=Math.max(3500,diag*3);cam.far=Math.max(9000,diag*8);cam.updateProjectionMatrix();
 
   // controls
-  $('step').min=0;$('step').max=N+1;$('step').oninput=e=>go(+e.target.value);$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur>N?0:cur+1);
+  $('step').min=0;$('step').max=N+1;$('step').oninput=e=>go(+e.target.value);$('prev').onclick=e=>go(cur-(e.shiftKey?5:1));$('next').onclick=e=>go(cur>N?0:cur+(e.shiftKey?5:1));
   const opt=(id,fn)=>{$(id).checked=!!saved[id];$(id).onchange=e=>{saved[id]=e.target.checked;save();fn()}};
   // dark unless the viewer turned on Light mode (or turned Dark mode off on the older page)
   if(saved.light==null&&saved.dark===false)saved.light=true;delete saved.dark;
@@ -439,7 +439,7 @@ const main=async()=>{
   $('views').onclick=e=>{const v=e.target.dataset.v;if(v)wholeView(v)};window.__floor=floor;window.__paint=paint;floor();
   addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key==='\\'||e.code==='Backslash')){e.preventDefault();clean();return}if(e.key==='Escape'&&!$('pop').hidden){pop(false);$('disp').focus();return}
     if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input[type=text]'))return;if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
-    e.preventDefault();if(e.key==='ArrowRight'&&cur<=N)go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});      // left/right always change step, even with a slider focused
+    e.preventDefault();const n=e.shiftKey?5:1;if(e.key==='ArrowRight'&&cur<=N)go(cur+n);if(e.key==='ArrowLeft')go(cur-n)});      // hold Shift to jump five steps      // left/right always change step, even with a slider focused
   const tab=a=>{for(const n of[1,2]){$('t'+n).setAttribute('aria-selected',n===a);$('p'+n).hidden=n!==a}};$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
   let dn=null;$('c').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});$('c').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(!pov&&figHit()){enter();return}
     const hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!($('fade').checked&&cur<=N&&p.s<cur-1)).map(p=>p.b))[0];picked=hit?hit.object.userData.i:-1;
@@ -453,7 +453,7 @@ const main=async()=>{
   // ---- character view: a figure to scale (1 unit = 1 LDraw unit, same as the model) stands on the build.
   // Click it and the camera swoops down behind its head and into its eyes; then the arrow keys walk it around.
   var pov=null;      // var: move() and tick() check it before this section has run
-  const FIG={g:new THREE.Group(),hide:[],on:false,ready:false,pos:new V(),yaw:0,pitch:0,vy:0,ground:true,h:100,eye:80,front:10,baseY:0},UP=new V(0,1,0),STEP=10,RAD=16;
+  const FIG={drop:null,g:new THREE.Group(),hide:[],on:false,ready:false,pos:new V(),yaw:0,pitch:0,vy:0,ground:true,h:100,eye:80,front:10,baseY:0},UP=new V(0,1,0),STEP=10,RAD=16;
   const fwdOf=(yaw,pitch=0)=>new V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
   // First-person body. Looking out of its eyes you see what a real person would: the chest below, its arms reaching out in front
   // with the hands, and the toes of its shoes. So the real body stays (without its head, cap and arms), and the arms are drawn
@@ -529,10 +529,32 @@ const main=async()=>{
       if(!ray(c,d,D,objs)){FIG.yaw=a;pose1();move(c.clone().addScaledVector(d,D),c);return}}
     move(c.clone().addScaledVector(UP,D),c)};
   const figHit=()=>FIG.on&&FIG.g.visible&&rc.intersectObject(FIG.g,true).length>0;
-  const figOn=(on,quiet)=>{FIG.on=on&&FIG.ready;if(!FIG.ready)return;if(!on&&pov)leave(true);FIG.g.visible=FIG.on;if(FIG.on&&quiet)place();else if(FIG.on){place();show();const h=$('hint');h.textContent=(matchMedia('(pointer:coarse)').matches?'Tap':'Click')+' the figure to see through its eyes';h.classList.add('on');clearTimeout(figOn.t);figOn.t=setTimeout(()=>h.classList.remove('on'),2600)}draw()};
+  const figOn=(on,quiet)=>{FIG.on=on&&FIG.ready;if(!FIG.ready)return;if(!on&&pov)leave(true);FIG.g.visible=FIG.on;if(FIG.on&&quiet)place();else if(FIG.on){place();show();const h=$('hint');h.textContent=(matchMedia('(pointer:coarse)').matches?'Tap':'Click')+' the figure to see through its eyes, or drag it somewhere';h.classList.add('on');clearTimeout(figOn.t);figOn.t=setTimeout(()=>h.classList.remove('on'),2600)}draw()};
   window.__fig=()=>{figBoxes=null;if(FIG.on&&!pov){FIG.pos.y=groundAt(FIG.pos.x,FIG.pos.z,FIG.baseY,near(FIG.pos.clone().setY(FIG.baseY),60));pose1()}};      // steps change what it stands on
   opt('fig',()=>figOn($('fig').checked));
-  $('c').addEventListener('pointermove',e=>{if(pov||!FIG.on||e.buttons)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);$('c').style.cursor=figHit()?'pointer':''});
+  $('c').addEventListener('pointermove',e=>{if(pov||!FIG.on||e.buttons)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);$('c').style.cursor=figHit()?'grab':''});
+  // Drag the figure anywhere on the canvas: it hangs from the cursor above whatever it's pointing at, and on letting go it falls
+  // and lands on the highest surface beneath (a bridge, a wall top, the floor) as if it were a real object.
+  const setRay=e=>{const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam)};
+  const landAt=e=>{setRay(e);const all=solid(),o=rc.ray.origin.clone(),d=rc.ray.direction.clone(),h=ray(o,d,1e6,all);let x,z,y;
+    if(h){const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);x=h.point.x;z=h.point.z;y=h.point.y;if(n.y<.5){x+=n.x*RAD;z+=n.z*RAD}}      // a wall: stand beside it and drop
+    else{if(d.y>=-1e-4)return null;const t=(floorY()-o.y)/d.y;x=o.x+d.x*t;z=o.z+d.z*t;y=floorY()}
+    return{x,z,y:groundAt(x,z,y,under(all,x,z))}};
+  const fall=()=>{const f=FIG.drop;if(!f)return;if(!FIG.on||pov){FIG.drop=null;return}const now=performance.now(),dt=Math.min(.05,(now-f.t)/1000);f.t=now;f.vy-=2400*dt;FIG.pos.y+=f.vy*dt;
+    if(FIG.pos.y<=f.y){FIG.pos.y=f.y;FIG.baseY=f.y;FIG.drop=null}pose1();if(FIG.drop)requestAnimationFrame(fall)};
+  let fd=null;
+  $('c').addEventListener('pointerdown',e=>{if(pov||!FIG.on||e.button!==0)return;setRay(e);if(!figHit())return;fd={x:e.clientX,y:e.clientY,on:false,at:null};FIG.drop=null;ctl.enabled=false},true);
+  // the cursor only sets where he should hang; the figure eases toward it each frame (one ray per frame), so crossing studs,
+  // edges and gaps in the build doesn't make him jump
+  const hold=()=>{if(!fd||!fd.on)return;const now=performance.now(),dt=Math.min(.05,(now-fd.t)/1000);fd.t=now;
+    if(fd.e){const a=landAt(fd.e);fd.e=null;if(a)fd.at=a}
+    if(fd.at){const k=1-Math.exp(-dt/.045),ky=1-Math.exp(-dt/.09);FIG.pos.x+=(fd.at.x-FIG.pos.x)*k;FIG.pos.z+=(fd.at.z-FIG.pos.z)*k;FIG.pos.y+=(fd.at.y+30-FIG.pos.y)*ky;pose1()}
+    requestAnimationFrame(hold)};
+  addEventListener('pointermove',e=>{if(!fd)return;if(!fd.on){if(Math.hypot(e.clientX-fd.x,e.clientY-fd.y)<=6)return;fd.on=true;fd.t=performance.now();$('c').style.cursor='grabbing';$('hint').classList.remove('on');requestAnimationFrame(hold)}
+    fd.e=e});
+  addEventListener('pointerup',e=>{if(!fd)return;const g=fd;fd=null;if(!pov)ctl.enabled=true;if(!g.on)return;$('c').style.cursor='grab';
+    const a=g.e?landAt(g.e)||g.at:g.at;if(a){FIG.pos.x=a.x;FIG.pos.z=a.z;FIG.drop={y:a.y,vy:0,t:performance.now()};requestAnimationFrame(fall)}});
+  addEventListener('pointercancel',()=>{if(fd){fd=null;if(!pov)ctl.enabled=true}});
   // the camera's pose in character view
   // the figure's head and cap are hidden once you're looking out of them; the rest of the body stays, so looking down shows its hands and feet
   const inside=(near,walk)=>{FIG.g.visible=!!walk||!near;for(const o of FIG.hide)o.visible=!walk;VM.g.visible=!!walk};
@@ -551,7 +573,7 @@ const main=async()=>{
   // click the step bar or the pull-apart bar, then ← → change it; click the scene (or press Esc) to go back to walking
   if(!/Mac|iPhone|iPad/.test(navigator.platform))$('mod').textContent='Ctrl';
   const KEYS_WALK=$('walk').querySelector('.keys2').innerHTML;let uf=null;
-  const ufSet=m=>{uf=m;if(m)for(const k in keys)delete keys[k];$('walk').querySelector('.keys2').innerHTML=m==='steps'?'<kbd>←</kbd><kbd>→</kbd> change step '+'<i class="dot">·</i>'+' click the canvas to move':m==='pull'?'<kbd>←</kbd><kbd>→</kbd> pull apart '+'<i class="dot">·</i>'+' click the canvas to move':KEYS_WALK;
+  const ufSet=m=>{uf=m;if(m)for(const k in keys)delete keys[k];$('walk').querySelector('.keys2').innerHTML=m==='steps'?'<kbd>←</kbd><kbd>→</kbd> change step '+'<i class="dot">·</i> <kbd>Shift</kbd> 5 at a time '+'<i class="dot">·</i>'+' click the canvas to move':m==='pull'?'<kbd>←</kbd><kbd>→</kbd> pull apart '+'<i class="dot">·</i>'+' click the canvas to move':KEYS_WALK;
     document.querySelector('.dock').classList.toggle('live',m==='steps');document.querySelector('.pull').classList.toggle('live',m==='pull')};
   for(const[sel,m]of[['.dock','steps'],['.pull','pull']])document.querySelector(sel).addEventListener('pointerdown',()=>{if(pov)ufSet(m)});
   $('walk').addEventListener('pointerdown',()=>{if(uf)ufSet(null)});
@@ -587,7 +609,7 @@ const main=async()=>{
   addEventListener('keydown',e=>{if(!pov||e.metaKey||e.ctrlKey||e.altKey)return;if(e.target&&e.target.type==='text')return;
     if(e.key==='Escape'&&uf){e.preventDefault();e.stopPropagation();ufSet(null);return}
     if(uf&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();e.stopPropagation();const d=e.key==='ArrowRight'?1:-1;
-      if(uf==='steps'){go(cur+d)}else setBoom(Math.round(boom*100)+d*(e.shiftKey?10:4));return}
+      if(uf==='steps'){go(cur+d*(e.shiftKey?5:1))}else setBoom(Math.round(boom*100)+d*(e.shiftKey?10:4));return}
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();leave();return}
     const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d',' ','Shift'].includes(k)){e.preventDefault();e.stopPropagation();if(pov.phase==='walk'&&!uf)keys[k]=true}},true);
   addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;delete keys[k];if(k==='Shift')delete keys.Shift},true);addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
