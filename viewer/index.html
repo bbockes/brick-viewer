@@ -32,18 +32,20 @@ h1,h2,h3,p{margin:0}
 .app.clean :is(.top,#dicebox,.dock,.pull,.pick,.pop,.walk,.pad){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
 .hint{position:absolute;left:50%;bottom:24px;transform:translate(-50%,8px);border-radius:999px;padding:9px 16px;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
 .hint.on{opacity:1;transform:translate(-50%,0)}
-.walk{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;border-radius:999px;padding:7px 7px 7px 18px;font-size:13px;white-space:nowrap;z-index:5}
+.walk{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;border-radius:999px;padding:7px 7px 7px 18px;font-size:13px;white-space:nowrap;z-index:5}
+.walk .dot{font-style:normal;opacity:.45;margin:0 4px;font-weight:700}
 .walk kbd,.walk button kbd{font:600 11px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;padding:3px 6px;border-radius:6px;background:rgba(127,127,127,.22);margin:0 1px}
-.walk button{border:0;border-radius:999px;padding:8px 12px;font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;background:var(--accent,#0a84ff);color:#fff;cursor:pointer}
+.walk button{margin-left:8px;border:0;border-radius:999px;padding:8px 12px;font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;background:var(--accent,#0a84ff);color:#fff;cursor:pointer}
 .pad{position:absolute;right:20px;bottom:84px;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px;z-index:5;touch-action:none}
 .pad button{border:0;border-radius:14px;font-size:22px;background:rgba(30,30,32,.62);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .pad [data-k=ArrowUp]{grid-column:2}.pad [data-k=" "]{grid-column:3;grid-row:1}
-@media (pointer:fine){.pad{display:none}}@media (pointer:coarse){.walk .keys2,.walk button kbd{display:none}.walk{padding:7px}}
+@media (pointer:fine){.pad{display:none}}@media (pointer:coarse){.walk .keys2,.walk .hidekeys,.walk button kbd{display:none}.walk{padding:7px}}
 .walk[hidden],.pad[hidden]{display:none}
-.app.pov .dock{width:min(330px,calc(100% - 40px));bottom:24px;padding:10px 12px;gap:10px}.app.pov .pull{width:250px;bottom:24px;padding:10px 16px}
+.app.pov .dock,.app.pov .pull{box-sizing:border-box;width:300px;bottom:24px}.app.pov .dock{padding:10px 12px;gap:10px}.app.pov .pull{padding:10px 16px}
 .app.pov .dock.live,.app.pov .pull.live{box-shadow:0 0 0 2px var(--accent,#0a84ff),0 8px 28px rgba(0,0,0,.28)}
 .app.pov .dock,.app.pov .pull{cursor:pointer}
-@container (max-width:1340px){.app.pov .dock,.app.pov .pull{bottom:84px}}
+@container (max-width:1480px){.app.pov .dock,.app.pov .pull{bottom:84px}}
+@container (max-width:900px){.walk .extra{display:none}}
 @container (max-width:780px){.app.pov .dock{width:calc(100% - 40px);bottom:84px}.app.pov .pull{bottom:162px;right:20px;left:20px;width:auto}}
 @media(max-width:860px){.app.pov .dock,.app.pov .pull{display:none}}
 .app.pov #dicebox,.app.pov .pick,.app.pov .tools{visibility:hidden}
@@ -108,9 +110,9 @@ input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:line
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 2px 7px rgba(0,0,0,.28)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 2px 7px rgba(0,0,0,.28)}
 .view{container-type:inline-size}
-.dock{position:absolute;left:20px;bottom:20px;width:min(460px,calc(100% - 340px));display:flex;align-items:center;gap:16px;padding:14px;border-radius:18px}
+.dock{position:absolute;left:20px;bottom:20px;width:300px;display:flex;align-items:center;gap:16px;padding:14px;border-radius:18px}
 .dock .mid{flex:1;padding:6px 6px 0}
-.pull{position:absolute;right:20px;bottom:20px;width:280px;padding:14px 20px;border-radius:18px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
+.pull{position:absolute;right:20px;bottom:20px;width:300px;padding:14px 20px;border-radius:18px;display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:12px}
 .pull label{font-size:16px;font-weight:600;padding-top:6px;line-height:1.2}.pull output{font-size:13px;color:var(--soft);padding-top:6px;font-variant-numeric:tabular-nums}
 .pull input[type=range]{grid-column:1/-1}
 .pull #boomv{width:56px;justify-self:end;text-align:right;border:0;background:none;font:inherit;font-size:13px;color:var(--soft);margin-top:6px;padding:3px 6px;border-radius:6px;cursor:text;font-variant-numeric:tabular-nums}
@@ -118,8 +120,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 @container (max-width:780px){.dock{width:calc(100% - 40px)}.pull{bottom:122px}}
 .dock .lbl{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--soft);line-height:1.2}
 .dock .lbl b{color:var(--ink);font-weight:600;font-size:16px}.dock .lbl>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.round{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--rim);background:light-dark(rgba(255,255,255,.5),rgba(255,255,255,.1));box-shadow:inset 0 1px 0 var(--rim),0 1px 3px rgba(0,0,0,.08);display:grid;place-items:center}
-.round:not(.go):hover{background:light-dark(rgba(255,255,255,.8),rgba(255,255,255,.18))}
+.round{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--rim);background:light-dark(#e6e6eb,rgba(255,255,255,.1));box-shadow:inset 0 1px 0 var(--rim),0 1px 3px rgba(0,0,0,.08);display:grid;place-items:center}
+.round:not(.go):hover{background:light-dark(#dadae0,rgba(255,255,255,.18))}
 .round svg{width:22px;height:22px;stroke-width:2.4}
 .round.go{background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 60%),var(--blue);color:#fff;border-color:rgba(255,255,255,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 4px 14px color-mix(in srgb,var(--blue) 40%,transparent)}.round.go:hover{filter:brightness(1.08)}
 .primary{border:0;background:var(--blue);color:#fff;border-radius:980px;min-height:44px;padding:0 22px;font-size:15px;font-weight:600;min-width:104px;flex:none}
@@ -207,7 +209,7 @@ h3 span{color:var(--soft);font-weight:500}
   <div id="dicebox"><canvas id="dice" aria-label="Orientation cube. Drag it to turn the model, or click a face to look from that side." role="img"></canvas><span id="facing">Front</span></div>
   <div class="pick glass" id="pick" hidden role="status"></div>
   <div class="hint glass" id="hint" aria-live="polite"></div>
-  <div class="walk glass" id="walk" hidden role="group" aria-label="Character view"><span class="keys2"><kbd>↑</kbd><kbd>↓</kbd> walk <kbd>←</kbd><kbd>→</kbd> turn <kbd>Shift</kbd> run <kbd>Space</kbd> jump · drag to look</span><button id="leave">Leave <kbd>Esc</kbd></button></div>
+  <div class="walk glass" id="walk" hidden role="group" aria-label="Character view"><span class="keys2"><kbd>↑</kbd><kbd>↓</kbd> walk <i class="dot">·</i> <kbd>←</kbd><kbd>→</kbd> turn <i class="dot">·</i> <span class="extra"><kbd>Shift</kbd> run <i class="dot">·</i> <kbd>Space</kbd> jump <i class="dot">·</i> </span>drag to look</span><span class="keys2 hidekeys"><i class="dot">·</i> <kbd id="mod">⌘</kbd><kbd>\</kbd> hide controls</span><button id="leave">Leave <kbd>Esc</kbd></button></div>
   <div class="pad" id="pad" hidden><button data-k="ArrowUp" aria-label="Walk forward">↑</button><button data-k="ArrowLeft" aria-label="Turn left">←</button><button data-k="ArrowDown" aria-label="Walk back">↓</button><button data-k="ArrowRight" aria-label="Turn right">→</button><button data-k=" " aria-label="Jump">⤒</button></div>
   <div class="pop glass" id="vpop" hidden role="group" aria-label="Make a video">
     <div class="vrow"><b>Style</b><div class="vs" data-k="style"><button data-v="build" aria-selected="true">Build up</button><button data-v="spin">Spin</button><button data-v="pull">Pull apart</button></div></div>
@@ -541,8 +543,9 @@ const main=async()=>{
   const openWay=()=>{const all=solid(),C=all.reduce((a,o)=>a.union(o.b),new THREE.Box3()).getCenter(new V()),toC=Math.atan2(C.x-FIG.pos.x,C.z-FIG.pos.z),objs=all,eye=FIG.pos.clone().addScaledVector(UP,FIG.eye);let best=FIG.yaw,bs=-1e9;
     for(let i=0;i<24;i++){const a=i/24*Math.PI*2;let d=0,lo=1e9;for(const pt of[-.15,0,.15]){const h=ray(eye,fwdOf(a+pt,-.06),800,objs),x=h?h.distance:1e9;lo=Math.min(lo,x);d+=h?Math.min(x,450):220}const sc=d/3+110*Math.cos(a-toC)-(lo<140?500:0);if(sc>bs){bs=sc;best=a}}return best};
   // click the step bar or the pull-apart bar, then ← → change it; click the scene (or press Esc) to go back to walking
+  if(!/Mac|iPhone|iPad/.test(navigator.platform))$('mod').textContent='Ctrl';
   const KEYS_WALK=$('walk').querySelector('.keys2').innerHTML;let uf=null;
-  const ufSet=m=>{uf=m;$('walk').querySelector('.keys2').innerHTML=m==='steps'?'<kbd>←</kbd><kbd>→</kbd> change step · <kbd>↑</kbd><kbd>↓</kbd> walk · click the scene to turn again':m==='pull'?'<kbd>←</kbd><kbd>→</kbd> pull apart · <kbd>↑</kbd><kbd>↓</kbd> walk · click the scene to turn again':KEYS_WALK;
+  const ufSet=m=>{uf=m;if(m)for(const k in keys)delete keys[k];$('walk').querySelector('.keys2').innerHTML=m==='steps'?'<kbd>←</kbd><kbd>→</kbd> change step '+'<i class="dot">·</i>'+' click the canvas to move':m==='pull'?'<kbd>←</kbd><kbd>→</kbd> pull apart '+'<i class="dot">·</i>'+' click the canvas to move':KEYS_WALK;
     document.querySelector('.dock').classList.toggle('live',m==='steps');document.querySelector('.pull').classList.toggle('live',m==='pull')};
   for(const[sel,m]of[['.dock','steps'],['.pull','pull']])document.querySelector(sel).addEventListener('pointerdown',()=>{if(pov)ufSet(m)});
   $('walk').addEventListener('pointerdown',()=>{if(uf)ufSet(null)});
@@ -580,7 +583,7 @@ const main=async()=>{
     if(uf&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();e.stopPropagation();const d=e.key==='ArrowRight'?1:-1;
       if(uf==='steps'){go(cur+d)}else setBoom(Math.round(boom*100)+d*(e.shiftKey?10:4));return}
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();leave();return}
-    const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d',' ','Shift'].includes(k)){e.preventDefault();e.stopPropagation();if(pov.phase==='walk')keys[k]=true}},true);
+    const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d',' ','Shift'].includes(k)){e.preventDefault();e.stopPropagation();if(pov.phase==='walk'&&!uf)keys[k]=true}},true);
   addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;delete keys[k];if(k==='Shift')delete keys.Shift},true);addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
   // drag to look around; on touch screens, the arrow pad
   let dl=null;$('c').addEventListener('pointerdown',e=>{if(uf)ufSet(null);if(pov&&pov.phase==='walk')dl={x:e.clientX,y:e.clientY}});
