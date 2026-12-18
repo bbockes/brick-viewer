@@ -29,22 +29,26 @@ h1,h2,h3,p{margin:0}
 .app.clean{grid-template-columns:minmax(0,1fr) 0}
 .app.clean .side{opacity:0;transform:translateX(24px);visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .6s cubic-bezier(.32,.72,0,1),visibility 0s .6s}
 .top,#dicebox,.dock,.pull{transition:opacity .3s ease}
-.app.clean :is(.top,#dicebox,.dock,.pull,.pick,.pop,.walk,.pad){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
+.app.clean :is(.top,#dicebox,.dock,.pull,.pick,.pop,.walk,.pad,.hidehint){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
 .hint{position:absolute;left:50%;bottom:24px;transform:translate(-50%,8px);border-radius:999px;padding:9px 16px;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
 .hint.on{opacity:1;transform:translate(-50%,0)}
-.walk{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;border-radius:999px;padding:7px 7px 7px 18px;font-size:13px;white-space:nowrap;z-index:5}
+.walk{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;border-radius:999px;padding:7px 7px 7px 18px;font-size:13px;white-space:nowrap;z-index:5}
+.hidehint{position:absolute;top:20px;right:20px;z-index:5;display:flex;align-items:center;gap:4px;border-radius:999px;padding:8px 14px;font-size:13px;white-space:nowrap}
+.hidehint kbd{font:600 11px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;padding:3px 6px;border-radius:6px;background:rgba(127,127,127,.22)}
+.hidehint kbd:last-of-type{margin-right:4px}.hidehint[hidden]{display:none}@media (pointer:coarse){.hidehint{display:none}}
 .walk .dot{font-style:normal;opacity:.45;margin:0 4px;font-weight:700}
 .walk kbd,.walk button kbd{font:600 11px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;padding:3px 6px;border-radius:6px;background:rgba(127,127,127,.22);margin:0 1px}
 .walk button{margin-left:8px;border:0;border-radius:999px;padding:8px 12px;font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;background:var(--accent,#0a84ff);color:#fff;cursor:pointer}
 .pad{position:absolute;right:20px;bottom:84px;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px;z-index:5;touch-action:none}
 .pad button{border:0;border-radius:14px;font-size:22px;background:rgba(30,30,32,.62);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .pad [data-k=ArrowUp]{grid-column:2}.pad [data-k=" "]{grid-column:3;grid-row:1}
-@media (pointer:fine){.pad{display:none}}@media (pointer:coarse){.walk .keys2,.walk .hidekeys,.walk button kbd{display:none}.walk{padding:7px}}
+@media (pointer:fine){.pad{display:none}}@media (pointer:coarse){.walk .keys2,.walk button kbd{display:none}.walk{padding:7px}}
 .walk[hidden],.pad[hidden]{display:none}
-.app.pov .dock,.app.pov .pull{box-sizing:border-box;width:300px;bottom:24px}.app.pov .dock{padding:10px 12px;gap:10px}.app.pov .pull{padding:10px 16px}
+.app.pov .dock,.app.pov .pull{box-sizing:border-box;width:300px}.app.pov .dock{padding:10px 12px;gap:10px}.app.pov .pull{padding:10px 16px}
 .app.pov .dock.live,.app.pov .pull.live{box-shadow:0 0 0 2px var(--accent,#0a84ff),0 8px 28px rgba(0,0,0,.28)}
 .app.pov .dock,.app.pov .pull{cursor:pointer}
-@container (max-width:1480px){.app.pov .dock,.app.pov .pull{bottom:84px}}
+.app.pov .dock:not(.live)>*,.app.pov .pull:not(.live)>*{pointer-events:none}      /* first click only selects the bar; the next click adjusts it */
+@container (max-width:1290px){.app.pov .dock,.app.pov .pull{bottom:84px}}
 @container (max-width:900px){.walk .extra{display:none}}
 @container (max-width:780px){.app.pov .dock{width:calc(100% - 40px);bottom:84px}.app.pov .pull{bottom:162px;right:20px;left:20px;width:auto}}
 @media(max-width:860px){.app.pov .dock,.app.pov .pull{display:none}}
@@ -209,7 +213,8 @@ h3 span{color:var(--soft);font-weight:500}
   <div id="dicebox"><canvas id="dice" aria-label="Orientation cube. Drag it to turn the model, or click a face to look from that side." role="img"></canvas><span id="facing">Front</span></div>
   <div class="pick glass" id="pick" hidden role="status"></div>
   <div class="hint glass" id="hint" aria-live="polite"></div>
-  <div class="walk glass" id="walk" hidden role="group" aria-label="Character view"><span class="keys2"><kbd>↑</kbd><kbd>↓</kbd> walk <i class="dot">·</i> <kbd>←</kbd><kbd>→</kbd> turn <i class="dot">·</i> <span class="extra"><kbd>Shift</kbd> run <i class="dot">·</i> <kbd>Space</kbd> jump <i class="dot">·</i> </span>drag to look</span><span class="keys2 hidekeys"><i class="dot">·</i> <kbd id="mod">⌘</kbd><kbd>\</kbd> hide controls</span><button id="leave">Leave <kbd>Esc</kbd></button></div>
+  <div class="walk glass" id="walk" hidden role="group" aria-label="Character view"><span class="keys2"><kbd>↑</kbd><kbd>↓</kbd> walk <i class="dot">·</i> <kbd>←</kbd><kbd>→</kbd> turn <i class="dot">·</i> <span class="extra"><kbd>Shift</kbd> run <i class="dot">·</i> <kbd>Space</kbd> jump <i class="dot">·</i> </span>drag to look</span><button id="leave">Leave <kbd>Esc</kbd></button></div>
+  <div class="hidehint glass" id="hidehint" hidden><kbd id="mod">⌘</kbd><kbd>\</kbd> hide controls</div>
   <div class="pad" id="pad" hidden><button data-k="ArrowUp" aria-label="Walk forward">↑</button><button data-k="ArrowLeft" aria-label="Turn left">←</button><button data-k="ArrowDown" aria-label="Walk back">↓</button><button data-k="ArrowRight" aria-label="Turn right">→</button><button data-k=" " aria-label="Jump">⤒</button></div>
   <div class="pop glass" id="vpop" hidden role="group" aria-label="Make a video">
     <div class="vrow"><b>Style</b><div class="vs" data-k="style"><button data-v="build" aria-selected="true">Build up</button><button data-v="spin">Spin</button><button data-v="pull">Pull apart</button></div></div>
@@ -549,7 +554,7 @@ const main=async()=>{
     document.querySelector('.dock').classList.toggle('live',m==='steps');document.querySelector('.pull').classList.toggle('live',m==='pull')};
   for(const[sel,m]of[['.dock','steps'],['.pull','pull']])document.querySelector(sel).addEventListener('pointerdown',()=>{if(pov)ufSet(m)});
   $('walk').addEventListener('pointerdown',()=>{if(uf)ufSet(null)});
-  const keys={},walkUI=on=>{if(!on&&uf)ufSet(null);$('walk').hidden=$('pad').hidden=!on;document.querySelector('.app').classList.toggle('pov',on)};
+  const keys={},walkUI=on=>{$('hidehint').hidden=!on;if(!on&&uf)ufSet(null);$('walk').hidden=$('pad').hidden=!on;document.querySelector('.app').classList.toggle('pov',on)};
   const enter=()=>{if(pov||!FIG.on)return;pop(false);vpop(false);picked=-1;$('pick').hidden=true;paint();fly=null;ctl.enabled=false;$('c').style.cursor='';
     const yaw=openWay();
     const from={pos:cam.position.clone(),tgt:ctl.target.clone(),fov:cam.fov,near:cam.near};cam.near=1;cam.updateProjectionMatrix();
