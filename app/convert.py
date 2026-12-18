@@ -6,7 +6,8 @@ step order, and packs each part's 3D shape from the LDraw library that ships wit
 Submodels are built in place: a submodel's steps come just before the step that adds it, and
 copies of one submodel added in the same step are built together. A step with more than
 SPLIT_OVER parts (or a model saved without steps) is split into smaller steps: lowest layer first,
-up to STEP_SIZE neighbouring parts at a time. Smaller steps stay as they were set in Studio.
+up to STEP_SIZE neighbouring parts at a time. Smaller steps stay as they were set in Studio, unless
+most of the model's parts are in steps that need splitting; then the whole model is built from the bottom up.
 
 Where things live (override with environment variables):
   STUDIO_DIR  /Applications/Studio 2.0   its ldraw/ folder has the part shapes and colours,
@@ -22,7 +23,7 @@ DATA = STUDIO_DIR / "data"
 IO_PASSWORD = b"soho0909"          # older Studio versions encrypt the zip with this
 MAX_LDR = 64 << 20                 # refuse a model file bigger than this once unzipped
 MAX_DEPTH = 40
-VERSION = 3                        # raise when the output changes: the server re-converts older uploads
+VERSION = 4                        # raise when the output changes: the server re-converts older uploads
 
 
 class BadFile(ValueError):
@@ -352,6 +353,7 @@ def convert(data, title="Model"):
     steps = expand(subs, main, np.eye(4), 16)
     shapes = Shapes(custom)
     pieces, missing, s = [], collections.Counter(), 0
+    found_steps = []
     for step in steps:
         found = []
         for c, M, ref in step:
@@ -361,8 +363,16 @@ def convert(data, title="Model"):
             if sh is None or not len(sh[0]):
                 missing[ref] += 1; continue
             found.append((c, M, key))
-        for group in (layers(found, shapes) if len(found) > SPLIT_OVER else [found]):
-            pieces += [(s, c, M, key) for c, M, key in group]; s += 1
+        if found: found_steps.append(found)
+    total = sum(map(len, found_steps)); big = sum(len(f) for f in found_steps if len(f) > SPLIT_OVER)
+    if big * 2 > total:
+        # Mostly one big pile of parts with no real steps (or steps in an odd order, such as a submodel's tower built
+        # before the base under it): build the whole model from the bottom up, as a person would.
+        groups = layers([x for f in found_steps for x in f], shapes)
+    else:
+        groups = [g for f in found_steps for g in (layers(f, shapes) if len(f) > SPLIT_OVER else [f])]
+    for group in groups:
+        pieces += [(s, c, M, key) for c, M, key in group]; s += 1
     if not pieces: raise BadFile("None of the parts in this file could be found in the part library.")
     used = sorted({p[3] for p in pieces})
     reach = max(np.abs(shapes.flat(k)[0]).max() for k in used)
