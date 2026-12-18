@@ -8,6 +8,11 @@ The video button in the viewer makes an MP4 of the model building up, spinning o
 apart, in square, tall or wide shapes for
 social media, in HD or 4K. Videos are made in the browser.
 
+**Character** in the display menu puts a figure on the build at true scale. Click it and the
+camera flies down into its eyes; then walk around with the arrow keys (Shift to run, Space to
+jump, drag to look, Esc to leave). On touch screens there's an arrow pad. The figure is built
+from the part library by `./rb figure` into `viewer/figure.json`.
+
 The plan for where this goes next is in [NEXT-STEPS.md](NEXT-STEPS.md).
 
 ## Run it

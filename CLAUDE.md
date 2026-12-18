@@ -12,5 +12,7 @@ plan (an instructions tool for MOC designers, with licence keys for buyers) and 
 - The viewer (`viewer/index.html`) reads one `model.json`: `meshes`, `colors`, `lots`, `pieces`
   (`l` lot, `s` step, `d` way in, `u` parts it sits on, `m` position and rotation). Keep the
   converter's output and the demo files in that same format.
+- `viewer/figure.json` (character view's figure) is made by `./rb figure` from `app/figure.py`; its
+  meshes use the same encoding as `model.json`, one mesh per part and colour so the face print shows.
 - After changing the converter, convert both demo `.io` files and check parts, steps and
   positions still match their `model.json`.

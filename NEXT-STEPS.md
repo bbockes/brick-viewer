@@ -190,6 +190,9 @@ The current server (`app/server.py`) is a local prototype. For a hosted product:
 - **Platform risk.** BrickLink could add interactive or protected instructions to Studio, or change
   the `.io` format. Supporting LDraw files and focusing on selling, keys and videos keeps us
   useful even then.
+- **The figure.** Character view's figure is built from library parts (head, cap, torso, arms,
+  hands, hips, legs); rebuild it from the LDraw library when switching. Call it a figure or
+  character in the app, not a "minifigure".
 - **Trademarks.** Don't use "LEGO" or "BrickLink" in the product name or logo; saying the tool
   works with BrickLink Studio files is fine. Get proper advice before launch.
 
@@ -200,4 +203,8 @@ The current server (`app/server.py`) is a local prototype. For a hosted product:
 - `app/server.py`: local upload server, cached conversions, demo models.
 - `viewer/index.html`: 3D viewer with steps, pull-apart, part callouts, parts checklist,
   phone layout, and MP4 video export (build up, spin, pull apart; HD or 4K). Handles models of 5,000+ parts.
+- Character view: a figure to scale stands on the build (the most open level spot, or the floor
+  for models with no base); click it to fly into its eyes and walk around with the arrow keys.
+  Walls block it, it steps up a plate and falls off edges. It could be a selling point for
+  designers ("walk through my MOC"), and a way to show scale in videos later.
 - `demos/`: the Starfighter and Twin-Boom Pulse, for showing people.

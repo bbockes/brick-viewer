@@ -50,6 +50,8 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path.rstrip("/") or "/"
         if path in PAGES:
             return self.send(200, PAGES[path].read_bytes(), "text/html; charset=utf-8")
+        if path == "/figure.json":
+            return self.send(200, (ROOT / "viewer" / "figure.json").read_bytes(), cache="public, max-age=3600")
         if path == "/api/demos":
             out = []
             for d in sorted(DEMOS.iterdir()) if DEMOS.is_dir() else []:
