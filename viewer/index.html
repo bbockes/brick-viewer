@@ -36,7 +36,7 @@ h1,h2,h3,p{margin:0}
 @media(hover:none) and (pointer:coarse){.keys{display:none}}
 kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.app,.side,.app.wide .side,.app.clean .side{transition:none}}
-#panel,#disp,#home{width:44px;padding:0;justify-content:center}#panel .pane{transition:opacity .25s}#panel[aria-pressed=true] .pane{opacity:.3}#panel svg,#disp svg,#home svg{width:20px;height:20px}
+#panel,#disp,#home,#vid{width:44px;padding:0;justify-content:center}#panel .pane{transition:opacity .25s}#panel[aria-pressed=true] .pane{opacity:.3}#panel svg,#disp svg,#home svg{width:20px;height:20px}
 .view{position:relative;display:flex;flex-direction:column;min-height:0}
 .stage{position:relative;flex:1;overflow:hidden;background:radial-gradient(130% 100% at 50% 30%,var(--s1),var(--s2))}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
@@ -47,7 +47,7 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 .top>*{pointer-events:auto}
 .brand{pointer-events:none}
 .brand h1{font-size:22px;font-weight:700;letter-spacing:-.022em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brand p{font-size:13px;color:var(--soft)}
+.brand p{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .seg{display:inline-flex;padding:3px;gap:2px;border-radius:12px}
@@ -60,6 +60,23 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 a.pill{text-decoration:none;color:inherit}a.pill[hidden]{display:none}
 .pop{position:absolute;top:72px;right:16px;width:min(330px,calc(100% - 32px));border-radius:18px;padding:4px 0;z-index:5}
 .pop[hidden]{display:none}
+/* video panel */
+#vpop{max-height:calc(100% - 88px);overflow:auto}
+.vrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px}.vrow+.vrow,.vpop-end{border-top:1px solid var(--line)}
+.vrow>b{font-size:15px;font-weight:500}
+.vs{display:flex;padding:3px;gap:2px;border-radius:10px;background:var(--fill)}
+.vs button{border:0;background:none;border-radius:8px;min-height:32px;padding:0 10px;font-size:13px;font-weight:500;white-space:nowrap}
+.vs button[aria-selected=true]{background:light-dark(#fff,rgba(255,255,255,.16));box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.vpop-end{padding:12px 16px 10px}.vpop-end small{display:block;font-size:12px;color:var(--soft);margin-top:8px;line-height:1.35}
+#vrec{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:light-dark(rgba(245,245,247,.72),rgba(0,0,0,.66));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#vrec[hidden]{display:none}
+.vbox{width:min(440px,100%);border-radius:22px;padding:22px;display:grid;gap:14px;text-align:center}
+.vbox h2{font-size:19px;font-weight:600}.vbox p{font-size:14px;color:var(--soft)}
+.vbox .bar{width:100%}
+.vbox video{width:100%;max-height:55vh;border-radius:12px;background:#000}
+.vbtns{display:flex;gap:10px;justify-content:center}.vbtns>*{flex:1}
+.ghost{border:1px solid var(--line);background:none;border-radius:980px;min-height:44px;padding:0 18px;font-size:15px;font-weight:600}
+a.primary{display:inline-grid;place-items:center;text-decoration:none}
 .row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 16px;min-height:56px;cursor:pointer}
 .row+.row{border-top:1px solid var(--line)}
 .row b{display:block;font-size:15px;font-weight:500}.row small{display:block;font-size:13px;color:var(--soft);line-height:1.3}
@@ -158,7 +175,7 @@ h3 span{color:var(--soft);font-weight:500}
     <div class="brand"><h1 id="mtitle">Build guide</h1><p id="msub"></p></div>
     <div class="tools">
             <div class="seg glass" id="views" aria-label="Camera views"><button data-v="hero">Main</button><button data-v="top">Top</button><button data-v="rear">Rear</button><button data-v="under">Under</button></div>
-      <a class="pill glass" id="home" href="/" hidden title="Upload another model" aria-label="Upload another model"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 14v3.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V14"/></svg></a><button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
+      <a class="pill glass" id="home" href="/" hidden title="Upload another model" aria-label="Upload another model"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 14v3.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V14"/></svg></a><button class="pill glass" id="vid" title="Make a video" aria-label="Make a video" aria-expanded="false" aria-controls="vpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/></svg></button><button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
     </div>
   </div>
   <div class="pop glass" id="pop" hidden role="group" aria-label="Display settings">
@@ -172,6 +189,14 @@ h3 span{color:var(--soft);font-weight:500}
   <div id="dicebox"><canvas id="dice" aria-label="Orientation cube. Drag it to turn the model, or click a face to look from that side." role="img"></canvas><span id="facing">Front</span></div>
   <div class="pick glass" id="pick" hidden role="status"></div>
   <div class="hint glass" id="hint" aria-live="polite"></div>
+  <div class="pop glass" id="vpop" hidden role="group" aria-label="Make a video">
+    <div class="vrow"><b>Style</b><div class="vs" data-k="style"><button data-v="build" aria-selected="true">Build up</button><button data-v="spin">Spin</button><button data-v="pull">Pull apart</button></div></div>
+    <div class="vrow"><b>Shape</b><div class="vs" data-k="shape"><button data-v="square" aria-selected="true">Square</button><button data-v="tall">Tall</button><button data-v="wide">Wide</button></div></div>
+    <div class="vrow"><b>Length</b><div class="vs" data-k="secs"><button data-v="10">10 s</button><button data-v="15" aria-selected="true">15 s</button><button data-v="30">30 s</button></div></div>
+    <div class="vrow"><b>Background</b><div class="vs" data-k="bg"><button data-v="dark" aria-selected="true">Dark</button><button data-v="light">Light</button></div></div>
+    <label class="row"><div><b>Show title</b><small>The model's name in the corner.</small></div><input type="checkbox" class="sw" id="vtitle" role="switch" checked></label>
+    <div class="vpop-end"><button class="primary wide" id="vmake">Make video</button><small>Square suits Instagram posts, Tall suits Reels, TikTok and Shorts, Wide suits YouTube and listings.</small></div>
+  </div>
 </section>
 <nav class="dock glass" aria-label="Steps">
   <button class="round" id="prev" aria-label="Previous step"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
@@ -186,6 +211,11 @@ h3 span{color:var(--soft);font-weight:500}
   <div class="pane" id="p2" role="tabpanel" aria-labelledby="t2" hidden><p class="eye">Sort these first</p><h2 class="big" id="lotsn"></h2><div class="tally"><span id="tally"></span><span id="tallyp"></span></div><div class="bar"><i id="tallyf"></i></div><div id="lots"></div></div>
 </aside>
 </main>
+<div id="vrec" hidden role="dialog" aria-modal="true" aria-labelledby="vrh"><div class="vbox glass">
+  <h2 id="vrh">Making your video…</h2><p id="vrp">0%</p><div class="bar"><i id="vrf"></i></div>
+  <video id="vrv" hidden controls loop muted playsinline></video>
+  <div class="vbtns"><button class="ghost" id="vrx">Cancel</button><a class="primary" id="vrd" hidden download>Download</a></div>
+</div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/lines/LineSegmentsGeometry.js" integrity="sha384-K16bQ6/nRHsU0eKd3hdm7CCI7l/Wc4UK45tdqGZ2AHDp1J9J+rdIColaZ4H6gue+" crossorigin="anonymous"></script>
@@ -252,7 +282,7 @@ const main=async()=>{
       const k=Math.max(x/4,y/3)*1.08;q.left=-4*k;q.right=4*k;q.top=3*k;q.bottom=-3*k;q.updateProjectionMatrix();g.render(s,q);return g.domElement.toDataURL()},end(){g.dispose();g.forceContextLoss()}}})();
   D.lots.forEach((L,i)=>shots[i]=shoot.go(L));shoot.end();
 
-  let ask=0,cur=0,picked=-1,t0=0,dirty=true,boom=0,fly=null,mode='whole';const DROP=110,TIME=650,draw=()=>{dirty=true};
+  let rec=false,ask=0,cur=0,picked=-1,t0=0,dirty=true,boom=0,fly=null,mode='whole';const DROP=110,TIME=650,draw=()=>{dirty=true};
   const VIEW={hero:[.4,.62,1],top:[0,1,.02],rear:[.6,.55,-1],under:[.5,-.75,1],front:[0,.18,1],back:[0,.18,-1],left:[-1,.18,0],right:[1,.18,0]};
   // pull apart: each part slides out from the part it attaches to, along the way it went on in its step,
   // and carries whatever attaches to it. Parts on side studs slide sideways in line with those studs.
@@ -341,9 +371,9 @@ const main=async()=>{
   const pose=now=>{let busy=false,k=0;const s=cur-1,n=P.filter(p=>p.s===s).length,gap=Math.min(160,1500/n);P.forEach(p=>{if(!p.h.visible)return;const o=p.h.position.copy(burst(p,boom));
       if(p.s===s&&t0){const u=Math.min(1,Math.max(0,(now-t0-k++*gap)/TIME)),e=(1-u)**3;if(u<1)busy=true;o.addScaledVector(p.dir,DROP*e)}});if(!busy)t0=0;return busy};
   const lift=()=>{const p=$('pick').style;if(docked()){const a=$('stage').getBoundingClientRect(),k=$('pick').getBoundingClientRect(),t=Math.min(...['.dock','.pull'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return r.left<k.right&&r.right>k.left?r.top:a.bottom}));p.bottom=(a.bottom-t+20)+'px'}else p.bottom=''};
-  const size=()=>{lift();const b=$('stage').getBoundingClientRect();if(!b.width||!b.height)return;gl.setSize(b.width,b.height,false);for(const m of Object.values(FAT))m.resolution.set(b.width,b.height);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();gl.render(scene,cam);draw()};      // render now: a resize clears the canvas before the next frame
+  const size=()=>{if(rec)return;lift();const b=$('stage').getBoundingClientRect();if(!b.width||!b.height)return;gl.setSize(b.width,b.height,false);for(const m of Object.values(FAT))m.resolution.set(b.width,b.height);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();gl.render(scene,cam);draw()};      // render now: a resize clears the canvas before the next frame
   let sliding=false;const ro=new ResizeObserver(()=>{const a=cam.aspect;size();if(sliding)return;if(cur&&Math.abs(a-cam.aspect)>.15)mode==='step'?follow(true,true):wholeView('keep',true)});size();ro.observe($('stage'));
-  const tick=now=>{requestAnimationFrame(tick);
+  const tick=now=>{requestAnimationFrame(tick);if(rec)return;
     if(fly){const u=Math.min(1,(now-fly.t)/700),e=u*u*(3-2*u),A=fly.A,B=fly.B,m=(a,b)=>a+(b-a)*e;ctl.target.lerpVectors(fly.f,fly.c,e);cam.position.setFromSpherical(new THREE.Spherical(m(A.radius,B.radius),m(A.phi,B.phi),m(A.theta,B.theta))).add(ctl.target);ctl.update();if(u===1)fly=null;dirty=true}
     if(dirty||t0){dirty=false;if(pose(now))dirty=true;cam.updateMatrixWorld();const up=cam.position.y>grid.position.y+2;grid.visible=up;shadow.visible=up&&!$('wire').checked;gl.render(scene,cam);bearings()}};
   ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>{fly=null});ctl.minDistance=120;ctl.maxDistance=Math.max(3500,diag*3);cam.far=Math.max(9000,diag*8);cam.updateProjectionMatrix();
@@ -388,6 +418,74 @@ const main=async()=>{
   $('lots').innerHTML=D.lots.map((L,i)=>{const k=L.part+'-'+L.color;return`<label class="lot"><input type="checkbox" data-k="${esc(k)}" ${prog.got[k]?'checked':''}><img src="${shots[i]}" alt=""><span>${esc(L.name)}<small>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</small></span><b>${L.qty}×</b></label>`}).join('');
   $('lots').onchange=e=>{prog.got[e.target.dataset.k]=e.target.checked;save();tally()};tally();
   $('home').hidden=!MP;
+  // ---- video export: build-up, spin or pull-apart clips, made frame by frame (so big models still play smoothly) and saved as MP4
+  const VO={style:'build',shape:'square',secs:'15',bg:'dark'},SHAPES={square:[1080,1080],tall:[1080,1920],wide:[1920,1080]};
+  for(const g of document.querySelectorAll('#vpop .vs'))g.onclick=e=>{const b=e.target.closest('button');if(!b)return;VO[g.dataset.k]=b.dataset.v;for(const x of g.children)x.setAttribute('aria-selected',x===b)};
+  const vpop=open=>{$('vpop').hidden=!open;$('vid').setAttribute('aria-expanded',open);if(open)pop(false)};
+  $('vid').onclick=e=>{e.stopPropagation();vpop($('vpop').hidden)};$('disp').addEventListener('click',()=>vpop(false));
+  addEventListener('pointerdown',e=>{if(!$('vpop').hidden&&!e.target.closest('#vpop,#vid'))vpop(false)});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('vpop').hidden){vpop(false);$('vid').focus()}});
+  const MUX='https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js',MUXI='sha384-wr0AQH9RBAKio/g7bHM5245MBCU5B/b0Y9u42cTxRYQQJXKEijZvWEJKL9JG26hs';
+  const muxer=()=>window.Mp4Muxer?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src=MUX;t.integrity=MUXI;t.crossOrigin='anonymous';t.onload=ok;t.onerror=()=>no(Error('The video library could not load. Check your connection.'));document.head.appendChild(t)});
+  const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  // where every part is at time t (0..1) of each style: [visible, pull-apart amount, drop offset], and the camera's turn
+  const VS={
+    spin:{turn:t=>2*Math.PI*t,k:()=>0,show:()=>[true,0]},
+    build:{turn:t=>Math.PI/2*ease(t),k:()=>0,show:(p,t,sec)=>{const b=Math.min(1,t/.85),a=N>1?p.s/N:0,w=Math.min(.25,.45/(sec*.85));return b<a?[false,0]:[true,DROP*(1-ease((b-a)/w))**2]}},
+    pull:{turn:t=>Math.PI*.75*t,k:t=>.6*ease(t<.15?0:t<.45?(t-.15)/.3:t<.65?1:t<.95?1-(t-.65)/.3:0),show:()=>[true,0]}};
+  const frame=(st,t,sec)=>{const k=st.k(t);for(const p of P){const[v,drop]=st.show(p,t,sec);p.h.visible=v;if(v)p.h.position.copy(burst(p,k)).addScaledVector(p.dir,drop)}};
+  // the camera distance that keeps every part in frame at each angle the camera passes through (sampled), at the pull-apart's widest
+  const vcam=(k,asp,a0,a1)=>{root.updateMatrixWorld(true);const pts=[];for(const p of P){const b=burst(p,k);for(const v of p.pts)pts.push(v.clone().add(b).applyMatrix4(root.matrixWorld))}
+    const c=new THREE.Box3().setFromPoints(pts).getCenter(new V()),el=.42,tv=Math.tan(cam.fov*Math.PI/360)*.92,th=tv*asp,q=new V();let d=0;
+    for(let j=0;j<=24;j++){const a=a0+(a1-a0)*j/24,f=new V(Math.cos(el)*Math.sin(a),Math.sin(el),Math.cos(el)*Math.cos(a)),rt=new V(0,1,0).cross(f).normalize(),up=f.clone().cross(rt);
+      for(const v of pts){q.copy(v).sub(c);d=Math.max(d,q.dot(f)+Math.max(Math.abs(q.dot(rt))/th,Math.abs(q.dot(up))/tv))}}
+    return{c,d,el}};
+  let stop=false;$('vrx').onclick=()=>{if(rec)stop=true;else{$('vrec').hidden=true;const v=$('vrv');v.pause();v.removeAttribute('src');v.load()}};
+  $('vrec').addEventListener('keydown',e=>{if(e.key==='Escape')$('vrx').click()});
+  const record=async()=>{
+    vpop(false);const[Wd,Ht]=SHAPES[VO.shape],sec=+VO.secs,FPS=30,F=sec*FPS,st=VS[VO.style],light=VO.bg==='light',withTitle=$('vtitle').checked;
+    const ui=(h,pc)=>{$('vrh').textContent=h;$('vrp').textContent=pc;},bar=f=>$('vrf').style.width=f*100+'%';
+    $('vrec').hidden=false;$('vrv').hidden=true;$('vrd').hidden=true;$('vrx').textContent='Cancel';$('vrx').focus();ui('Making your video…','Getting ready');bar(0);
+    // set the scene up for filming: every part plain, no outlines or fading, the chosen background
+    const keep={cur,boom,mode:document.documentElement.dataset.mode,hl:$('hl').checked,fade:$('fade').checked,wire:$('wire').checked,pos:cam.position.clone(),tgt:ctl.target.clone(),asp:cam.aspect};
+    rec=true;stop=false;fly=null;picked=-1;$('pick').hidden=true;$('hl').checked=$('fade').checked=$('wire').checked=false;document.documentElement.dataset.mode=light?'light':'dark';cur=N+1;paint();
+    const kmax=VO.style==='pull'?.6:0;boom=kmax;floor();boom=0;
+    const A0=Math.atan2(.4,1),view=vcam(kmax,Wd/Ht,A0+st.turn(0),A0+st.turn(1)),title=meta.title||'Model';
+    gl.setPixelRatio(1);gl.setSize(Wd,Ht,false);for(const m of Object.values(FAT))m.resolution.set(Wd,Ht);cam.aspect=Wd/Ht;cam.updateProjectionMatrix();
+    const out=document.createElement('canvas');out.width=Wd;out.height=Ht;const x=out.getContext('2d');
+    const bg=x.createRadialGradient(Wd/2,Ht*.3,0,Wd/2,Ht*.3,Math.hypot(Wd,Ht)*.65);bg.addColorStop(0,light?'#ffffff':'#3a3a3c');bg.addColorStop(1,light?'#e8e8ed':'#161618');
+    const draw1=i=>{const t=F>1?i/(F-1):1;frame(st,t,sec);root.updateMatrixWorld(true);const a=A0+st.turn(t),{c,d,el}=view;
+      cam.position.set(c.x+d*Math.cos(el)*Math.sin(a),c.y+d*Math.sin(el),c.z+d*Math.cos(el)*Math.cos(a));cam.lookAt(c);cam.updateMatrixWorld();
+      grid.visible=shadow.visible=cam.position.y>grid.position.y+2;gl.render(scene,cam);
+      x.fillStyle=bg;x.fillRect(0,0,Wd,Ht);x.drawImage(gl.domElement,0,0);
+      if(withTitle){const s=Math.min(Wd,Ht)/1080,pad=56*s;x.textBaseline='alphabetic';x.fillStyle=light?'#1d1d1f':'#f5f5f7';x.font=`700 ${46*s}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;x.fillText(title,pad,Ht-pad-(meta.subtitle?40*s:0),Wd-pad*2);
+        if(meta.subtitle){x.fillStyle=light?'#6e6e73':'#98989d';x.font=`500 ${28*s}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;x.fillText(meta.subtitle,pad,Ht-pad,Wd-pad*2)}}};
+    let url='',ext='mp4',err=null;
+    try{
+      const cfg={width:Wd,height:Ht,bitrate:Math.round(Wd*Ht*FPS*.12),framerate:FPS},codec=window.VideoEncoder&&(await(async()=>{for(const c of['avc1.640028','avc1.4d0028','avc1.42e028']){try{if((await VideoEncoder.isConfigSupported({...cfg,codec:c})).supported)return c}catch(e){}}})());
+      if(codec){      // exact frames: encode each one as it is drawn, however long drawing takes
+        await muxer();const tgt=new Mp4Muxer.ArrayBufferTarget(),mx=new Mp4Muxer.Muxer({target:tgt,video:{codec:'avc',width:Wd,height:Ht,frameRate:FPS},fastStart:'in-memory'});
+        const enc=new VideoEncoder({output:(c,m)=>mx.addVideoChunk(c,m),error:e=>{err=e}});enc.configure({...cfg,codec});
+        for(let i=0;i<F&&!stop&&!err;i++){draw1(i);const vf=new VideoFrame(out,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(vf,{keyFrame:i%(FPS*2)===0});vf.close();
+          while(enc.encodeQueueSize>6)await sleep(4);if(i%2===0){bar(i/F);ui('Making your video…',Math.round(i/F*100)+'%');await sleep(0)}}
+        if(!stop&&!err){ui('Making your video…','Finishing');await enc.flush();mx.finalize();url=URL.createObjectURL(new Blob([tgt.buffer],{type:'video/mp4'}))}enc.close();
+      }else if(window.MediaRecorder&&out.captureStream){      // older browsers: film in real time instead
+        const types=['video/mp4','video/webm;codecs=vp9','video/webm'],type=types.find(t=>MediaRecorder.isTypeSupported(t))||'';ext=type.includes('mp4')?'mp4':'webm';
+        const strm=out.captureStream(FPS),mr=new MediaRecorder(strm,type?{mimeType:type,videoBitsPerSecond:cfg.bitrate}:{}),bits=[];mr.ondataavailable=e=>e.data.size&&bits.push(e.data);
+        const done=new Promise(r=>mr.onstop=r);mr.start();const t0=performance.now();
+        for(;;){const i=Math.floor((performance.now()-t0)/1000*FPS);if(i>=F||stop)break;draw1(i);bar(i/F);ui('Making your video…',Math.round(i/F*100)+'%');await new Promise(r=>requestAnimationFrame(r))}
+        mr.stop();await done;if(!stop)url=URL.createObjectURL(new Blob(bits,{type:type||'video/webm'}));
+      }else err=Error('This browser can’t make videos. Try a recent Chrome, Edge, Safari or Firefox.');
+    }catch(e){err=e}
+    // put the viewer back as it was
+    rec=false;cur=keep.cur;boom=keep.boom;document.documentElement.dataset.mode=keep.mode;$('hl').checked=keep.hl;$('fade').checked=keep.fade;$('wire').checked=keep.wire;
+    gl.setPixelRatio(Math.min(devicePixelRatio,2));cam.position.copy(keep.pos);ctl.target.copy(keep.tgt);size();ctl.update();P.forEach(p=>p.h.position.copy(burst(p,boom)));paint();floor();draw();
+    if(err){console.error(err);ui('The video couldn’t be made',String(err.message||err));$('vrx').textContent='Close';return}
+    if(stop||!url){$('vrec').hidden=true;return}
+    const v=$('vrv');v.src=url;v.hidden=false;v.play().catch(()=>{});bar(1);ui('Your video is ready',`${Wd} × ${Ht}, ${sec} seconds`);
+    const a=$('vrd');a.href=url;a.download=`${title.replace(/[^\w\- ]+/g,'').trim()||'model'} ${({build:'build',spin:'spin',pull:'pull apart'})[VO.style]}.${ext}`;a.hidden=false;$('vrx').textContent='Close';a.focus()};
+  $('vmake').onclick=()=>{record().catch(e=>{console.error(e);rec=false})};
+
   $('load').hidden=true;go(Number.isInteger(prog.step)?prog.step:N+1,true);requestAnimationFrame(tick);
 };
 main().catch(e=>{console.error(e);fail('The model could not load. Reload the page to try again.')});

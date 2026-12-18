@@ -95,7 +95,7 @@ That is already better than what designers have today (a forwardable PDF, or the
 Do these in order. Each phase is useful on its own.
 
 ### Phase 0: check demand (before building more)
-- [ ] Add **video export** to the viewer (Phase 1 below). It's small, and it's the demo.
+- [x] Add **video export** to the viewer (Phase 1 below). It's small, and it's the demo.
 - [ ] Make a 20-second clip of the Manor or clock tower building up and pulling apart.
 - [ ] Message 10 designers who sell instructions on Rebrickable; post in Rebrickable's forums,
       Eurobricks, r/legomoc. Ask: would you use this, would you pay, and what would it need?
@@ -104,14 +104,16 @@ Do these in order. Each phase is useful on its own.
 - [ ] Decide whether to continue based on what designers say, not on what hobbyists say.
 
 ### Phase 1: marketing videos (free, the way in)
-- [ ] Record the viewer's canvas to a video file in the browser (canvas capture + MediaRecorder;
-      MP4 where the browser supports it, else WebM).
-- [ ] Three presets: **build-up** (steps playing in order), **turntable** (finished model
-      spinning), **pull-apart** (layers separating and closing).
-- [ ] Sizes for each platform: square (Instagram), vertical 9:16 (TikTok, Reels, Shorts),
-      16:9 (YouTube, listings).
-- [ ] Options: background (dark, light, a colour), speed, length, a small "made with" mark that
-      paid plans can remove.
+- [x] Make videos in the browser, frame by frame, as MP4 (the browser's video encoder plus the
+      mp4-muxer library; older browsers fall back to recording in real time). Done: the video
+      button in the viewer. A 15-second tall video of a 5,000-part model takes about 9 seconds.
+- [x] Three styles: **build up** (steps playing in order, parts dropping in), **spin** (finished
+      model turning a full circle), **pull apart** (layers separating and closing).
+- [x] Shapes: square 1080×1080 (Instagram), tall 1080×1920 (TikTok, Reels, Shorts),
+      wide 1920×1080 (YouTube, listings). Lengths 10, 15 or 30 seconds.
+- [x] Options: dark or light background, the model's title in the corner.
+- [ ] Later: any background colour, music, a "made with" mark that paid plans can remove
+      (needs a product name first), a custom camera path.
 - Videos show the finished model, not where each part goes, so they give nothing away.
 
 ### Phase 2: more file formats
@@ -193,5 +195,5 @@ The current server (`app/server.py`) is a local prototype. For a hosted product:
   (any step over 15 parts, into steps of up to 10, lowest layer first).
 - `app/server.py`: local upload server, cached conversions, demo models.
 - `viewer/index.html`: 3D viewer with steps, pull-apart, part callouts, parts checklist,
-  phone layout. Handles models of 5,000+ parts.
+  phone layout, and MP4 video export (build up, spin, pull apart). Handles models of 5,000+ parts.
 - `demos/`: the Starfighter and Twin-Boom Pulse, for showing people.
