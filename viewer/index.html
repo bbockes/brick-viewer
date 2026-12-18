@@ -50,6 +50,7 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 .stage{position:relative;flex:1;overflow:hidden;background:radial-gradient(130% 100% at 50% 30%,var(--s1),var(--s2))}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .stage canvas:active{cursor:grabbing}
+.app.pov .stage canvas,.app.pov .stage canvas:active{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23000' stroke-opacity='.55' stroke-width='3'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Ccircle cx='14' cy='14' r='1.6' fill='%23fff' stroke='%23000' stroke-opacity='.55'/%3E%3C/svg%3E") 14 14, crosshair}
 .glass{background:linear-gradient(160deg,var(--sheen),transparent 55%),var(--glass);-webkit-backdrop-filter:saturate(190%) blur(26px);backdrop-filter:saturate(190%) blur(26px);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--rim2),0 1px 2px rgba(0,0,0,.06),0 12px 32px light-dark(rgba(0,0,0,.12),rgba(0,0,0,.4))}
 .glass .glass{box-shadow:inset 0 1px 0 var(--rim)}
 .top{position:absolute;top:16px;left:20px;right:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
@@ -438,16 +439,25 @@ const main=async()=>{
   // ---- character view: a figure to scale (1 unit = 1 LDraw unit, same as the model) stands on the build.
   // Click it and the camera swoops down behind its head and into its eyes; then the arrow keys walk it around.
   var pov=null;      // var: move() and tick() check it before this section has run
-  const FIG={g:new THREE.Group(),on:false,ready:false,pos:new V(),yaw:0,pitch:0,vy:0,ground:true,h:100,eye:80,front:10,baseY:0},UP=new V(0,1,0),STEP=10,RAD=16;
+  const FIG={g:new THREE.Group(),hide:[],on:false,ready:false,pos:new V(),yaw:0,pitch:0,vy:0,ground:true,h:100,eye:80,front:10,baseY:0},UP=new V(0,1,0),STEP=10,RAD=16;
   const fwdOf=(yaw,pitch=0)=>new V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+  // First-person body. Looking out of its eyes you see what a real person would: the chest below, its arms reaching out in front
+  // with the hands, and the toes of its shoes. So the real body stays (without its head, cap and arms), and the arms are drawn
+  // again swung forward from the real shoulders, where the chest hides their ends.
+  const VM={g:new THREE.Group(),side:{}};VM.g.visible=false;scene.add(VM.g);
+  const vmSide=sx=>{const k=sx<0?'neg':'pos';return VM.side[k]||(VM.side[k]=(()=>{const piv=new THREE.Group(),in2=new THREE.Group();in2.rotation.x=Math.PI;piv.add(in2);piv.rotation.order='YXZ';VM.g.add(piv);return{piv,in2,k,q:null}})())};
+  const vmPiece=(it,g,mesh)=>{const q=it.m;
+    if(/^381[89]/.test(it.mesh)){const sd=vmSide(q[0]);sd.q=q;sd.in2.position.set(-q[0],q[1],q[2]);sd.piv.rotation.x=ARM;sd.piv.rotation.y=q[0]<0?.4:-.4}      // the shoulder: the arm swings about it
+    if(/^38(1[89]|20)/.test(it.mesh)){const c=new THREE.Mesh(g,mesh.material);c.matrixAutoUpdate=false;c.matrix.copy(mesh.matrix);vmSide(q[0]).in2.add(c)}};
+  const ARM=-0.9;
   fetch('/figure.json').then(r=>r.ok?r.json():null).then(F=>{if(!F)return;const inner=new THREE.Group();inner.rotation.x=Math.PI;let face=null;
     for(const it of F.items){const m=F.meshes[it.mesh],g=new THREE.BufferGeometry(),sc=a=>Float32Array.from(a,v=>v/F.scale);
       g.setAttribute('position',new THREE.BufferAttribute(sc(raw(m.p,Int16Array)),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(raw(m.n,Int8Array),v=>v/120),3));g.setIndex(new THREE.BufferAttribute(raw(m.i,m.w?Uint32Array:Uint16Array),1));
       const[R,G,B]=F.colors[it.color],q=it.m,M=new THREE.Matrix4().set(q[3],q[4],q[5],q[0],q[6],q[7],q[8],q[1],q[9],q[10],q[11],q[2],0,0,0,1);
       const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:new THREE.Color(R/255,G/255,B/255).convertSRGBToLinear(),roughness:.32,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}));
-      mesh.matrixAutoUpdate=false;mesh.matrix.copy(M);inner.add(mesh);if(it.mesh==='3626bp01-0')face=mesh;
-      if(m.e){const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.BufferAttribute(sc(raw(m.e,Int16Array)),3));const l=new THREE.LineSegments(e,LN.lite);l.matrixAutoUpdate=false;l.matrix.copy(M);inner.add(l)}}
-    FIG.g.add(inner);FIG.g.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(inner),c=bx.getCenter(new V());inner.position.set(-c.x,-bx.min.y,-c.z);FIG.g.updateMatrixWorld(true);
+      mesh.matrixAutoUpdate=false;mesh.matrix.copy(M);inner.add(mesh);if(it.mesh==='3626bp01-0')face=mesh;const hid=/^(3626|4485|381[89]|3820)/.test(it.mesh);if(hid)FIG.hide.push(mesh);vmPiece(it,g,mesh);
+      if(m.e){const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.BufferAttribute(sc(raw(m.e,Int16Array)),3));const l=new THREE.LineSegments(e,LN.lite);l.matrixAutoUpdate=false;l.matrix.copy(M);inner.add(l);if(hid)FIG.hide.push(l)}}
+    FIG.g.add(inner);FIG.g.updateMatrixWorld(true);const bx=new THREE.Box3().setFromObject(inner),c=bx.getCenter(new V());inner.position.set(-c.x,-bx.min.y,-c.z);for(const k in VM.side){const sd=VM.side[k];if(sd.q)sd.piv.position.set(sd.q[0]+inner.position.x,-sd.q[1]+inner.position.y,-sd.q[2]+inner.position.z)}FIG.g.updateMatrixWorld(true);
     FIG.h=bx.max.y-bx.min.y;const fb=new THREE.Box3().setFromObject(face);FIG.eye=fb.max.y-1.5;FIG.front=fb.max.z+1;      // eyes: the top of the printed face, just in front of it
     FIG.g.visible=false;scene.add(FIG.g);FIG.ready=true;if($('fig').checked)figOn(true,true)}).catch(()=>{});
   // the parts that are standing right now, with their boxes in the scene
@@ -496,7 +506,8 @@ const main=async()=>{
       for(const s of ok){const n=ok.reduce((a,t)=>a+(Math.abs(t.y-s.y)<12&&(t.x-s.x)**2+(t.z-s.z)**2<=R2?1:0),0),sc=n+3*(s.z-W.min.z)/Math.max(1,Z.z)-(s.y-lo)/10;if(!best||sc>best.sc)best={...s,sc}}}
     if(!best||best.y-floorY()>48)best={x:C.x,y:floorY(),z:W.max.z+60};      // no base (a ship, a vehicle): on the floor in front of it
     FIG.pos.set(best.x,best.y,best.z);FIG.baseY=best.y;FIG.yaw=Math.atan2(cam.position.x-best.x,cam.position.z-best.z);pose1()};      // facing you
-  const pose1=()=>{FIG.g.position.copy(FIG.pos);FIG.g.rotation.y=FIG.yaw;FIG.g.updateMatrixWorld(true);draw()};
+  const pose1=()=>{FIG.g.position.copy(FIG.pos);if(pov&&pov.phase==='walk')FIG.g.position.y+=Math.sin(pov.bob)*1.2;FIG.g.rotation.y=FIG.yaw;FIG.g.updateMatrixWorld(true);draw()};
+  const pose2=bob=>{VM.g.position.copy(FIG.g.position);VM.g.rotation.y=FIG.yaw;const sw=Math.sin(bob)*.06;for(const k in VM.side)VM.side[k].piv.rotation.x=ARM+(k==='neg'?sw:-sw);VM.g.updateMatrixWorld(true)};
   // glide the camera to a clear view of the figure (it may be standing in a yard behind the buildings); it turns to face you,
   // looking from the side away from the model's middle so the build is behind it
   const show=()=>{const objs=solid(),C=objs.reduce((a,o)=>a.union(o.b),new THREE.Box3()).getCenter(new V()),c=FIG.pos.clone().addScaledVector(UP,FIG.h*.5),D=FIG.h*6,a0=Math.atan2(FIG.pos.x-C.x,FIG.pos.z-C.z);      // from the far side, so the model is behind the figure
@@ -509,7 +520,9 @@ const main=async()=>{
   opt('fig',()=>figOn($('fig').checked));
   $('c').addEventListener('pointermove',e=>{if(pov||!FIG.on||e.buttons)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);$('c').style.cursor=figHit()?'pointer':''});
   // the camera's pose in character view
-  const eyeAt=(pos,yaw,pitch,bob=0)=>{const f=fwdOf(yaw);return{e:pos.clone().addScaledVector(UP,FIG.eye+bob).addScaledVector(f,FIG.front),f:fwdOf(yaw,pitch)}};
+  // the figure's head and cap are hidden once you're looking out of them; the rest of the body stays, so looking down shows its hands and feet
+  const inside=(near,walk)=>{FIG.g.visible=!!walk||!near;for(const o of FIG.hide)o.visible=!walk;VM.g.visible=!!walk};
+  const eyeAt=(pos,yaw,pitch,bob=0)=>{const f=fwdOf(yaw);return{e:pos.clone().addScaledVector(UP,FIG.eye+bob).addScaledVector(f,FIG.front*1.6),f:fwdOf(yaw,pitch)}};
   const bez=(a,b,c,d,u)=>{const v=1-u;return a.clone().multiplyScalar(v*v*v).addScaledVector(b,3*v*v*u).addScaledVector(c,3*v*u*u).addScaledVector(d,u*u*u)};
   const io=u=>u<.5?4*u*u*u:1-(-2*u+2)**3/2,sm=(a,b,u)=>Math.max(0,Math.min(1,(u-a)/(b-a)));
   // the flight: from wherever the camera is, up and over, round behind the figure's head (it turns to face into the build), then into its eyes
@@ -528,7 +541,7 @@ const main=async()=>{
     pov={from,phase:'in',t:performance.now(),dur:calm?1:2200,yaw0:FIG.yaw,yaw1:yaw,path:flight(from,yaw),last:0,bob:0};walkUI(true);$('leave').focus({preventScroll:true})};
   const leave=now=>{if(!pov)return;if(now===true||calm){land();return}if(pov.phase!=='walk')return;const{e,f}=eyeAt(FIG.pos,FIG.yaw,FIG.pitch);
     pov.phase='out';pov.t=performance.now();pov.dur=1400;pov.path=flight({pos:pov.from.pos,tgt:pov.from.tgt,fov:pov.from.fov},FIG.yaw);pov.look=e.clone().add(f.multiplyScalar(600));for(const k in keys)delete keys[k]};
-  const land=()=>{const fr=pov.from;cam.position.copy(fr.pos);ctl.target.copy(fr.tgt);cam.fov=fr.fov;cam.near=fr.near;cam.updateProjectionMatrix();ctl.enabled=true;ctl.update();FIG.pitch=0;FIG.g.visible=FIG.on;pov=null;walkUI(false);draw()};
+  const land=()=>{const fr=pov.from;cam.position.copy(fr.pos);ctl.target.copy(fr.tgt);cam.fov=fr.fov;cam.near=fr.near;cam.updateProjectionMatrix();ctl.enabled=true;ctl.update();FIG.pitch=0;FIG.g.visible=FIG.on;VM.g.visible=false;for(const o of FIG.hide)o.visible=true;pov=null;walkUI(false);draw()};
   $('leave').onclick=()=>leave();
   const look=(p,t,fov)=>{cam.position.copy(p);cam.lookAt(t);if(fov&&cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}};
   // try to move the figure by d: blocked by anything in the way above a step's height, sliding along walls
@@ -536,8 +549,8 @@ const main=async()=>{
     for(const hh of[STEP+1,FIG.h*.35,FIG.h*.6,FIG.h*.85])for(const o of[-13,0,13])if(ray(pos.clone().addScaledVector(UP,hh).addScaledVector(side,o),dir,RAD+L,objs))return false;return true};
   const povTick=now=>{const u=Math.min(1,(now-pov.t)/pov.dur);
     if(pov.phase==='in'){FIG.yaw=pov.yaw0+(((pov.yaw1-pov.yaw0+Math.PI*3)%(Math.PI*2))-Math.PI)*io(sm(0,.45,u));pose1();const k=pov.path(io(u));look(k.p,k.t,k.fov);
-      FIG.g.visible=cam.position.distanceTo(FIG.pos.clone().addScaledVector(UP,FIG.eye))>FIG.h*.45;if(u>=1){pov.phase='walk';pov.last=now;FIG.g.visible=false}return true}
-    if(pov.phase==='out'){const k=pov.path(io(1-u));look(k.p,u<.45?pov.look.clone().lerp(k.t,io(sm(0,.45,u))):k.t,k.fov);FIG.g.visible=cam.position.distanceTo(FIG.pos.clone().addScaledVector(UP,FIG.eye))>FIG.h*.45;if(u>=1)land();return true}
+      inside(cam.position.distanceTo(FIG.pos.clone().addScaledVector(UP,FIG.eye))<=FIG.h*.45);if(u>=1){pov.phase='walk';pov.last=now;inside(true,true)}return true}
+    if(pov.phase==='out'){const k=pov.path(io(1-u));look(k.p,u<.45?pov.look.clone().lerp(k.t,io(sm(0,.45,u))):k.t,k.fov);inside(cam.position.distanceTo(FIG.pos.clone().addScaledVector(UP,FIG.eye))<=FIG.h*.45);if(u>=1)land();return true}
     const dt=Math.min(.05,(now-pov.last)/1000);pov.last=now;
     const turn=(keys.ArrowLeft||keys.a?1:0)-(keys.ArrowRight||keys.d?1:0),go1=(keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0),run=keys.Shift?2.2:1;
     FIG.yaw+=turn*1.9*dt;const objs=near(FIG.pos,RAD+60);let moved=false;
@@ -548,14 +561,14 @@ const main=async()=>{
     FIG.vy-=2400*dt;FIG.pos.y+=FIG.vy*dt;const g=groundAt(FIG.pos.x,FIG.pos.z,FIG.pos.y,objs);
     if(FIG.pos.y<=g){FIG.pos.y=FIG.ground||g-FIG.pos.y<=STEP?g:FIG.pos.y;FIG.vy=0;FIG.ground=true}else if(FIG.pos.y-g>1)FIG.ground=false;
     pov.bob=moved&&FIG.ground?pov.bob+dt*run*11:0;pose1();
-    const{e,f}=eyeAt(FIG.pos,FIG.yaw,FIG.pitch,Math.sin(pov.bob)*1.2);look(e,e.clone().add(f));return true};
+    const{e,f}=eyeAt(FIG.pos,FIG.yaw,FIG.pitch,Math.sin(pov.bob)*1.2);look(e,e.clone().add(f));pose2(pov.bob);return true};
   // keys: while in character view they walk instead of changing steps
   addEventListener('keydown',e=>{if(!pov||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();leave();return}
     const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d',' ','Shift'].includes(k)){e.preventDefault();e.stopPropagation();if(pov.phase==='walk')keys[k]=true}},true);
   addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;delete keys[k];if(k==='Shift')delete keys.Shift},true);addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
   // drag to look around; on touch screens, the arrow pad
   let dl=null;$('c').addEventListener('pointerdown',e=>{if(pov&&pov.phase==='walk')dl={x:e.clientX,y:e.clientY}});
-  addEventListener('pointermove',e=>{if(!dl||!pov)return;FIG.yaw-=(e.clientX-dl.x)*.005;FIG.pitch=Math.max(-1.1,Math.min(1.1,FIG.pitch-(e.clientY-dl.y)*.005));dl={x:e.clientX,y:e.clientY}});
+  addEventListener('pointermove',e=>{if(!dl||!pov)return;FIG.yaw-=(e.clientX-dl.x)*.005;FIG.pitch=Math.max(-1.12,Math.min(1.2,FIG.pitch-(e.clientY-dl.y)*.005));dl={x:e.clientX,y:e.clientY}});
   addEventListener('pointerup',()=>{dl=null});
   for(const b of $('pad').children){const k=b.dataset.k,on=v=>e=>{e.preventDefault();if(pov&&pov.phase==='walk'){if(v)keys[k]=true;else delete keys[k]}};b.addEventListener('pointerdown',on(true));for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,on(false))}
 
