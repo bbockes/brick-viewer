@@ -2,7 +2,7 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "guide",
+      "name": "app",
       "runtimeExecutable": "./rb",
       "runtimeArgs": ["serve"],
       "port": 8973,

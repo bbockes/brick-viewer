@@ -2,5 +2,4 @@
 __pycache__/
 *.pyc
 .env
-concepts/*.json
-tools/checker/data/part-index.json
+uploads/

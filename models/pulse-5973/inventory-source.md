@@ -1,2 +1,0 @@
-| Qty | Name | Color | Part |
-|---|---|---|---|

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark"><head><meta charset="utf-8">
+<title>Build Viewer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Upload a BrickLink Studio .io file and step through the build in 3D.">
+<style>
+:root{color-scheme:light dark;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;
+--bg:light-dark(#f5f5f7,#000);--panel:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6e6e73,#98989d);
+--line:light-dark(rgba(0,0,0,.09),rgba(255,255,255,.12));--card:light-dark(#fff,#1c1c1e);--track:light-dark(#d2d2d7,#48484a);
+--blue:light-dark(#0071e3,#0a84ff);--red:light-dark(#d70015,#ff453a)}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,light-dark(#fff,#1a1a1d),var(--bg));color:var(--ink);font:16px/1.47 var(--font);-webkit-font-smoothing:antialiased}
+main{max-width:760px;margin:0 auto;padding:72px 24px 64px}
+h1{font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1.08;margin:0 0 10px}
+.lead{font-size:19px;color:var(--soft);margin:0 0 36px;max-width:34em}
+.drop{position:relative;display:grid;place-items:center;text-align:center;gap:6px;min-height:240px;padding:32px;border-radius:24px;border:1.5px dashed var(--track);background:var(--card);cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.drop:hover,.drop:focus-visible{border-color:var(--blue);outline:none}
+.drop.over{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,var(--card));transform:scale(1.01)}
+.drop svg{width:44px;height:44px;color:var(--blue);margin-bottom:6px}
+.drop b{font-size:19px;font-weight:600}.drop small{font-size:14px;color:var(--soft)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.drop .idle,.drop .working{display:grid;justify-items:center;gap:2px}
+.drop.busy{pointer-events:none}
+.drop.busy .idle{display:none}.drop:not(.busy) .working{display:none}
+.spin{width:36px;height:36px;border-radius:50%;border:3px solid var(--track);border-top-color:var(--blue);animation:spin .8s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(1turn)}}
+.msg{margin:14px 4px 0;font-size:15px;min-height:22px}.msg.err{color:var(--red)}
+h2{font-size:15px;font-weight:600;color:var(--soft);margin:48px 0 12px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.list a{display:block;padding:16px 18px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;transition:border-color .2s,transform .2s}
+.list a:hover{border-color:var(--blue);transform:translateY(-1px)}
+.list b{display:block;font-size:16px;font-weight:600}.list span{font-size:13px;color:var(--soft)}
+.list:empty+.none{display:block}.none{display:none;color:var(--soft);font-size:14px}
+footer{margin-top:56px;font-size:13px;color:var(--soft)}
+@media(max-width:560px){main{padding-top:40px}h1{font-size:34px}.lead{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:3s!important}}
+</style></head><body>
+<main>
+  <h1>See your build, step by step</h1>
+  <p class="lead">Upload a BrickLink Studio <b>.io</b> file to turn it around in 3D, follow Studio's building steps and pull it apart layer by layer.</p>
+
+  <label class="drop" id="drop" tabindex="0" aria-describedby="msg">
+    <input type="file" id="file" accept=".io">
+    <div class="idle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 14v3.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V14"/></svg>
+      <b>Drop a .io file here</b><small>or click to choose one</small>
+    </div>
+    <div class="working" role="status"><div class="spin"></div><b id="wtitle">Reading your model…</b><small>Big models can take a little while.</small></div>
+  </label>
+  <p class="msg" id="msg" aria-live="polite"></p>
+
+  <h2 id="rh" hidden>Recent uploads</h2>
+  <div class="list" id="recent"></div>
+
+  <h2>Demo models</h2>
+  <div class="list" id="demos"></div><p class="none">No demos available.</p>
+
+  <footer>Files are converted on this server and kept, so a model's link keeps working. Part shapes come from the LDraw library in BrickLink Studio.</footer>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){}};
+if((rd('lego-rebuilds')||{}).light)document.documentElement.dataset.mode='light';      // same Light mode setting as the viewer
+const RK='build-viewer:recent',recent=rd(RK)||[];
+const card=m=>`<a href="/view?m=${encodeURIComponent(m.id)}"><b>${esc(m.title)}</b><span>${esc(m.subtitle||'')}</span></a>`;
+const showRecent=()=>{$('rh').hidden=!recent.length;$('recent').innerHTML=recent.map(card).join('')};showRecent();
+fetch('/api/demos').then(r=>r.json()).then(d=>$('demos').innerHTML=d.map(card).join('')).catch(()=>{});
+
+const say=(t,err)=>{$('msg').textContent=t;$('msg').classList.toggle('err',!!err)};
+const send=async f=>{
+  if(!f)return;if(!/\.io$/i.test(f.name))return say('Choose a BrickLink Studio file ending in .io.',true);
+  say('');$('drop').classList.add('busy');$('wtitle').textContent=`Reading ${f.name}…`;
+  try{
+    const r=await fetch('/api/convert?name='+encodeURIComponent(f.name),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:f});
+    const d=await r.json().catch(()=>({error:'The server sent back something unexpected.'}));
+    if(!r.ok)throw Error(d.error||'Upload failed.');
+    const i=recent.findIndex(m=>m.id===d.id);if(i>=0)recent.splice(i,1);
+    recent.unshift({id:d.id,title:d.title,subtitle:`${d.pieces} pieces, ${d.steps} steps`});recent.length=Math.min(recent.length,8);
+    try{localStorage.setItem(RK,JSON.stringify(recent))}catch(e){}
+    location.href='/view?m='+encodeURIComponent(d.id);
+  }catch(e){$('drop').classList.remove('busy');say(e.message==='Failed to fetch'?'Could not reach the server. Is it running?':e.message,true)}
+};
+$('file').onchange=e=>{send(e.target.files[0]);e.target.value=''};
+$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+for(const t of['dragenter','dragover'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over')});
+for(const t of['dragleave','drop'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.remove('over')});
+$('drop').addEventListener('drop',e=>send(e.dataTransfer.files[0]));
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>e.preventDefault());      // a file dropped beside the box isn't opened by the browser
+addEventListener('pageshow',()=>$('drop').classList.remove('busy'));      // coming back from the viewer
+}
+</script></body></html>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-mode="dark"><head><meta charset="utf-8">
 <title>Build Guide</title>
-<meta name="claude:search" content="Interactive 3D building instructions for a new model rebuilt only from the parts of one LEGO set. Step through the build while the camera turns to show each step's new parts, pull the layers apart with a slider, switch to a colored wireframe view, turn it with an draggable orientation cube over a stud-grid floor, and tick parts off a checklist. A clean, minimal digital version of a paper instruction booklet.">
+<meta name="claude:search" content="Interactive 3D building instructions for a model uploaded as a BrickLink Studio .io file. Step through the build while the camera turns to show each step's new parts, pull the layers apart with a slider, switch to a colored wireframe view, turn it with an draggable orientation cube over a stud-grid floor, and tick parts off a checklist. A clean, minimal digital version of a paper instruction booklet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -36,7 +36,7 @@ h1,h2,h3,p{margin:0}
 @media(hover:none) and (pointer:coarse){.keys{display:none}}
 kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.app,.side,.app.wide .side,.app.clean .side{transition:none}}
-#panel,#disp{width:44px;padding:0;justify-content:center}#panel .pane{transition:opacity .25s}#panel[aria-pressed=true] .pane{opacity:.3}#panel svg,#disp svg{width:20px;height:20px}
+#panel,#disp,#home{width:44px;padding:0;justify-content:center}#panel .pane{transition:opacity .25s}#panel[aria-pressed=true] .pane{opacity:.3}#panel svg,#disp svg,#home svg{width:20px;height:20px}
 .view{position:relative;display:flex;flex-direction:column;min-height:0}
 .stage{position:relative;flex:1;overflow:hidden;background:radial-gradient(130% 100% at 50% 30%,var(--s1),var(--s2))}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
@@ -46,7 +46,7 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 .top{position:absolute;top:16px;left:20px;right:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
 .top>*{pointer-events:auto}
 .brand{pointer-events:none}
-.brand h1{font-size:22px;font-weight:700;letter-spacing:-.022em;line-height:1.15}
+.brand h1{font-size:22px;font-weight:700;letter-spacing:-.022em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand p{font-size:13px;color:var(--soft)}
 
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
@@ -57,6 +57,7 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 .pill{display:inline-flex;align-items:center;gap:8px;border-radius:12px;min-height:44px;padding:0 14px;font-size:14px;font-weight:500}
 .pill[aria-expanded=true]{background:var(--blue);color:#fff;border-color:transparent}
 .pill svg{width:18px;height:18px}
+a.pill{text-decoration:none;color:inherit}a.pill[hidden]{display:none}
 .pop{position:absolute;top:72px;right:16px;width:min(330px,calc(100% - 32px));border-radius:18px;padding:4px 0;z-index:5}
 .pop[hidden]{display:none}
 .row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 16px;min-height:56px;cursor:pointer}
@@ -157,7 +158,7 @@ h3 span{color:var(--soft);font-weight:500}
     <div class="brand"><h1 id="mtitle">Build guide</h1><p id="msub"></p></div>
     <div class="tools">
             <div class="seg glass" id="views" aria-label="Camera views"><button data-v="hero">Main</button><button data-v="top">Top</button><button data-v="rear">Rear</button><button data-v="under">Under</button></div>
-      <button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
+      <a class="pill glass" id="home" href="/" hidden title="Upload another model" aria-label="Upload another model"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 14v3.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V14"/></svg></a><button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
     </div>
   </div>
   <div class="pop glass" id="pop" hidden role="group" aria-label="Display settings">
@@ -198,8 +199,8 @@ const KEY='lego-rebuilds',OLD='starfighter-5973-v2',rd=k=>{try{return JSON.parse
 let saved=rd(KEY)||rd(OLD)||{},prog={got:{}},PKEY='';delete saved.step;delete saved.got;
 document.documentElement.dataset.mode=saved.light||(saved.light==null&&saved.dark===false)?'light':'dark';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved));if(PKEY)localStorage.setItem(PKEY,JSON.stringify(prog))}catch(e){}};
-// ?m=NAME loads models/NAME/model.json (local copy); a published guide has its model.json beside the page
-const MP=new URLSearchParams(location.search).get('m'),SRC=MP&&/^[\w-]+$/.test(MP)?`../models/${MP}/model.json`:'model.json';
+// ?m=ID loads /model/ID.json from the app's server (a demo or an upload); a published guide has its model.json beside the page
+const MP=new URLSearchParams(location.search).get('m'),SRC=MP&&/^[\w-]+$/.test(MP)?`/model/${MP}.json`:'model.json';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fail=m=>{$('load').hidden=false;$('loadmsg').textContent=m;$('loadbar').hidden=true};
 const fill=el=>el.style.setProperty('--p',(el.value-el.min)/(el.max-el.min)*100+'%');
@@ -210,7 +211,7 @@ const load=async url=>{const r=await fetch(url,{cache:'no-cache'});if(!r.ok)thro
   return JSON.parse(new TextDecoder().decode(await new Blob(bits).arrayBuffer()))};
 const main=async()=>{
   if(!window.THREE||!THREE.OrbitControls)return fail('The 3D library could not load. Check your connection and reload.');
-  const D=await load(SRC),N=D.steps.length,V=THREE.Vector3;
+  const D=await load(SRC),N=D.pieces.reduce((a,p)=>Math.max(a,p.s+1),0),V=THREE.Vector3;
   const meta=D.meta||{},done='Finished build',MK=meta.key||MP||'model';
   PKEY=KEY+':'+MK;prog=rd(PKEY)||(MK===OLD&&rd(OLD))||{};prog={step:prog.step,got:prog.got||{}};
   if(meta.title){$('mtitle').textContent=meta.title;document.title=meta.title+' Build Guide'}$('msub').textContent=meta.subtitle||'';
@@ -223,7 +224,7 @@ const main=async()=>{
   const segs=s=>{const e=new THREE.BufferGeometry();e.setAttribute('position',new THREE.BufferAttribute(f(raw(s,Int16Array)),3));return e};
   for(const k in D.meshes){const m=D.meshes[k],g=new THREE.BufferGeometry();
     g.setAttribute('position',new THREE.BufferAttribute(f(raw(m.p,Int16Array)),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(raw(m.n,Int8Array),v=>v/120),3));
-    g.setIndex(new THREE.BufferAttribute(raw(m.i,Uint16Array),1));g.computeBoundingBox();g.computeBoundingSphere();geo[k]={g,e:segs(m.e),k:segs(m.k)}}
+    g.setIndex(new THREE.BufferAttribute(raw(m.i,m.w?Uint32Array:Uint16Array),1));g.computeBoundingBox();g.computeBoundingSphere();geo[k]={g,e:segs(m.e),k:segs(m.k)}}
   const col=c=>{const[R,G,B]=D.colors[c].rgba;return(c==0?new THREE.Color(0x23282b):new THREE.Color(R/255,G/255,B/255)).convertSRGBToLinear()};
   const memo={},once=(k,fn)=>memo[k]||(memo[k]=fn());
   const mat=(c,mode)=>once('m'+c+mode,()=>{const clear=D.colors[c].rgba[3]<255,o=mode==='fade'?.24:clear?.62:1;
@@ -238,9 +239,10 @@ const main=async()=>{
   const DIR={above:[0,-1,0],below:[0,1,0],front:[0,0,-1],back:[0,0,1],right:[1,0,0],left:[-1,0,0]};
   const SKIN=new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});      // wireframe: records only the outermost surface, so inner and far-side lines and tint are hidden
   const GHOST=new THREE.MeshBasicMaterial({colorWrite:false,transparent:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});      // faded parts: same idea, drawn after the solid parts so they still show through
+  const PTS=Math.max(8,Math.min(80,Math.floor(60000/D.pieces.length)));      // outline points per part for framing: fewer on big models
   const P=D.pieces.map((p,i)=>{const L=D.lots[p.l],G=geo[L.part],h=new THREE.Group(),b=new THREE.Mesh(G.g,mat(L.color,'')),ln=new THREE.LineSegments(G.e,LN.lite),lk=new THREE.LineSegments(G.k,LN.lite),m=p.m;
     const M=new THREE.Matrix4().set(m[3],m[4],m[5],m[0],m[6],m[7],m[8],m[1],m[9],m[10],m[11],m[2],0,0,0,1);const sk=new THREE.Mesh(G.g,SKIN);sk.visible=false;for(const o of[b,ln,lk,sk]){o.matrixAutoUpdate=false;o.matrix.copy(M);h.add(o)}
-    ln.renderOrder=lk.renderOrder=1;b.userData.i=i;root.add(h);const box=G.g.boundingBox.clone().applyMatrix4(M),A=G.g.attributes.position,st=Math.max(1,Math.floor(A.count/80)),pts=[];for(let j=0;j<A.count;j+=st)pts.push(new V().fromBufferAttribute(A,j).applyMatrix4(M));return{...p,L,h,b,ln,lk,sk,box,pts,mid:box.getCenter(new V()),dir:new V(...DIR[p.d])}});
+    ln.renderOrder=lk.renderOrder=1;b.userData.i=i;root.add(h);const box=G.g.boundingBox.clone().applyMatrix4(M),A=G.g.attributes.position,st=Math.max(1,Math.floor(A.count/PTS)),pts=[];for(let j=0;j<A.count;j+=st)pts.push(new V().fromBufferAttribute(A,j).applyMatrix4(M));return{...p,L,h,b,ln,lk,sk,box,pts,mid:box.getCenter(new V()),dir:new V(...DIR[p.d])}});
   const whole=P.reduce((a,p)=>a.union(p.box),new THREE.Box3()),mid=whole.getCenter(new V()),diag=whole.getSize(new V()).length();
 
   // part pictures
@@ -295,7 +297,7 @@ const main=async()=>{
   // frame a set of world boxes from direction f
   const fit=(bs,f,snap,o={})=>{f=f.clone().normalize();const c=bs.reduce((a,x)=>a.union(x),new THREE.Box3()).getCenter(new V()),rt=new V(0,1,0).cross(f).normalize(),up=f.clone().cross(rt),tn=Math.tan(cam.fov*Math.PI/360),pts=[],q=new V();
     const dk=docked(),top=o.top||.74,side=o.side||.86,A=o.anchor;let d=0;
-    if(o.pts)pts.push(...o.pts);else for(const x of bs)for(let i=0;i<8;i++)pts.push(new V(i&1?x.min.x:x.max.x,i&2?x.min.y:x.max.y,i&4?x.min.z:x.max.z));
+    if(o.pts)for(const v of o.pts)pts.push(v);else for(const x of bs)for(let i=0;i<8;i++)pts.push(new V(i&1?x.min.x:x.max.x,i&2?x.min.y:x.max.y,i&4?x.min.z:x.max.z));
     for(let k=0;k<8;k++){d=0;for(const p of pts){q.copy(p).sub(c);d=Math.max(d,q.dot(f)+Math.max(Math.abs(q.dot(rt))/(tn*cam.aspect*side),Math.abs(q.dot(up))/(tn*top)))}
       let x0=9,x1=-9,y0=9,y1=-9;for(const p of pts){q.copy(p).sub(c);const z=d-q.dot(f),x=q.dot(rt)/z,y=q.dot(up)/z;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}let xs=(x0+x1)/2;if(A){q.copy(A).sub(c);xs=q.dot(rt)/(d-q.dot(f))}c.addScaledVector(rt,xs*d).addScaledVector(up,(y0+y1)/2*d)}      // whole-ship views put the ship's middle at the middle of the screen
     if(o.sphere){c.x=A.x;c.z=A.z;d=0;for(const p of pts){q.copy(p).sub(c);d=Math.max(d,q.dot(f)+Math.max(Math.abs(q.dot(rt))/(tn*cam.aspect*side),Math.abs(q.dot(up))/(tn*top)))}}      // whole views: a snug fit, centred on the ship's middle so it turns in place
@@ -331,9 +333,9 @@ const main=async()=>{
   const go=(n,first)=>{cur=Math.max(1,Math.min(N+1,n));picked=-1;$('pick').hidden=true;prog.step=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===1;$('next').innerHTML=cur>N?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>N?'Start over':cur===N?'Finish':'Next step');
     $('step').setAttribute('aria-valuetext',cur>N?done:'Step '+cur+' of '+N);$('dstep').textContent=cur>N?done:`Step ${cur} of ${N}`;
     if(cur>N){$('p1').innerHTML=`<p class="eye">${esc(done)}</p><h2 class="big">${P.length}<span>pieces, ${N} steps</span></h2><p class="note">Drag to turn it, pinch or scroll to zoom, and tap any part to see what it is.</p><button class="primary wide" id="begin">Start building</button>
-      <div class="info"><h3>Before you start</h3><p>Sort your bricks with the All parts list. Each step's new parts are outlined in blue.</p><h3>Size</h3><p>${dims}</p></div>`;$('begin').onclick=()=>go(1)}
-    else{const S=D.steps[cur-1],c={};let n=0;P.forEach(p=>{if(p.s===cur-1){c[p.l]=(c[p.l]||0)+1;n++}});
-      $('p1').innerHTML=`<p class="eye">${esc(S.section)}</p><h2 class="big">Step ${cur}<span>of ${N}</span></h2><p class="note">${esc(S.note)}</p><h3>Parts <span>${n}</span></h3><div class="need">${Object.keys(c).map(i=>card(i,c[i])).join('')}</div>`}
+      <div class="info"><h3>Before you start</h3><p>Sort your bricks with the All parts list. Each step's new parts are outlined in blue.</p><h3>Size</h3><p>${dims}</p>${(meta.warnings||[]).map(w=>`<h3>Not shown</h3><p>${esc(w)}</p>`).join('')}</div>`;$('begin').onclick=()=>go(1)}
+    else{const c={};let n=0;P.forEach(p=>{if(p.s===cur-1){c[p.l]=(c[p.l]||0)+1;n++}});
+      $('p1').innerHTML=`<h2 class="big">Step ${cur}<span>of ${N}</span></h2><h3>Parts <span>${n}</span></h3><div class="need">${Object.keys(c).map(i=>card(i,c[i])).join('')}</div>`}
     $('p1').scrollTop=0;t0=calm||first?0:performance.now();
     paint();if(first)wholeView('hero',true);if($('auto').checked){const k=++ask;requestAnimationFrame(()=>k===ask&&follow(first))}};
   const pose=now=>{let busy=false,k=0;const s=cur-1,n=P.filter(p=>p.s===s).length,gap=Math.min(160,1500/n);P.forEach(p=>{if(!p.h.visible)return;const o=p.h.position.copy(burst(p,boom));
@@ -344,7 +346,7 @@ const main=async()=>{
   const tick=now=>{requestAnimationFrame(tick);
     if(fly){const u=Math.min(1,(now-fly.t)/700),e=u*u*(3-2*u),A=fly.A,B=fly.B,m=(a,b)=>a+(b-a)*e;ctl.target.lerpVectors(fly.f,fly.c,e);cam.position.setFromSpherical(new THREE.Spherical(m(A.radius,B.radius),m(A.phi,B.phi),m(A.theta,B.theta))).add(ctl.target);ctl.update();if(u===1)fly=null;dirty=true}
     if(dirty||t0){dirty=false;if(pose(now))dirty=true;cam.updateMatrixWorld();const up=cam.position.y>grid.position.y+2;grid.visible=up;shadow.visible=up&&!$('wire').checked;gl.render(scene,cam);bearings()}};
-  ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>{fly=null});ctl.minDistance=120;ctl.maxDistance=3500;
+  ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>{fly=null});ctl.minDistance=120;ctl.maxDistance=Math.max(3500,diag*3);cam.far=Math.max(9000,diag*8);cam.updateProjectionMatrix();
 
   // controls
   $('step').max=N+1;$('step').oninput=e=>go(+e.target.value);$('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur>N?1:cur+1);
@@ -385,6 +387,7 @@ const main=async()=>{
   $('lotsn').innerHTML=`${P.length}<span>pieces in ${D.lots.length} kinds</span>`;
   $('lots').innerHTML=D.lots.map((L,i)=>{const k=L.part+'-'+L.color;return`<label class="lot"><input type="checkbox" data-k="${esc(k)}" ${prog.got[k]?'checked':''}><img src="${shots[i]}" alt=""><span>${esc(L.name)}<small>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</small></span><b>${L.qty}×</b></label>`}).join('');
   $('lots').onchange=e=>{prog.got[e.target.dataset.k]=e.target.checked;save();tally()};tally();
+  $('home').hidden=!MP;
   $('load').hidden=true;go(Number.isInteger(prog.step)?prog.step:N+1,true);requestAnimationFrame(tick);
 };
 main().catch(e=>{console.error(e);fail('The model could not load. Reload the page to try again.')});
