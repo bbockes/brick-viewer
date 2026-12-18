@@ -1,0 +1,19 @@
+{
+ "title": "Falcon in the Death Star hangar",
+ "models": [
+  {
+   "id": "death-star-hangar",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "yaw": 0
+  },
+  {
+   "id": "falcon-75192",
+   "x": 357.606,
+   "y": -239.529,
+   "z": -301.329,
+   "yaw": 0
+  }
+ ]
+}

@@ -9,12 +9,12 @@
 Uploads are stored by content hash (uploads/ID/model.json), so the same file is converted once
 and every link to it keeps working. Uploading it again after the converter changes converts it again. Listens on 127.0.0.1 unless HOST is set (HOST=0.0.0.0 to share).
 """
-import hashlib, json, os, re, sys, threading, traceback
+import hashlib, json, os, re, secrets, sys, threading, traceback
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, unquote
 
-import convert
+import convert, scenes
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMOS, UPLOADS = ROOT / "demos", ROOT / "uploads"
@@ -30,6 +30,39 @@ def model_file(mid):
         f = base / mid / "model.json"
         if f.is_file(): return f
     return None
+
+
+_cache = {}
+def load_model(mid):
+    """A demo or upload's model.json as a dict (kept in memory while unchanged, since scenes load several at once)."""
+    f = model_file(mid)
+    if not f: return None
+    key = (str(f), f.stat().st_mtime_ns)
+    if key not in _cache:
+        _cache.clear() if len(_cache) > 6 else None
+        _cache[key] = json.loads(f.read_text())
+    return _cache[key]
+
+
+def model_title(f):
+    """Title and subtitle from the start of a model.json without parsing the whole file."""
+    try:
+        head = f.open("rb").read(3000).decode("utf-8", "ignore")
+        t = re.search(r'"title":\s*"((?:[^"\\]|\\.)*)"', head); u = re.search(r'"subtitle":\s*"((?:[^"\\]|\\.)*)"', head)
+        return (json.loads('"' + t.group(1) + '"') if t else f.parent.name), (json.loads('"' + u.group(1) + '"') if u else "")
+    except Exception:
+        return f.parent.name, ""
+
+
+def all_models():
+    out = []
+    for base in (DEMOS, UPLOADS):
+        for d in sorted(base.iterdir()) if base.is_dir() else []:
+            if (d / "model.json").is_file():
+                meta = json.loads((d / "meta.json").read_text()) if (d / "meta.json").is_file() else None
+                t, u = (meta.get("title", d.name), meta.get("subtitle", "")) if meta else model_title(d / "model.json")
+                out.append({"id": d.name, "title": t, "subtitle": u})
+    return out
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -58,8 +91,17 @@ class Handler(BaseHTTPRequestHandler):
                 if (d / "model.json").is_file():
                     meta = json.loads((d / "meta.json").read_text()) if (d / "meta.json").is_file() else {}
                     out.append({"id": d.name, "title": meta.get("title", d.name), "subtitle": meta.get("subtitle", "")})
+            for d in sorted(scenes.SCENES.iterdir()) if scenes.SCENES.is_dir() else []:
+                if scenes.scene_file(d.name):
+                    sc = scenes.read(d.name)
+                    out.append({"id": d.name, "title": sc.get("title", "Scene"), "subtitle": f"{len(sc['models'])} models on one canvas"})
             return self.send(200, out)
+        if path == "/api/models":
+            return self.send(200, all_models())
         m = re.match(r"^/model/([^/]+)\.json$", path)
+        if m and scenes.scene_file(m.group(1)):
+            sid = m.group(1); sc = scenes.read(sid); sc["key"] = sid
+            return self.send(200, json.dumps(scenes.build(sc, load_model), separators=(",", ":")))
         if m and (f := model_file(m.group(1))):
             return self.send(200, f.read_bytes(), cache="public, max-age=3600")
         self.send(404, {"error": "Not found"})
@@ -68,6 +110,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         url = urlparse(self.path)
+        if url.path.startswith("/api/scene"): return self.scene_post(url.path)
         if url.path != "/api/convert": return self.send(404, {"error": "Not found"})
         try: size = int(self.headers.get("Content-Length", ""))
         except ValueError: return self.send(411, {"error": "The upload had no size."})
@@ -96,6 +139,45 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(500, {"error": "Something went wrong reading this file."})
         self.send(200, {"id": mid, "title": d["meta"]["title"], "pieces": len(d["pieces"]),
                         "steps": 1 + max(p["s"] for p in d["pieces"]), "warnings": d["meta"].get("warnings", [])})
+
+    def scene_post(self, path):
+        """POST /api/scene {models: [ids]} makes a scene; /api/scene/ID/add {model}, /layout {models: [{x,y,z,yaw}]}, /remove {index} change one."""
+        try: body = json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"{}")
+        except ValueError: return self.send(400, {"error": "Bad request."})
+        parts = path.strip("/").split("/")
+        def add(sc, mid):
+            d = load_model(mid)
+            if d is None: raise KeyError(mid)
+            e = {"id": mid, "x": 0, "y": 0 if not sc["models"] else None, "z": 0, "yaw": 0}
+            if sc["models"]:
+                x1, zc = scenes.beside(sc, load_model); a, b, c0, c1 = scenes.extent(d); cx, cz = scenes.centre(d)
+                e["x"] = round(x1 + scenes.GAP - a); e["z"] = round(zc - cz)
+            sc["models"].append(e)
+        try:
+            with lock:
+                if parts == ["api", "scene"]:
+                    sc = {"title": body.get("title") or "New scene", "models": []}
+                    for mid in body.get("models", []): add(sc, mid)
+                    if not sc["models"]: return self.send(400, {"error": "Pick a model."})
+                    sid = "s-" + secrets.token_hex(4); scenes.write(sid, sc)
+                    return self.send(200, {"id": sid})
+                if len(parts) == 4 and scenes.scene_file(parts[2]):
+                    sid, op = parts[2], parts[3]; sc = scenes.read(sid)
+                    if op == "add": add(sc, body.get("model", ""))
+                    elif op == "layout":
+                        for e, n in zip(sc["models"], body.get("models", [])):
+                            for k in ("x", "y", "z", "yaw"):
+                                if isinstance(n.get(k), (int, float)): e[k] = round(n[k], 3)
+                    elif op == "remove":
+                        i = body.get("index")
+                        if isinstance(i, int) and 0 <= i < len(sc["models"]) and len(sc["models"]) > 1: sc["models"].pop(i)
+                    elif op == "title": sc["title"] = str(body.get("title", ""))[:80] or sc["title"]
+                    else: return self.send(404, {"error": "Not found"})
+                    scenes.write(sid, sc)
+                    return self.send(200, {"id": sid})
+        except KeyError:
+            return self.send(404, {"error": "That model is gone."})
+        self.send(404, {"error": "Not found"})
 
 
 if __name__ == "__main__":

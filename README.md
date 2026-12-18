@@ -33,6 +33,7 @@ app/server.py        web server: upload page, viewer, conversions, demo list
 web/index.html       upload page
 viewer/index.html    3D viewer; everything model-specific comes from model.json
 demos/               demo models listed on the upload page (each folder's model.json and meta.json)
+scenes/              saved canvases of several models (scenes/ID/scene.json: which models, and x/y/z/yaw for each; app/scenes.py merges them)
 uploads/             converted uploads, one folder per file (by content hash); not in git
 ```
 
