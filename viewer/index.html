@@ -136,6 +136,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 #facing{font-size:13px;font-weight:500;color:var(--soft);margin-top:-4px}
 .pick{position:absolute;left:16px;bottom:112px;max-width:min(360px,calc(100% - 32px));border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.35}
 .pick b{display:block;font-size:15px}.pick[hidden]{display:none}
+.pick .acts{display:flex;gap:8px;margin-top:8px}.pick .acts button{border:1px solid var(--line);background:none;border-radius:980px;min-height:32px;padding:0 14px;font-size:13px;font-weight:600;color:inherit;cursor:pointer}.pick .acts button.danger{color:#ff453a}.pick .acts button:hover{background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1))}
 #load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px;font-size:15px;color:var(--soft)}
 #load[hidden]{display:none}
 .bar{width:200px;height:4px;border-radius:4px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
@@ -273,7 +274,7 @@ const main=async()=>{
   if(!window.THREE||!THREE.OrbitControls)return fail('The 3D library could not load. Check your connection and reload.');
   const D=await load(SRC),N=D.pieces.reduce((a,p)=>Math.max(a,p.s+1),0),V=THREE.Vector3;
   const meta=D.meta||{},done='Finished build',MK=meta.key||MP||'model';
-  PKEY=KEY+':'+MK;prog=rd(PKEY)||(MK===OLD&&rd(OLD))||{};prog={step:prog.step,got:prog.got||{}};
+  PKEY=KEY+':'+MK;prog=rd(PKEY)||(MK===OLD&&rd(OLD))||{};prog={step:prog.step,got:prog.got||{},del:Array.isArray(prog.del)?prog.del:[]};
   if(meta.title){$('mtitle').textContent=meta.title;document.title=meta.title+' Build Guide'}$('msub').textContent=meta.subtitle||'';
   let gl;try{gl=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true})}catch(e){return fail('This browser has 3D graphics (WebGL) turned off.')}
   gl.setPixelRatio(Math.min(devicePixelRatio,2));gl.outputEncoding=THREE.sRGBEncoding;
@@ -303,6 +304,7 @@ const main=async()=>{
   const P=D.pieces.map((p,i)=>{const L=D.lots[p.l],G=geo[L.part],h=new THREE.Group(),b=new THREE.Mesh(G.g,mat(L.color,'')),ln=new THREE.LineSegments(G.e,LN.lite),lk=new THREE.LineSegments(G.k,LN.lite),m=p.m;
     const M=new THREE.Matrix4().set(m[3],m[4],m[5],m[0],m[6],m[7],m[8],m[1],m[9],m[10],m[11],m[2],0,0,0,1);const sk=new THREE.Mesh(G.g,SKIN);sk.visible=false;for(const o of[b,ln,lk,sk]){o.matrixAutoUpdate=false;o.matrix.copy(M);h.add(o)}
     ln.renderOrder=lk.renderOrder=1;b.userData.i=i;root.add(h);const box=G.g.boundingBox.clone().applyMatrix4(M),A=G.g.attributes.position,st=Math.max(1,Math.floor(A.count/PTS)),pts=[];for(let j=0;j<A.count;j+=st)pts.push(new V().fromBufferAttribute(A,j).applyMatrix4(M));return{...p,L,h,b,ln,lk,sk,box,pts,mid:box.getCenter(new V()),dir:new V(...DIR[p.d])}});
+  for(const i of prog.del)if(P[i])P[i].del=true;      // parts deleted in an earlier visit
   const whole=P.reduce((a,p)=>a.union(p.box),new THREE.Box3()),mid=whole.getCenter(new V()),diag=whole.getSize(new V()).length();
 
   // part pictures
@@ -334,7 +336,11 @@ const main=async()=>{
   const sc=document.createElement('canvas');sc.width=sc.height=128;{const x=sc.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.55,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false,color:0}));
   shadow.scale.set(S0.x*1.15,1,S0.z*1.1);shadow.position.set(C0.x,0,C0.z);shadow.renderOrder=-1;scene.add(shadow);
-  const floor=()=>{const y=P.map(wbox).reduce((a,x)=>Math.min(a,x.min.y),1e9)-1;grid.position.y=y;shadow.position.y=y+.5;
+  // the floor sits where the build's base rests: the lowest level that a real cluster of parts (at least 3, or 0.5% of them) shares,
+  // so a few loose rods or an antenna hanging lower don't lift the whole build off the ground. Falls back to the lowest part.
+  const baseY=()=>{const b=P.filter(p=>!p.del).map(p=>wbox(p).min.y).sort((a,c)=>a-c);if(!b.length)return 0;const K=Math.max(3,Math.ceil(b.length*.005));
+    for(let i=0;i+K-1<b.length;i++)if(b[i+K-1]-b[i]<=12)return b[i];return b[0]};
+  const floor=()=>{const y=baseY()-1;grid.position.y=y;shadow.position.y=y+.5;
     const dk=isDark(),u=grid.material.uniforms;
     u.ink.value.set(dk?0xffffff:0x000000);u.base.value.set(0);u.ink.value.set(dk?0xffffff:0x3a3a40);u.fa.value=dk?.22:0;u.la.value=dk?.1:.32;shadow.material.opacity=dk?.55:.16;draw()};
   // orientation cube: turns with the camera; drag it to orbit, click a face to look from that side
@@ -382,7 +388,7 @@ const main=async()=>{
     u.expandByVector(new V(Math.max(0,m-sz.x)/2,Math.max(0,m-sz.y)/2,Math.max(0,m-sz.z)/2));fit([u],keep?camDir():bestDir(s,now),snap,{zoom:.7,pin:true,anchor:now.map(wbox).reduce((a,x)=>a.union(x),new THREE.Box3()).getCenter(new V())})};      // follow each step: 30% closer than a snug fit
 
   const paint=()=>{const ol=$('hl').checked,s=cur-1,fd=$('fade').checked&&cur<=N,w=$('wire').checked;$('stage').classList.toggle('wire',w);
-    P.forEach((p,i)=>{const now=p.s===s,hot=i===picked,dim=fd&&p.s<s&&!hot;p.h.visible=p.s<=s;p.lk.visible=w;const gh=dim;p.sk.visible=w||gh;p.sk.material=gh?GHOST:SKIN;p.sk.renderOrder=gh?2:0;p.b.renderOrder=gh?3:0;p.ln.renderOrder=p.lk.renderOrder=gh?3:1;
+    P.forEach((p,i)=>{const now=p.s===s,hot=i===picked,dim=fd&&p.s<s&&!hot;p.h.visible=!p.del&&p.s<=s;p.lk.visible=w;const gh=dim;p.sk.visible=w||gh;p.sk.material=gh?GHOST:SKIN;p.sk.renderOrder=gh?2:0;p.b.renderOrder=gh?3:0;p.ln.renderOrder=p.lk.renderOrder=gh?3:1;
       if(w){p.b.material=now||hot?mat(p.L.color,''):wfill(p.L.color,dim?'fade':'');p.ln.material=wline(p.L.color,dim,hot||now&&ol,0);p.lk.material=wline(p.L.color,dim,hot||now&&ol,1)}      // this step's parts get blue outlines in wireframe too
       else{p.b.material=mat(p.L.color,dim?'fade':'');p.ln.material=hot||now&&ol?(isDark()?LN.now:LN.nowL):dim?LN.fade:p.L.color==0?LN.dark:LN.lite}
       if((now||hot)&&!p.fat){p.fat=new THREE.LineSegments2(fatG(p.L.part),FAT.d);p.fat.matrixAutoUpdate=false;p.fat.matrix.copy(p.ln.matrix);p.fat.renderOrder=4;p.h.add(p.fat)}
@@ -390,15 +396,15 @@ const main=async()=>{
   const card=(i,q)=>{const L=D.lots[i];return`<div class="card"><b>${q}×</b><img src="${shots[i]}" alt=""><span class="n">${esc(L.name)}</span><span>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</span></div>`};
   const dims=(()=>{const z=whole.getSize(new V()),cm=v=>Math.round(v/20*.8);return`About ${Math.round(z.z/20)} studs long, ${Math.round(z.x/20)} wide and ${Math.round(z.y/8)} plates tall: ${cm(z.z)} × ${cm(z.x)} × ${Math.round(z.y/20*.8*10)/10} cm. The grid on the floor is one stud per square.`})();
   const svg=d=>`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,ICON={next:svg('M7.5 4l6 6-6 6'),again:svg('M4 10a6 6 0 1 0 1.8-4.3M4 3.5V6h2.5')};
-  const go=(n,first)=>{cur=Math.max(0,Math.min(N+1,n));picked=-1;$('pick').hidden=true;prog.step=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===0;$('next').innerHTML=cur>N?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>N?'Start over':cur===N?'Finish':'Next step');
+  const go=(n,first,keep)=>{cur=Math.max(0,Math.min(N+1,n));picked=-1;$('pick').hidden=true;prog.step=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===0;$('next').innerHTML=cur>N?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>N?'Start over':cur===N?'Finish':'Next step');
     $('step').setAttribute('aria-valuetext',cur>N?done:'Step '+cur+' of '+N);$('dstep').textContent=cur>N?done:`Step ${cur} of ${N}`;      // step 0 is the empty table: nothing is shown until step 1
-    if(cur>N||cur===0){$('p1').innerHTML=`<p class="eye">${cur?esc(done):'Step 0 · nothing built yet'}</p><h2 class="big">${P.length}<span>pieces, ${N} steps</span></h2><p class="note">Drag to turn it, pinch or scroll to zoom, and tap any part to see what it is.</p><button class="primary wide" id="begin">Start building</button>
+    if(cur>N||cur===0){$('p1').innerHTML=`<p class="eye">${cur?esc(done):'Step 0 · nothing built yet'}</p><h2 class="big">${P.length-gone()}<span>pieces, ${N} steps</span></h2><p class="note">Drag to turn it, pinch or scroll to zoom, and tap any part to see what it is.</p><button class="primary wide" id="begin">Start building</button>
       <div class="info"><h3>Before you start</h3><p>Sort your bricks with the All parts list. Each step's new parts are outlined in blue.</p><h3>Size</h3><p>${dims}</p>${(meta.warnings||[]).map(w=>`<h3>Not shown</h3><p>${esc(w)}</p>`).join('')}</div>`;$('begin').onclick=()=>go(1)}
-    else{const c={};let n=0;P.forEach(p=>{if(p.s===cur-1){c[p.l]=(c[p.l]||0)+1;n++}});
+    else{const c={};let n=0;P.forEach(p=>{if(p.s===cur-1&&!p.del){c[p.l]=(c[p.l]||0)+1;n++}});
       $('p1').innerHTML=`<h2 class="big">Step ${cur}<span>of ${N}</span></h2><h3>Parts <span>${n}</span></h3><div class="need">${Object.keys(c).map(i=>card(i,c[i])).join('')}</div>`}
-    $('p1').scrollTop=0;t0=calm||first?0:performance.now();
-    paint();floor();if(first)wholeView('hero',true);if($('auto').checked){const k=++ask;requestAnimationFrame(()=>k===ask&&follow(first))}};
-  const pose=now=>{let busy=false,k=0;const s=cur-1,n=P.filter(p=>p.s===s).length,gap=Math.min(160,1500/n);P.forEach(p=>{if(!p.h.visible)return;const o=p.h.position.copy(burst(p,boom));
+    $('p1').scrollTop=0;t0=calm||first||keep?0:performance.now();
+    paint();floor();if(first)wholeView('hero',true);if($('auto').checked&&!keep){const k=++ask;requestAnimationFrame(()=>k===ask&&follow(first))}};
+  const pose=now=>{let busy=false,k=0;const s=cur-1,n=P.filter(p=>p.s===s&&!p.del).length||1,gap=Math.min(160,1500/n);P.forEach(p=>{if(!p.h.visible)return;const o=p.h.position.copy(burst(p,boom));
       if(p.s===s&&t0){const u=Math.min(1,Math.max(0,(now-t0-k++*gap)/TIME)),e=(1-u)**3;if(u<1)busy=true;o.addScaledVector(p.dir,DROP*e)}});if(!busy)t0=0;return busy};
   const lift=()=>{const p=$('pick').style;if(docked()){const a=$('stage').getBoundingClientRect(),k=$('pick').getBoundingClientRect(),t=Math.min(...['.dock','.pull'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return r.left<k.right&&r.right>k.left?r.top:a.bottom}));p.bottom=(a.bottom-t+20)+'px'}else p.bottom=''};
   const size=()=>{if(rec)return;lift();const b=$('stage').getBoundingClientRect();if(!b.width||!b.height)return;gl.setSize(b.width,b.height,false);for(const m of Object.values(FAT))m.resolution.set(b.width,b.height);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();gl.render(scene,cam);draw()};      // render now: a resize clears the canvas before the next frame
@@ -443,10 +449,21 @@ const main=async()=>{
   const tab=a=>{for(const n of[1,2]){$('t'+n).setAttribute('aria-selected',n===a);$('p'+n).hidden=n!==a}};$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
   let dn=null;$('c').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});$('c').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(!pov&&figHit()){enter();return}
     const hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!($('fade').checked&&cur<=N&&p.s<cur-1)).map(p=>p.b))[0];picked=hit?hit.object.userData.i:-1;
-    if(hit){const p=P[picked];$('pick').innerHTML=`<b>${esc(p.L.name)}</b>${esc(D.colors[p.L.color].name)}, part ${esc(p.L.bl)}. Added in step ${p.s+1}.`}$('pick').hidden=!hit;lift();paint()});
-  const tally=()=>{const g=D.lots.reduce((a,L)=>a+(prog.got[L.part+'-'+L.color]?L.qty:0),0);$('tally').textContent=`${g} of ${P.length} found`;$('tallyp').textContent=Math.round(g/P.length*100)+'%';$('tallyf').style.width=g/P.length*100+'%'};
-  $('lotsn').innerHTML=`${P.length}<span>pieces in ${D.lots.length} kinds</span>`;
-  $('lots').innerHTML=D.lots.map((L,i)=>{const k=L.part+'-'+L.color;return`<label class="lot"><input type="checkbox" data-k="${esc(k)}" ${prog.got[k]?'checked':''}><img src="${shots[i]}" alt=""><span>${esc(L.name)}<small>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</small></span><b>${L.qty}×</b></label>`}).join('');
+    if(hit){const p=P[picked];$('pick').innerHTML=`<b>${esc(p.L.name)}</b>${esc(D.colors[p.L.color].name)}, part ${esc(p.L.bl)}. Added in step ${p.s+1}.<span class="acts"><button class="danger" id="pdel">Delete part</button></span>`;$('pdel').onclick=()=>del(picked)}$('pick').hidden=!hit;lift();paint()});
+  const gone=()=>P.reduce((n,p)=>n+(p.del?1:0),0),left=()=>{const q=D.lots.map(()=>0);for(const p of P)if(!p.del)q[p.l]++;return q};
+  const tally=()=>{const q=left(),n=Math.max(1,P.length-gone()),g=D.lots.reduce((a,L,i)=>a+(prog.got[L.part+'-'+L.color]?q[i]:0),0);$('tally').textContent=`${g} of ${n} found`;$('tallyp').textContent=Math.round(g/n*100)+'%';$('tallyf').style.width=g/n*100+'%'};
+  const lotsUI=()=>{const q=left();$('lotsn').innerHTML=`${P.length-gone()}<span>pieces in ${q.filter(Boolean).length} kinds</span>`;
+    $('lots').innerHTML=D.lots.map((L,i)=>{if(!q[i])return'';const k=L.part+'-'+L.color;return`<label class="lot"><input type="checkbox" data-k="${esc(k)}" ${prog.got[k]?'checked':''}><img src="${shots[i]}" alt=""><span>${esc(L.name)}<small>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</small></span><b>${q[i]}×</b></label>`}).join('')};lotsUI();
+  // deleting parts: click one, then Delete part (or press Delete). Undo with Cmd/Ctrl+Z; deletions are remembered for this model on this device
+  const trash=[],note=(h,undo)=>{$('pick').innerHTML=h+`<span class="acts">${undo?'<button id="pundo">Undo</button>':''}${gone()?'<button id="pall">Restore all'+(gone()>1?' ('+gone()+')':'')+'</button>':''}</span>`;$('pick').hidden=false;lift();
+      if($('pundo'))$('pundo').onclick=undoDel;if($('pall'))$('pall').onclick=restoreAll};
+  const refresh=()=>{figBoxes=null;prog.del=P.flatMap((p,i)=>p.del?[i]:[]);save();lotsUI();tally();floor();go(cur,false,true)};
+  const del=i=>{if(i<0||P[i].del)return;P[i].del=true;trash.push(i);picked=-1;const p=P[i];refresh();note(`<b>Deleted ${esc(p.L.name)}</b>${gone()} deleted so far.`,true)};
+  const undoDel=()=>{const i=trash.pop();if(i===undefined)return;P[i].del=false;refresh();note('<b>Restored</b>'+(gone()?gone()+' still deleted.':'Nothing is deleted.'),trash.length>0)};
+  const restoreAll=()=>{if(!gone())return;for(const p of P)p.del=false;trash.length=0;refresh();$('pick').hidden=true};
+  addEventListener('keydown',e=>{if(pov||rec||e.target.matches('input,textarea'))return;
+    if((e.key==='Delete'||e.key==='Backspace')&&picked>=0&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();del(picked)}
+    else if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&trash.length){e.preventDefault();undoDel()}});
   $('lots').onchange=e=>{prog.got[e.target.dataset.k]=e.target.checked;save();tally()};tally();
 
 
@@ -642,7 +659,7 @@ const main=async()=>{
     spin:{turn:t=>2*Math.PI*t,k:()=>0,show:()=>[true,0]},
     build:{turn:t=>Math.PI/2*ease(t),k:()=>0,show:(p,t,sec)=>{const b=Math.min(1,t/.85),a=N>1?p.s/N:0,w=Math.min(.25,.45/(sec*.85));return b<a?[false,0]:[true,DROP*(1-ease((b-a)/w))**2]},cam:'grow',el:.45,tau:.5},
     follow:{turn:()=>0,k:()=>0,show:()=>[true,0],viewer:true}};
-  const frame=(st,t,sec)=>{const k=st.k(t);for(const p of P){const[v,drop]=st.show(p,t,sec);p.h.visible=v;if(v)p.h.position.copy(burst(p,k)).addScaledVector(p.dir,drop)}};
+  const frame=(st,t,sec)=>{const k=st.k(t);for(const p of P){const[v,drop]=st.show(p,t,sec);p.h.visible=v&&!p.del;if(p.h.visible)p.h.position.copy(burst(p,k)).addScaledVector(p.dir,drop)}};
   // Framing: the parts' outline points in world space, ordered by step, so the parts built so far are always the first `n`.
   // fitAt() finds the distance that keeps them in frame from one camera angle, then moves the aim so they sit in the
   // middle of the picture as seen (not the middle of their bounding box, which for a tall, uneven model is mostly air).
