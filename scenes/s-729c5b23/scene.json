@@ -1,0 +1,12 @@
+{
+ "title": "Death Star hangar + more",
+ "models": [
+  {
+   "id": "death-star-hangar",
+   "x": -1237.927,
+   "y": -48.5,
+   "z": 11.831,
+   "yaw": 270
+  }
+ ]
+}
