@@ -29,7 +29,7 @@ h1,h2,h3,p{margin:0}
 .app.clean{grid-template-columns:minmax(0,1fr) 0}
 .app.clean .side{opacity:0;transform:translateX(24px);visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .6s cubic-bezier(.32,.72,0,1),visibility 0s .6s}
 .top,#dicebox,.dock,.pull{transition:opacity .3s ease}
-.app.clean :is(.top,#dicebox,.dock,.pull,.pick,.pop){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
+.app.clean :is(.top,#dicebox,.dock,.pull,.pick,.pop,.walk,.pad){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
 .hint{position:absolute;left:50%;bottom:24px;transform:translate(-50%,8px);border-radius:999px;padding:9px 16px;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
 .hint.on{opacity:1;transform:translate(-50%,0)}
 .walk{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:flex;align-items:center;gap:14px;border-radius:999px;padding:7px 7px 7px 18px;font-size:13px;white-space:nowrap;z-index:5}
@@ -40,7 +40,13 @@ h1,h2,h3,p{margin:0}
 .pad [data-k=ArrowUp]{grid-column:2}.pad [data-k=" "]{grid-column:3;grid-row:1}
 @media (pointer:fine){.pad{display:none}}@media (pointer:coarse){.walk .keys2,.walk button kbd{display:none}.walk{padding:7px}}
 .walk[hidden],.pad[hidden]{display:none}
-.app.pov .dock,.app.pov .pull{display:none}.app.pov #dicebox,.app.pov .pick,.app.pov .tools{visibility:hidden}
+.app.pov .dock{width:min(330px,calc(100% - 40px));bottom:24px;padding:10px 12px;gap:10px}.app.pov .pull{width:250px;bottom:24px;padding:10px 16px}
+.app.pov .dock.live,.app.pov .pull.live{box-shadow:0 0 0 2px var(--accent,#0a84ff),0 8px 28px rgba(0,0,0,.28)}
+.app.pov .dock,.app.pov .pull{cursor:pointer}
+@container (max-width:1340px){.app.pov .dock,.app.pov .pull{bottom:84px}}
+@container (max-width:780px){.app.pov .dock{width:calc(100% - 40px);bottom:84px}.app.pov .pull{bottom:162px;right:20px;left:20px;width:auto}}
+@media(max-width:860px){.app.pov .dock,.app.pov .pull{display:none}}
+.app.pov #dicebox,.app.pov .pick,.app.pov .tools{visibility:hidden}
 .keys{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 8px;font-size:13px;color:var(--soft);border-top:1px solid var(--line)}
 @media(hover:none) and (pointer:coarse){.keys{display:none}}
 kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
@@ -534,7 +540,13 @@ const main=async()=>{
   // which way it faces in character view: open views across the build, not off its edge
   const openWay=()=>{const all=solid(),C=all.reduce((a,o)=>a.union(o.b),new THREE.Box3()).getCenter(new V()),toC=Math.atan2(C.x-FIG.pos.x,C.z-FIG.pos.z),objs=all,eye=FIG.pos.clone().addScaledVector(UP,FIG.eye);let best=FIG.yaw,bs=-1e9;
     for(let i=0;i<24;i++){const a=i/24*Math.PI*2;let d=0,lo=1e9;for(const pt of[-.15,0,.15]){const h=ray(eye,fwdOf(a+pt,-.06),800,objs),x=h?h.distance:1e9;lo=Math.min(lo,x);d+=h?Math.min(x,450):220}const sc=d/3+110*Math.cos(a-toC)-(lo<140?500:0);if(sc>bs){bs=sc;best=a}}return best};
-  const keys={},walkUI=on=>{$('walk').hidden=$('pad').hidden=!on;document.querySelector('.app').classList.toggle('pov',on)};
+  // click the step bar or the pull-apart bar, then ← → change it; click the scene (or press Esc) to go back to walking
+  const KEYS_WALK=$('walk').querySelector('.keys2').innerHTML;let uf=null;
+  const ufSet=m=>{uf=m;$('walk').querySelector('.keys2').innerHTML=m==='steps'?'<kbd>←</kbd><kbd>→</kbd> change step · <kbd>↑</kbd><kbd>↓</kbd> walk · click the scene to turn again':m==='pull'?'<kbd>←</kbd><kbd>→</kbd> pull apart · <kbd>↑</kbd><kbd>↓</kbd> walk · click the scene to turn again':KEYS_WALK;
+    document.querySelector('.dock').classList.toggle('live',m==='steps');document.querySelector('.pull').classList.toggle('live',m==='pull')};
+  for(const[sel,m]of[['.dock','steps'],['.pull','pull']])document.querySelector(sel).addEventListener('pointerdown',()=>{if(pov)ufSet(m)});
+  $('walk').addEventListener('pointerdown',()=>{if(uf)ufSet(null)});
+  const keys={},walkUI=on=>{if(!on&&uf)ufSet(null);$('walk').hidden=$('pad').hidden=!on;document.querySelector('.app').classList.toggle('pov',on)};
   const enter=()=>{if(pov||!FIG.on)return;pop(false);vpop(false);picked=-1;$('pick').hidden=true;paint();fly=null;ctl.enabled=false;$('c').style.cursor='';
     const yaw=openWay();
     const from={pos:cam.position.clone(),tgt:ctl.target.clone(),fov:cam.fov,near:cam.near};cam.near=1;cam.updateProjectionMatrix();
@@ -563,11 +575,15 @@ const main=async()=>{
     pov.bob=moved&&FIG.ground?pov.bob+dt*run*11:0;pose1();
     const{e,f}=eyeAt(FIG.pos,FIG.yaw,FIG.pitch,Math.sin(pov.bob)*1.2);look(e,e.clone().add(f));pose2(pov.bob);return true};
   // keys: while in character view they walk instead of changing steps
-  addEventListener('keydown',e=>{if(!pov||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();leave();return}
+  addEventListener('keydown',e=>{if(!pov||e.metaKey||e.ctrlKey||e.altKey)return;if(e.target&&e.target.type==='text')return;
+    if(e.key==='Escape'&&uf){e.preventDefault();e.stopPropagation();ufSet(null);return}
+    if(uf&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();e.stopPropagation();const d=e.key==='ArrowRight'?1:-1;
+      if(uf==='steps'){go(cur+d)}else setBoom(Math.round(boom*100)+d*(e.shiftKey?10:4));return}
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();leave();return}
     const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d',' ','Shift'].includes(k)){e.preventDefault();e.stopPropagation();if(pov.phase==='walk')keys[k]=true}},true);
   addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;delete keys[k];if(k==='Shift')delete keys.Shift},true);addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
   // drag to look around; on touch screens, the arrow pad
-  let dl=null;$('c').addEventListener('pointerdown',e=>{if(pov&&pov.phase==='walk')dl={x:e.clientX,y:e.clientY}});
+  let dl=null;$('c').addEventListener('pointerdown',e=>{if(uf)ufSet(null);if(pov&&pov.phase==='walk')dl={x:e.clientX,y:e.clientY}});
   addEventListener('pointermove',e=>{if(!dl||!pov)return;FIG.yaw-=(e.clientX-dl.x)*.005;FIG.pitch=Math.max(-1.12,Math.min(1.2,FIG.pitch-(e.clientY-dl.y)*.005));dl={x:e.clientX,y:e.clientY}});
   addEventListener('pointerup',()=>{dl=null});
   for(const b of $('pad').children){const k=b.dataset.k,on=v=>e=>{e.preventDefault();if(pov&&pov.phase==='walk'){if(v)keys[k]=true;else delete keys[k]}};b.addEventListener('pointerdown',on(true));for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,on(false))}
