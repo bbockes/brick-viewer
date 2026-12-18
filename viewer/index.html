@@ -136,7 +136,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 #facing{font-size:13px;font-weight:500;color:var(--soft);margin-top:-4px}
 .pick{position:absolute;left:16px;bottom:112px;max-width:min(360px,calc(100% - 32px));border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.35}
 .pick b{display:block;font-size:15px}.pick[hidden]{display:none}
-.pick .acts{display:flex;gap:8px;margin-top:8px}.pick .acts button{border:1px solid var(--line);background:none;border-radius:980px;min-height:32px;padding:0 14px;font-size:13px;font-weight:600;color:inherit;cursor:pointer}.pick .acts button.danger{color:#ff453a}.pick .acts button:hover{background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1))}
+.pick .acts{display:flex;gap:8px;margin-top:8px}.pick .acts button{border:1px solid var(--line);background:none;border-radius:980px;min-height:32px;padding:0 14px;font-size:13px;font-weight:600;color:inherit;cursor:pointer}.mq{position:absolute;z-index:5;pointer-events:none;border:1.5px solid var(--blue);background:rgba(10,132,255,.14);border-radius:4px}.mq[hidden]{display:none}.pick .acts button:hover{background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.1))}
 #load{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px;font-size:15px;color:var(--soft)}
 #load[hidden]{display:none}
 .bar{width:200px;height:4px;border-radius:4px;background:var(--track);overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
@@ -274,7 +274,7 @@ const main=async()=>{
   if(!window.THREE||!THREE.OrbitControls)return fail('The 3D library could not load. Check your connection and reload.');
   const D=await load(SRC),N=D.pieces.reduce((a,p)=>Math.max(a,p.s+1),0),V=THREE.Vector3;
   const meta=D.meta||{},done='Finished build',MK=meta.key||MP||'model';
-  PKEY=KEY+':'+MK;prog=rd(PKEY)||(MK===OLD&&rd(OLD))||{};prog={step:prog.step,got:prog.got||{},del:Array.isArray(prog.del)?prog.del:[]};
+  PKEY=KEY+':'+MK;prog=rd(PKEY)||(MK===OLD&&rd(OLD))||{};prog={step:prog.step,got:prog.got||{}};
   if(meta.title){$('mtitle').textContent=meta.title;document.title=meta.title+' Build Guide'}$('msub').textContent=meta.subtitle||'';
   let gl;try{gl=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true})}catch(e){return fail('This browser has 3D graphics (WebGL) turned off.')}
   gl.setPixelRatio(Math.min(devicePixelRatio,2));gl.outputEncoding=THREE.sRGBEncoding;
@@ -304,7 +304,6 @@ const main=async()=>{
   const P=D.pieces.map((p,i)=>{const L=D.lots[p.l],G=geo[L.part],h=new THREE.Group(),b=new THREE.Mesh(G.g,mat(L.color,'')),ln=new THREE.LineSegments(G.e,LN.lite),lk=new THREE.LineSegments(G.k,LN.lite),m=p.m;
     const M=new THREE.Matrix4().set(m[3],m[4],m[5],m[0],m[6],m[7],m[8],m[1],m[9],m[10],m[11],m[2],0,0,0,1);const sk=new THREE.Mesh(G.g,SKIN);sk.visible=false;for(const o of[b,ln,lk,sk]){o.matrixAutoUpdate=false;o.matrix.copy(M);h.add(o)}
     ln.renderOrder=lk.renderOrder=1;b.userData.i=i;root.add(h);const box=G.g.boundingBox.clone().applyMatrix4(M),A=G.g.attributes.position,st=Math.max(1,Math.floor(A.count/PTS)),pts=[];for(let j=0;j<A.count;j+=st)pts.push(new V().fromBufferAttribute(A,j).applyMatrix4(M));return{...p,L,h,b,ln,lk,sk,box,pts,mid:box.getCenter(new V()),dir:new V(...DIR[p.d])}});
-  for(const i of prog.del)if(P[i])P[i].del=true;      // parts deleted in an earlier visit
   const whole=P.reduce((a,p)=>a.union(p.box),new THREE.Box3()),mid=whole.getCenter(new V()),diag=whole.getSize(new V()).length();
 
   // part pictures
@@ -314,7 +313,7 @@ const main=async()=>{
       const k=Math.max(x/4,y/3)*1.08;q.left=-4*k;q.right=4*k;q.top=3*k;q.bottom=-3*k;q.updateProjectionMatrix();g.render(s,q);return g.domElement.toDataURL()},end(){g.dispose();g.forceContextLoss()}}})();
   D.lots.forEach((L,i)=>shots[i]=shoot.go(L));shoot.end();
 
-  let rec=false,ask=0,cur=0,picked=-1,t0=0,dirty=true,boom=0,fly=null,mode='whole';const DROP=110,TIME=650,draw=()=>{dirty=true};
+  let rec=false,ask=0,cur=0,picked=-1,sel=new Set(),t0=0,dirty=true,boom=0,fly=null,mode='whole';const DROP=110,TIME=650,draw=()=>{dirty=true};
   const VIEW={hero:[.4,.62,1],top:[0,1,.02],rear:[.6,.55,-1],under:[.5,-.75,1],front:[0,.18,1],back:[0,.18,-1],left:[-1,.18,0],right:[1,.18,0]};
   // pull apart: each part slides out from the part it attaches to, along the way it went on in its step,
   // and carries whatever attaches to it. Parts on side studs slide sideways in line with those studs.
@@ -388,15 +387,15 @@ const main=async()=>{
     u.expandByVector(new V(Math.max(0,m-sz.x)/2,Math.max(0,m-sz.y)/2,Math.max(0,m-sz.z)/2));fit([u],keep?camDir():bestDir(s,now),snap,{zoom:.7,pin:true,anchor:now.map(wbox).reduce((a,x)=>a.union(x),new THREE.Box3()).getCenter(new V())})};      // follow each step: 30% closer than a snug fit
 
   const paint=()=>{const ol=$('hl').checked,s=cur-1,fd=$('fade').checked&&cur<=N,w=$('wire').checked;$('stage').classList.toggle('wire',w);
-    P.forEach((p,i)=>{const now=p.s===s,hot=i===picked,dim=fd&&p.s<s&&!hot;p.h.visible=!p.del&&p.s<=s;p.lk.visible=w;const gh=dim;p.sk.visible=w||gh;p.sk.material=gh?GHOST:SKIN;p.sk.renderOrder=gh?2:0;p.b.renderOrder=gh?3:0;p.ln.renderOrder=p.lk.renderOrder=gh?3:1;
+    P.forEach((p,i)=>{const now=p.s===s,hot=i===picked||sel.has(i),dim=fd&&p.s<s&&!hot;p.h.visible=!p.del&&p.s<=s;p.lk.visible=w;const gh=dim;p.sk.visible=w||gh;p.sk.material=gh?GHOST:SKIN;p.sk.renderOrder=gh?2:0;p.b.renderOrder=gh?3:0;p.ln.renderOrder=p.lk.renderOrder=gh?3:1;
       if(w){p.b.material=now||hot?mat(p.L.color,''):wfill(p.L.color,dim?'fade':'');p.ln.material=wline(p.L.color,dim,hot||now&&ol,0);p.lk.material=wline(p.L.color,dim,hot||now&&ol,1)}      // this step's parts get blue outlines in wireframe too
       else{p.b.material=mat(p.L.color,dim?'fade':'');p.ln.material=hot||now&&ol?(isDark()?LN.now:LN.nowL):dim?LN.fade:p.L.color==0?LN.dark:LN.lite}
-      if((now||hot)&&!p.fat){p.fat=new THREE.LineSegments2(fatG(p.L.part),FAT.d);p.fat.matrixAutoUpdate=false;p.fat.matrix.copy(p.ln.matrix);p.fat.renderOrder=4;p.h.add(p.fat)}
-      if(p.fat){p.fat.visible=now&&ol||hot;p.fat.material=isDark()?FAT.d:FAT.l}});draw();if(window.__fig)__fig()};
+      if((now||hot&&sel.size<=150)&&!p.fat){p.fat=new THREE.LineSegments2(fatG(p.L.part),FAT.d);p.fat.matrixAutoUpdate=false;p.fat.matrix.copy(p.ln.matrix);p.fat.renderOrder=4;p.h.add(p.fat)}
+      if(p.fat){p.fat.visible=now&&ol||hot&&sel.size<=150;p.fat.material=isDark()?FAT.d:FAT.l}});draw();if(window.__fig)__fig()};
   const card=(i,q)=>{const L=D.lots[i];return`<div class="card"><b>${q}×</b><img src="${shots[i]}" alt=""><span class="n">${esc(L.name)}</span><span>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</span></div>`};
   const dims=(()=>{const z=whole.getSize(new V()),cm=v=>Math.round(v/20*.8);return`About ${Math.round(z.z/20)} studs long, ${Math.round(z.x/20)} wide and ${Math.round(z.y/8)} plates tall: ${cm(z.z)} × ${cm(z.x)} × ${Math.round(z.y/20*.8*10)/10} cm. The grid on the floor is one stud per square.`})();
   const svg=d=>`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,ICON={next:svg('M7.5 4l6 6-6 6'),again:svg('M4 10a6 6 0 1 0 1.8-4.3M4 3.5V6h2.5')};
-  const go=(n,first,keep)=>{cur=Math.max(0,Math.min(N+1,n));picked=-1;$('pick').hidden=true;prog.step=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===0;$('next').innerHTML=cur>N?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>N?'Start over':cur===N?'Finish':'Next step');
+  const go=(n,first,keep)=>{cur=Math.max(0,Math.min(N+1,n));picked=-1;if(!keep)sel.clear();$('pick').hidden=true;prog.step=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===0;$('next').innerHTML=cur>N?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>N?'Start over':cur===N?'Finish':'Next step');
     $('step').setAttribute('aria-valuetext',cur>N?done:'Step '+cur+' of '+N);$('dstep').textContent=cur>N?done:`Step ${cur} of ${N}`;      // step 0 is the empty table: nothing is shown until step 1
     if(cur>N||cur===0){$('p1').innerHTML=`<p class="eye">${cur?esc(done):'Step 0 · nothing built yet'}</p><h2 class="big">${P.length-gone()}<span>pieces, ${N} steps</span></h2><p class="note">Drag to turn it, pinch or scroll to zoom, and tap any part to see what it is.</p><button class="primary wide" id="begin">Start building</button>
       <div class="info"><h3>Before you start</h3><p>Sort your bricks with the All parts list. Each step's new parts are outlined in blue.</p><h3>Size</h3><p>${dims}</p>${(meta.warnings||[]).map(w=>`<h3>Not shown</h3><p>${esc(w)}</p>`).join('')}</div>`;$('begin').onclick=()=>go(1)}
@@ -448,22 +447,52 @@ const main=async()=>{
     e.preventDefault();const n=e.shiftKey?5:1;if(e.key==='ArrowRight'&&cur<=N)go(cur+n);if(e.key==='ArrowLeft')go(cur-n)});      // hold Shift to jump five steps      // left/right always change step, even with a slider focused
   const tab=a=>{for(const n of[1,2]){$('t'+n).setAttribute('aria-selected',n===a);$('p'+n).hidden=n!==a}};$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
   let dn=null;$('c').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});$('c').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(!pov&&figHit()){enter();return}
-    const hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!($('fade').checked&&cur<=N&&p.s<cur-1)).map(p=>p.b))[0];picked=hit?hit.object.userData.i:-1;
-    if(hit){const p=P[picked];$('pick').innerHTML=`<b>${esc(p.L.name)}</b>${esc(D.colors[p.L.color].name)}, part ${esc(p.L.bl)}. Added in step ${p.s+1}.<span class="acts"><button class="danger" id="pdel">Delete part</button></span>`;$('pdel').onclick=()=>del(picked)}$('pick').hidden=!hit;lift();paint()});
+    const hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!($('fade').checked&&cur<=N&&p.s<cur-1)).map(p=>p.b))[0];picked=hit?hit.object.userData.i:-1;sel.clear();
+    if(hit){const p=P[picked];$('pick').innerHTML=`<b>${esc(p.L.name)}</b>${esc(D.colors[p.L.color].name)}, part ${esc(p.L.bl)}. Added in step ${p.s+1}.`}$('pick').hidden=!hit;lift();paint()});
   const gone=()=>P.reduce((n,p)=>n+(p.del?1:0),0),left=()=>{const q=D.lots.map(()=>0);for(const p of P)if(!p.del)q[p.l]++;return q};
   const tally=()=>{const q=left(),n=Math.max(1,P.length-gone()),g=D.lots.reduce((a,L,i)=>a+(prog.got[L.part+'-'+L.color]?q[i]:0),0);$('tally').textContent=`${g} of ${n} found`;$('tallyp').textContent=Math.round(g/n*100)+'%';$('tallyf').style.width=g/n*100+'%'};
   const lotsUI=()=>{const q=left();$('lotsn').innerHTML=`${P.length-gone()}<span>pieces in ${q.filter(Boolean).length} kinds</span>`;
     $('lots').innerHTML=D.lots.map((L,i)=>{if(!q[i])return'';const k=L.part+'-'+L.color;return`<label class="lot"><input type="checkbox" data-k="${esc(k)}" ${prog.got[k]?'checked':''}><img src="${shots[i]}" alt=""><span>${esc(L.name)}<small>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</small></span><b>${q[i]}×</b></label>`}).join('')};lotsUI();
-  // deleting parts: click one, then Delete part (or press Delete). Undo with Cmd/Ctrl+Z; deletions are remembered for this model on this device
+  // deleting parts: click one, then Delete part (or press Delete). Undo with Cmd/Ctrl+Z. Deletions last until the page is refreshed
   const trash=[],note=(h,undo)=>{$('pick').innerHTML=h+`<span class="acts">${undo?'<button id="pundo">Undo</button>':''}${gone()?'<button id="pall">Restore all'+(gone()>1?' ('+gone()+')':'')+'</button>':''}</span>`;$('pick').hidden=false;lift();
       if($('pundo'))$('pundo').onclick=undoDel;if($('pall'))$('pall').onclick=restoreAll};
-  const refresh=()=>{figBoxes=null;prog.del=P.flatMap((p,i)=>p.del?[i]:[]);save();lotsUI();tally();floor();go(cur,false,true)};
-  const del=i=>{if(i<0||P[i].del)return;P[i].del=true;trash.push(i);picked=-1;const p=P[i];refresh();note(`<b>Deleted ${esc(p.L.name)}</b>${gone()} deleted so far.`,true)};
-  const undoDel=()=>{const i=trash.pop();if(i===undefined)return;P[i].del=false;refresh();note('<b>Restored</b>'+(gone()?gone()+' still deleted.':'Nothing is deleted.'),trash.length>0)};
+  const refresh=()=>{figBoxes=null;lotsUI();tally();floor();go(cur,false,true)};
+  const delMany=ids=>{ids=[...new Set(ids)].filter(i=>i>=0&&!P[i].del);if(!ids.length)return false;for(const i of ids)P[i].del=true;trash.push(ids);picked=-1;sel.clear();refresh();
+    note(`<b>${ids.length>1?`Deleted ${ids.length} parts`:'Deleted '+esc(P[ids[0]].L.name)}</b>${gone()} deleted so far.`,true);return true},del=i=>delMany([i]);
+  const undoDel=()=>{const g=trash.pop();if(!g)return;for(const i of g)P[i].del=false;refresh();note('<b>Restored</b>'+(gone()?gone()+' still deleted.':'Nothing is deleted.'),trash.length>0)};
   const restoreAll=()=>{if(!gone())return;for(const p of P)p.del=false;trash.length=0;refresh();$('pick').hidden=true};
   addEventListener('keydown',e=>{if(pov||rec||e.target.matches('input,textarea'))return;
-    if((e.key==='Delete'||e.key==='Backspace')&&picked>=0&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();del(picked)}
+    if((e.key==='Delete'||e.key==='Backspace')&&(picked>=0||sel.size)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();sel.size?delMany([...sel]):del(picked)}
+    else if(e.key==='Escape'&&sel.size){sel.clear();$('pick').hidden=true;paint()}
     else if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&trash.length){e.preventDefault();undoDel()}});
+  // Shift-drag a box: selects every part you can see inside it (Delete then removes them). A hidden pass paints each part in its own flat colour, and the box's pixels say which parts show through.
+  let idT=null,idM=null;
+  const seen=(L,T,R,B)=>{const c=$('c'),W=c.width,H=c.height;if(!idT||idT.width!==W||idT.height!==H){idT&&idT.dispose();idT=new THREE.WebGLRenderTarget(W,H)}
+    if(!idM)idM=P.map((p,i)=>{const n=i+1,m=new THREE.MeshBasicMaterial({toneMapped:false,side:THREE.DoubleSide});m.color.setRGB((n&255)/255,((n>>8)&255)/255,((n>>16)&255)/255);return m});
+    const ok=p=>p.h.visible&&!($('fade').checked&&cur<=N&&p.s<cur-1),keep={ch:scene.children,bg:scene.background,rt:gl.getRenderTarget(),ca:gl.getClearAlpha(),cc:gl.getClearColor(new THREE.Color())};
+    P.forEach((p,i)=>{p.b.material=idM[i];p.b.visible=ok(p);p.ln.visible=p.lk.visible=p.sk.visible=false;if(p.fat)p.fat.visible=false});
+    scene.children=[root];scene.background=null;gl.setRenderTarget(idT);gl.setClearColor(0,0);gl.clear();gl.render(scene,cam);
+    const w=Math.max(1,R-L),h=Math.max(1,B-T),buf=new Uint8Array(w*h*4);gl.readRenderTargetPixels(idT,L,H-B,w,h,buf);
+    gl.setRenderTarget(keep.rt);gl.setClearColor(keep.cc,keep.ca);scene.children=keep.ch;scene.background=keep.bg;
+    for(const p of P){p.b.visible=true;p.ln.visible=true}paint();
+    const ids=new Set();for(let k=0;k<buf.length;k+=4)if(buf[k+3]){const n=buf[k]|buf[k+1]<<8|buf[k+2]<<16;if(n)ids.add(n-1)}return[...ids]};
+  const selNote=()=>{const n=sel.size;if(!n){$('pick').hidden=true;return}$('pick').innerHTML=`<b>${n} part${n>1?'s':''} selected</b>Press Delete to remove ${n>1?'them':'it'}, or Esc to deselect.`;$('pick').hidden=false;lift()};
+  const shiftClick=ev=>{const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((ev.clientX-b.left)/b.width*2-1,1-(ev.clientY-b.top)/b.height*2),cam);
+    const hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!($('fade').checked&&cur<=N&&p.s<cur-1)).map(p=>p.b))[0];
+    if(picked>=0){sel.add(picked);picked=-1}      // a part you had clicked joins the selection
+    if(hit){const i=hit.object.userData.i;sel.has(i)?sel.delete(i):sel.add(i)}
+    paint();selNote()};
+  const mq=document.createElement('div');mq.className='mq';mq.hidden=true;$('stage').appendChild(mq);
+  $('stage').addEventListener('pointerdown',e=>{if(!e.shiftKey||e.button!==0||pov||rec||e.target!==$('c'))return;e.preventDefault();e.stopPropagation();dn=null;
+    const st=$('stage').getBoundingClientRect(),x0=e.clientX,y0=e.clientY;let on=false;
+    const box=ev=>[Math.min(x0,ev.clientX),Math.min(y0,ev.clientY),Math.max(x0,ev.clientX),Math.max(y0,ev.clientY)];
+    const move=ev=>{const[a,b,c,d]=box(ev);if(!on&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;on=true;mq.hidden=false;Object.assign(mq.style,{left:a-st.left+'px',top:b-st.top+'px',width:c-a+'px',height:d-b+'px'})};
+    const up=ev=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);mq.hidden=true;if(!on){shiftClick(ev);return}
+      const cb=$('c').getBoundingClientRect(),sx=$('c').width/cb.width,sy=$('c').height/cb.height,[a,b,c,d]=box(ev),W=$('c').width,H=$('c').height,
+        L=Math.max(0,Math.floor((a-cb.left)*sx)),T=Math.max(0,Math.floor((b-cb.top)*sy)),R=Math.min(W,Math.ceil((c-cb.left)*sx)),B=Math.min(H,Math.ceil((d-cb.top)*sy));
+      const ids=R>L&&B>T?seen(L,T,R,B):[];if(picked>=0){sel.add(picked);picked=-1}for(const i of ids)sel.add(i);paint();
+      if(ids.length||sel.size)selNote();else{$('pick').innerHTML='<b>No parts in that box</b>';$('pick').hidden=false;lift()}};
+    addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
   $('lots').onchange=e=>{prog.got[e.target.dataset.k]=e.target.checked;save();tally()};tally();
 
 
