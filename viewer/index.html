@@ -543,14 +543,22 @@ const main=async()=>{
   const slist=()=>{if($('spop').hidden)return;const one=!GR.length;
     $('spop').innerHTML=(one?`<div class="snote">This is one model. Add another and they go on a new canvas together, where you can move each one.</div>`
       :GR.map((g,i)=>`<div class="srow${i===moveG?' on':''}"><span title="${esc(g.title)}">${esc(g.title)}</span>${GR.length>1?`<button data-a="move" data-i="${i}" aria-pressed="${i===moveG}">Move</button><button data-a="turn" data-i="${i}" title="Turn 90°" aria-label="Turn 90 degrees">⟳</button>`:''}${GR.length>1?`<button data-a="rm" data-i="${i}" title="Take off the canvas" aria-label="Remove ${esc(g.title)}">✕</button>`:''}</div>`).join(''))+
-      `<button class="sadd" id="sadd">${adding?'Cancel':'Add a model…'}</button>`+(adding?`<div class="spick">${catalog?catalog.map(m=>`<button data-add="${esc(m.id)}">${esc(m.title)}<small>${esc(m.subtitle||'')}</small></button>`).join(''):'<div class="snote">Loading…</div>'}</div>`:'')};
+      `<button class="sadd" id="sadd">${adding?'Cancel':'Add a model…'}</button>`+(adding?`<div class="spick"><button data-up="1"><b>Upload a .io file…</b><small>Any BrickLink Studio file from your computer</small></button>${catalog?catalog.map(m=>`<button data-add="${esc(m.id)}">${esc(m.title)}<small>${esc(m.subtitle||'')}</small></button>`).join(''):'<div class="snote">Loading…</div>'}</div>`:'')};
   $('scn').onclick=e=>{e.stopPropagation();spop($('spop').hidden)};
   addEventListener('pointerdown',e=>{if(!$('spop').hidden&&!e.target.closest('#spop,#scn'))spop(false)});
   const post=(u,b)=>fetch(u,{method:'POST',body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+  const addModel=async(id,t)=>{if(t)t.disabled=true;try{if(SID){await post(`/api/scene/${SID}/add`,{model:id});location.reload()}
+      else if(MP){const r=await post('/api/scene',{title:(meta.title||'Scene')+' + more',models:[MP,id]});location.href='/view?m='+r.id}}catch(x){if(t)t.disabled=false;hint2('<b>Could not add that model</b>Try again.')}};
+  const up=document.createElement('input');up.type='file';up.accept='.io';up.hidden=true;document.body.appendChild(up);
+  up.onchange=async()=>{const f=up.files[0];up.value='';if(!f)return;
+    if(!/\.io$/i.test(f.name))return hint2('<b>That is not a .io file</b>Pick a BrickLink Studio file.');
+    hint2(`<b>Reading ${esc(f.name)}…</b>Big models take a few seconds.`);
+    try{const r=await fetch('/api/convert?name='+encodeURIComponent(f.name),{method:'POST',body:f}),j=await r.json();if(!r.ok)throw Error(j.error||r.status);catalog=null;await addModel(j.id)}
+    catch(x){hint2(`<b>Could not read that file</b>${esc(x.message||'Try another .io file.')}`)}};
   $('spop').onclick=async e=>{const t=e.target.closest('button');if(!t)return;
+    if(t.dataset.up){up.click();return}
     if(t.id==='sadd'){adding=!adding;slist();if(adding&&!catalog){catalog=await fetch('/api/models').then(r=>r.json()).catch(()=>[]);slist()}return}
-    if(t.dataset.add){const id=t.dataset.add;t.disabled=true;try{if(SID){await post(`/api/scene/${SID}/add`,{model:id});location.reload()}
-        else if(MP){const r=await post('/api/scene',{title:(meta.title||'Scene')+' + more',models:[MP,id]});location.href='/view?m='+r.id}}catch(x){t.disabled=false;hint2('<b>Could not add that model</b>Try again.')}return}
+    if(t.dataset.add){addModel(t.dataset.add,t);return}
     const i=+t.dataset.i;if(t.dataset.a==='move')pick(moveG===i?-1:i);
     else if(t.dataset.a==='turn'){const m=moveG;moveG=i;turn(90);moveG=m;mark()}
     else if(t.dataset.a==='rm'&&confirm(`Take ${GR[i].title} off this canvas?`)){await post(`/api/scene/${SID}/remove`,{index:i}).catch(()=>0);location.reload()}};
