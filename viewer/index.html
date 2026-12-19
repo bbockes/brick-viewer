@@ -458,7 +458,7 @@ const main=async()=>{
     LS.forEach(l=>{l.intensity=l.userData.k*(r?(l===key?.95:l.isHemisphereLight?.2:.25):1);if(l.isHemisphereLight)l.groundColor.set(r?0x25282d:0x9aa0a6)});      // a darker ground bounce makes undersides and crevices read as shaded
     for(const k in memo)if(k[0]==='m'&&memo[k].isMeshStandardMaterial){memo[k].roughness=r?.3:.38;memo[k].envMapIntensity=.4;if(memo[k].isMeshPhysicalMaterial)memo[k].clearcoat=r&&!memo[k].transparent?.55:0;memo[k].needsUpdate=true}
     P.forEach(p=>{p.b.castShadow=p.b.receiveShadow=r});floor();paint()};
-  if(saved.hl===undefined)saved.hl=true;if(saved.real===undefined)saved.real=true;opt('fade',paint);opt('hl',paint);opt('real',applyReal);      // outlines start on
+  if(saved.hl===undefined)saved.hl=true;opt('fade',paint);opt('hl',paint);opt('real',applyReal);      // outlines start on
   opt('wire',applyReal);opt('auto',()=>{if($('auto').checked)follow()});
   const bv=()=>{if(document.activeElement!==$('boomv'))$('boomv').value=boom?Math.round(boom*100)+'%':'Off';fill($('boom'))};
   const bin=$('boomv'),setBoom=v=>{boom=Math.max(0,Math.min(100,v))/100;$('boom').value=Math.round(boom*100);saved.boom=boom;save();bv();floor();if(cur)mode==='step'?follow(false,true):wholeView('keep',false)};
