@@ -205,6 +205,7 @@ h3 span{color:var(--soft);font-weight:500}
   </div>
   <div class="pop glass" id="pop" hidden role="group" aria-label="Display settings">
     <label class="row"><div><b>Light mode</b><small>White background and panels.</small></div><input type="checkbox" class="sw" id="light" role="switch"></label>
+    <label class="row"><div><b>Realistic</b><small>Glossy plastic, studio reflections and soft shadows.</small></div><input type="checkbox" class="sw" id="real" role="switch"></label>
     <label class="row"><div><b>Follow new parts</b><small>The camera turns with each step.</small></div><input type="checkbox" class="sw" id="auto" role="switch"></label>
     <label class="row"><div><b>Outline new parts</b><small>Blue edges on each step's new parts.</small></div><input type="checkbox" class="sw" id="hl" role="switch"></label>
     <label class="row"><div><b>Fade earlier parts</b><small>Only new parts stay solid.</small></div><input type="checkbox" class="sw" id="fade" role="switch"></label>
@@ -287,15 +288,20 @@ const main=async()=>{
     g.setAttribute('position',new THREE.BufferAttribute(f(raw(m.p,Int16Array)),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(raw(m.n,Int8Array),v=>v/120),3));
     g.setIndex(new THREE.BufferAttribute(raw(m.i,m.w?Uint32Array:Uint16Array),1));g.computeBoundingBox();g.computeBoundingSphere();geo[k]={g,e:segs(m.e),k:segs(m.k)}}
   const col=c=>{const[R,G,B]=D.colors[c].rgba;return(c==0?new THREE.Color(0x23282b):new THREE.Color(R/255,G/255,B/255)).convertSRGBToLinear()};
-  const memo={},once=(k,fn)=>memo[k]||(memo[k]=fn());
+  const memo={},once=(k,fn)=>memo[k]||(memo[k]=fn()),real=()=>$('real').checked&&!$('wire').checked,EDGE={value:0};
+  const seam=c=>once('s'+c,()=>{const k=col(c).clone().convertLinearToSRGB(),lum=.3*k.r+.59*k.g+.11*k.b;return new THREE.LineBasicMaterial({color:k.clone().lerp(new THREE.Color(lum<.35?1:0,lum<.35?1:0,lum<.35?1:0),.6).convertSRGBToLinear(),transparent:true,opacity:.4})});      // real edges: a bright catch-light on dark plastic, a dark seam on light plastic
   const mat=(c,mode)=>once('m'+c+mode,()=>{const clear=D.colors[c].rgba[3]<255,o=mode==='fade'?.24:clear?.62:1;
-    return new THREE.MeshStandardMaterial({color:col(c),roughness:.38,metalness:0,side:THREE.DoubleSide,transparent:o<1,opacity:o,depthWrite:o===1,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})});
+    const kk=col(c).clone().convertLinearToSRGB(),lm=.3*kk.r+.59*kk.g+.11*kk.b,ec={value:kk.clone().lerp(new THREE.Color(lm<.35?1:0,lm<.35?1:0,lm<.35?1:0),.7).convertSRGBToLinear()};
+    const M=new THREE.MeshPhysicalMaterial({color:col(c),clearcoat:real()&&o===1?.55:0,clearcoatRoughness:.18,roughness:real()?.3:.38,metalness:0,side:THREE.DoubleSide,transparent:o<1,opacity:o,depthWrite:o===1,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+    if(o===1)M.onBeforeCompile=sh=>{sh.uniforms.uEdge=EDGE;sh.uniforms.uEc=ec;      // creases between faces, found where the surface normal jumps from one pixel to the next: drawn in the shader, so they are always there (no extra draws, nothing that pops in when the camera stops)
+      sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float uEdge;uniform vec3 uEc;\nvoid main() {').replace('#include <dithering_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,uEc,uEdge*.65*smoothstep(.55,1.05,length(fwidth(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)))))));\n#include <dithering_fragment>')};
+    return M});
   const WBG=new THREE.Color(0x17181c).convertSRGBToLinear(),HOT=0x1a8cff,HOTL=new THREE.Color(0x0a58d0).convertSRGBToLinear();      // HOTL: a deeper blue that stands out on the white background
   const isDark=()=>document.documentElement.dataset.mode==='dark';
   const wfill=(c,mode)=>{const dk=isDark();return once('w'+c+mode+dk,()=>new THREE.MeshBasicMaterial({color:mode==='now'?col(c).clone().lerp(new THREE.Color(dk?0xffffff:0),dk?(c==0?.22:.12):.08):new THREE.Color(dk?0xffffff:0xe4e4ea).convertSRGBToLinear(),transparent:true,opacity:mode==='now'?(dk?.55:.5):dk?.05:.35,depthWrite:false,side:THREE.DoubleSide,visible:mode!=='fade',polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}))};
   const wline=(c,dim,hot,soft)=>{const dk=isDark();return once('l'+c+dim+hot+soft+dk,()=>{const o=(dim?(dk?.4:.62):1)*(soft?.75:1),k=col(c).clone().convertLinearToSRGB(),lum=.3*k.r+.59*k.g+.11*k.b;      // on white, pale parts get a gray line and black parts a near-black one
     return new THREE.LineBasicMaterial({color:hot?(dk?new THREE.Color(HOT):HOTL.clone()):c==0?new THREE.Color(dk?0xcfcfd6:0x1a1a1e).convertSRGBToLinear():!dk&&lum>.78?new THREE.Color(0x66666e).convertSRGBToLinear():col(c).clone().lerp(new THREE.Color(dk?1:0,dk?1:0,dk?1:0),dk?(lum<.25?.3:0):.25),transparent:true,opacity:o,depthWrite:!soft})})};      // drawn after the see-through fills, so the fills hide lines behind them
-  const line=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:o<1,opacity:o}),LN={dark:line(0x7b8688,1),lite:line(0x2a3231,.75),now:line(HOT,1),nowL:line(HOTL,1),fade:line(0x8a9496,.3)};
+  const line=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:o<1,opacity:o}),LN={soft:line(0x000000,.2),dark:line(0x7b8688,1),lite:line(0x2a3231,.75),now:line(HOT,1),nowL:line(HOTL,1),fade:line(0x8a9496,.3)};
   const FAT={d:new THREE.LineMaterial({color:new THREE.Color(HOT).convertSRGBToLinear(),linewidth:1.5}),l:new THREE.LineMaterial({color:HOTL.clone(),linewidth:1.5})},fatG=part=>once('f'+part,()=>new THREE.LineSegmentsGeometry().setPositions(geo[part].e.attributes.position.array));      // 1.5px outlines for this step's parts (plain WebGL lines are always 1px)
   const DIR={above:[0,-1,0],below:[0,1,0],front:[0,0,-1],back:[0,0,1],right:[1,0,0],left:[-1,0,0]};
   const SKIN=new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});      // wireframe: records only the outermost surface, so inner and far-side lines and tint are hidden
@@ -313,7 +319,7 @@ const main=async()=>{
       const k=Math.max(x/4,y/3)*1.08;q.left=-4*k;q.right=4*k;q.top=3*k;q.bottom=-3*k;q.updateProjectionMatrix();g.render(s,q);return g.domElement.toDataURL()},end(){g.dispose();g.forceContextLoss()}}})();
   D.lots.forEach((L,i)=>shots[i]=shoot.go(L));shoot.end();
 
-  let rec=false,ask=0,cur=0,picked=-1,sel=new Set(),t0=0,dirty=true,boom=0,fly=null,mode='whole';const DROP=110,TIME=650,draw=()=>{dirty=true};
+  let rec=false,ask=0,cur=0,picked=-1,sel=new Set(),t0=0,dirty=true,boom=0,fly=null,mode='whole',shd=true;const DROP=110,TIME=650,draw=()=>{dirty=true;shd=true},draw0=()=>{dirty=true};      // shd: something other than the camera changed, so the shadow map needs redrawing
   const VIEW={hero:[.4,.62,1],top:[0,1,.02],rear:[.6,.55,-1],under:[.5,-.75,1],front:[0,.18,1],back:[0,.18,-1],left:[-1,.18,0],right:[1,.18,0]};
   // pull apart: each part slides out from the part it attaches to, along the way it went on in its step,
   // and carries whatever attaches to it. Parts on side studs slide sideways in line with those studs.
@@ -339,7 +345,7 @@ const main=async()=>{
   // so a few loose rods or an antenna hanging lower don't lift the whole build off the ground. Falls back to the lowest part.
   const baseY=()=>{const b=P.filter(p=>!p.del).map(p=>wbox(p).min.y).sort((a,c)=>a-c);if(!b.length)return 0;const K=Math.max(3,Math.ceil(b.length*.005));
     for(let i=0;i+K-1<b.length;i++)if(b[i+K-1]-b[i]<=12)return b[i];return b[0]};
-  const floor=()=>{const y=baseY()-1;grid.position.y=y;shadow.position.y=y+.5;
+  const floor=()=>{const y=baseY()-1;grid.position.y=y;shadow.position.y=y+.5;catcher.position.y=y+.3;catcher.material.opacity=isDark()?.55:.28;
     const dk=isDark(),u=grid.material.uniforms;
     u.ink.value.set(dk?0xffffff:0x000000);u.base.value.set(0);u.ink.value.set(dk?0xffffff:0x3a3a40);u.fa.value=dk?.22:0;u.la.value=dk?.1:.32;shadow.material.opacity=dk?.55:.16;draw()};
   // orientation cube: turns with the camera; drag it to orbit, click a face to look from that side
@@ -386,10 +392,11 @@ const main=async()=>{
     const u=now.map(wbox).reduce((a,x)=>a.union(x),new THREE.Box3()),sz=u.getSize(new V()),m=diag*.32;
     u.expandByVector(new V(Math.max(0,m-sz.x)/2,Math.max(0,m-sz.y)/2,Math.max(0,m-sz.z)/2));fit([u],keep?camDir():bestDir(s,now),snap,{zoom:.7,pin:true,anchor:now.map(wbox).reduce((a,x)=>a.union(x),new THREE.Box3()).getCenter(new V())})};      // follow each step: 30% closer than a snug fit
 
-  const paint=()=>{const ol=$('hl').checked,s=cur-1,fd=$('fade').checked&&cur<=N,w=$('wire').checked;$('stage').classList.toggle('wire',w);
+  const paint=()=>{const R=real(),ol=$('hl').checked,s=cur-1,fd=$('fade').checked&&cur<=N,w=$('wire').checked;$('stage').classList.toggle('wire',w);
     P.forEach((p,i)=>{const now=p.s===s,hot=i===picked||sel.has(i),dim=fd&&p.s<s&&!hot;p.h.visible=!p.del&&p.s<=s;p.lk.visible=w;const gh=dim;p.sk.visible=w||gh;p.sk.material=gh?GHOST:SKIN;p.sk.renderOrder=gh?2:0;p.b.renderOrder=gh?3:0;p.ln.renderOrder=p.lk.renderOrder=gh?3:1;
       if(w){p.b.material=now||hot?mat(p.L.color,''):wfill(p.L.color,dim?'fade':'');p.ln.material=wline(p.L.color,dim,hot||now&&ol,0);p.lk.material=wline(p.L.color,dim,hot||now&&ol,1)}      // this step's parts get blue outlines in wireframe too
-      else{p.b.material=mat(p.L.color,dim?'fade':'');p.ln.material=hot||now&&ol?(isDark()?LN.now:LN.nowL):dim?LN.fade:p.L.color==0?LN.dark:LN.lite}
+      else{p.b.material=mat(p.L.color,dim?'fade':'');p.ln.material=hot||now&&ol?(isDark()?LN.now:LN.nowL):dim?LN.fade:R?seam(p.L.color):p.L.color==0?LN.dark:LN.lite}
+      p.b.castShadow=p.b.receiveShadow=R&&!dim;p.dm=dim;p.hl=hot||now&&ol;
       if((now||hot&&sel.size<=150)&&!p.fat){p.fat=new THREE.LineSegments2(fatG(p.L.part),FAT.d);p.fat.matrixAutoUpdate=false;p.fat.matrix.copy(p.ln.matrix);p.fat.renderOrder=4;p.h.add(p.fat)}
       if(p.fat){p.fat.visible=now&&ol||hot&&sel.size<=150;p.fat.material=isDark()?FAT.d:FAT.l}});draw();if(window.__fig)__fig()};
   const card=(i,q)=>{const L=D.lots[i];return`<div class="card"><b>${q}×</b><img src="${shots[i]}" alt=""><span class="n">${esc(L.name)}</span><span>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</span></div>`};
@@ -411,8 +418,8 @@ const main=async()=>{
   const flyAt=now=>{if(!fly)return;const u=Math.min(1,(now-fly.t)/700),e=u*u*(3-2*u),A=fly.A,B=fly.B,m=(a,b)=>a+(b-a)*e;ctl.target.lerpVectors(fly.f,fly.c,e);cam.position.setFromSpherical(new THREE.Spherical(m(A.radius,B.radius),m(A.phi,B.phi),m(A.theta,B.theta))).add(ctl.target);ctl.update();if(u===1)fly=null;dirty=true};
   const tick=now=>{requestAnimationFrame(tick);if(rec)return;
     flyAt(now);if(pov&&povTick(now))dirty=true;
-    if(dirty||t0){dirty=false;if(pose(now))dirty=true;cam.updateMatrixWorld();const up=cam.position.y>grid.position.y+2;grid.visible=up;shadow.visible=up&&!$('wire').checked;gl.render(scene,cam);bearings()}};
-  ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>{fly=null});ctl.minDistance=120;ctl.maxDistance=Math.max(3500,diag*3);cam.far=Math.max(9000,diag*8);cam.updateProjectionMatrix();
+    if(dirty||t0){dirty=false;if(pose(now)){dirty=true;shd=true}const R=real();if(shd||R!==instOn){syncInst(R);lines(R)}gl.shadowMap.needsUpdate=shd;shd=false;cam.updateMatrixWorld();const up=cam.position.y>grid.position.y+2;grid.visible=up;shadow.visible=up&&!$('wire').checked;gl.render(scene,cam);bearings()}};
+  ctl.addEventListener('change',draw0);ctl.addEventListener('start',()=>{fly=null});ctl.minDistance=120;ctl.maxDistance=Math.max(3500,diag*3);cam.far=Math.max(9000,diag*8);cam.updateProjectionMatrix();
 
   // controls
   $('step').min=0;$('step').max=N+1;$('step').oninput=e=>go(+e.target.value);$('prev').onclick=e=>go(cur-(e.shiftKey?5:1));$('next').onclick=e=>go(cur>N?0:cur+(e.shiftKey?5:1));
@@ -428,8 +435,31 @@ const main=async()=>{
     const h=$('hint');clearTimeout(clean.t);if(on){h.textContent=`Press ${KEY_HIDE} to show controls`;h.classList.add('on');clean.t=setTimeout(()=>h.classList.remove('on'),2400)}else h.classList.remove('on')};
   const wide=(w,first)=>{const app=document.querySelector('.app');if(!first)reflow();app.classList.toggle('wide',w);const b=$('panel');b.setAttribute('aria-pressed',w);b.setAttribute('aria-label',w?'Show step panel':'Hide step panel');b.title=w?'Show panel':'Hide panel'};
   wide(!!saved.wide,true);$('panel').onclick=()=>{saved.wide=!saved.wide;save();wide(saved.wide)};
-  if(saved.hl===undefined)saved.hl=true;opt('fade',paint);opt('hl',paint);      // outlines start on
-  opt('wire',()=>{paint();floor()});opt('auto',()=>{if($('auto').checked)follow()});
+  // realistic look: studio reflections, a soft shadow from the key light and glossier plastic, with the black edge lines turned down
+  const catcher=new THREE.Mesh(new THREE.PlaneGeometry(FR*2.4,FR*2.4).rotateX(-Math.PI/2),new THREE.ShadowMaterial({opacity:.5}));catcher.receiveShadow=true;catcher.renderOrder=-1;catcher.visible=false;scene.add(catcher);
+  const LS=scene.children.filter(o=>o.isLight),key=LS.find(l=>l.isDirectionalLight);LS.forEach(l=>l.userData.k=l.intensity);
+  key.position.set(3,6,5).normalize().multiplyScalar(diag*2).add(C0);key.target.position.copy(C0);scene.add(key.target);
+  {const sh=key.shadow,c=sh.camera,r=diag*.8;sh.mapSize.set(P.length>1500?4096:2048,P.length>1500?4096:2048);gl.shadowMap.autoUpdate=false;c.left=c.bottom=-r;c.right=c.top=r;c.near=1;c.far=diag*5;sh.bias=-.0004;sh.normalBias=.6;gl.shadowMap.type=THREE.PCFSoftShadowMap}
+  let env=null;const studio=()=>env||(env=(()=>{const s=new THREE.Scene(),pm=new THREE.PMREMGenerator(gl);s.background=new THREE.Color(0x101114);      // a dark room with a few big softboxes: top, left, right, back
+    for(const[w,h,d,x,y,z,i]of[[24,.5,14,0,10,0,7],[.5,10,16,-12,3,0,3.2],[.5,10,16,12,3,0,2.4],[18,8,.5,0,3,-12,2.4]]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i)}));m.position.set(x,y,z);s.add(m)}
+    const t=pm.fromScene(s,.04).texture;pm.dispose();return t})());
+  // fast path for the realistic look: parts that look the same share one instanced draw per part and colour (a few hundred draws instead
+  // of thousands), the shadow map is only redrawn when something other than the camera changed, and the thin edge lines wait until the camera settles
+  const instG=new THREE.Group();instG.rotation.x=Math.PI;scene.add(instG);instG.visible=false;      // beside root, so the click-picking pass (which draws only root) never sees it
+  let instL=null,instOn=false;const zeroM=new THREE.Matrix4().makeScale(0,0,0),tmx=new THREE.Matrix4();
+  const buildInst=()=>{const by=new Map();P.forEach(p=>{if(mat(p.L.color,'').transparent)return;(by.get(p.l)||by.set(p.l,[]).get(p.l)).push(p)});
+    instL=[...by].map(([l,ps])=>{const L=D.lots[l],m=new THREE.InstancedMesh(geo[L.part].g,mat(L.color,''),ps.length);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);instG.add(m);return{m,ps}})};
+  const syncInst=on=>{if(on&&!instL)buildInst();instG.visible=on;instOn=on;
+    if(!on){P.forEach(p=>p.b.visible=true);return}
+    for(const{m,ps}of instL){ps.forEach((p,k)=>{if(p.h.visible&&!p.dm){tmx.copy(p.b.matrix);const e=tmx.elements,o=p.h.position;e[12]+=o.x;e[13]+=o.y;e[14]+=o.z;m.setMatrixAt(k,tmx);p.b.visible=false}else{m.setMatrixAt(k,zeroM);p.b.visible=true}});m.instanceMatrix.needsUpdate=true}
+    for(const p of P)if(mat(p.L.color,'').transparent)p.b.visible=true};
+  const lines=hide=>{for(const p of P)p.ln.visible=!hide||!!p.hl||mat(p.L.color,'').transparent};      // see-through parts keep their lines, or they'd change look while the camera moves
+  const applyReal=()=>{const r=real();EDGE.value=r?1:0;gl.shadowMap.enabled=r;key.castShadow=r;catcher.visible=r;scene.environment=r?studio():null;
+    LS.forEach(l=>{l.intensity=l.userData.k*(r?(l===key?.95:l.isHemisphereLight?.2:.25):1);if(l.isHemisphereLight)l.groundColor.set(r?0x25282d:0x9aa0a6)});      // a darker ground bounce makes undersides and crevices read as shaded
+    for(const k in memo)if(k[0]==='m'&&memo[k].isMeshStandardMaterial){memo[k].roughness=r?.3:.38;memo[k].envMapIntensity=.4;if(memo[k].isMeshPhysicalMaterial)memo[k].clearcoat=r&&!memo[k].transparent?.55:0;memo[k].needsUpdate=true}
+    P.forEach(p=>{p.b.castShadow=p.b.receiveShadow=r});floor();paint()};
+  if(saved.hl===undefined)saved.hl=true;if(saved.real===undefined)saved.real=true;opt('fade',paint);opt('hl',paint);opt('real',applyReal);      // outlines start on
+  opt('wire',applyReal);opt('auto',()=>{if($('auto').checked)follow()});
   const bv=()=>{if(document.activeElement!==$('boomv'))$('boomv').value=boom?Math.round(boom*100)+'%':'Off';fill($('boom'))};
   const bin=$('boomv'),setBoom=v=>{boom=Math.max(0,Math.min(100,v))/100;$('boom').value=Math.round(boom*100);saved.boom=boom;save();bv();floor();if(cur)mode==='step'?follow(false,true):wholeView('keep',false)};
   bin.onfocus=()=>{bin.value=Math.round(boom*100);bin.select()};bin.oninput=()=>{bin.value=bin.value.replace(/[^\d.]/g,'').slice(0,5)};
@@ -441,7 +471,7 @@ const main=async()=>{
   const pop=open=>{$('pop').hidden=!open;$('disp').setAttribute('aria-expanded',open)};
   $('disp').onclick=e=>{e.stopPropagation();pop($('pop').hidden)};
   addEventListener('pointerdown',e=>{if(!$('pop').hidden&&!e.target.closest('#pop,#disp'))pop(false)});
-  $('views').onclick=e=>{const v=e.target.dataset.v;if(v)wholeView(v)};window.__floor=floor;window.__paint=paint;floor();
+  $('views').onclick=e=>{const v=e.target.dataset.v;if(v)wholeView(v)};window.__floor=floor;window.__paint=paint;applyReal();
   addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key==='\\'||e.code==='Backslash')){e.preventDefault();clean();return}if(e.key==='Escape'&&!$('pop').hidden){pop(false);$('disp').focus();return}
     if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input[type=text]'))return;if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
     e.preventDefault();const n=e.shiftKey?5:1;if(e.key==='ArrowRight'&&cur<=N)go(cur+n);if(e.key==='ArrowLeft')go(cur-n)});      // hold Shift to jump five steps      // left/right always change step, even with a slider focused
@@ -747,7 +777,7 @@ const main=async()=>{
     const draw1=i=>{if(FO)viewerFrame(i);else{const t=F>1?i/(F-1):1;frame(st,t,sec);root.updateMatrixWorld(true);const a=A0+st.turn(t);let c,d,el;
       if(STATIC){cam.position.copy(keep.pos);cam.lookAt(keep.tgt);cam.updateMatrixWorld()}else{const g=fr.fitAt(Math.max(1,shown(t)),a,EL,st.k(t),dFix);g.d=Math.max(g.d,dMin);const k=sc?1-Math.exp(-(i-last)/FPS/tau):1;sc=sc?sc.lerp(g.c,k):g.c;sd=sd?sd+(g.d-sd)*k:g.d;last=i;c=sc;d=sd;el=EL}      // ease toward each frame's aim, so the camera glides
       if(!STATIC){cam.position.set(c.x+d*Math.cos(el)*Math.sin(a),c.y+d*Math.sin(el),c.z+d*Math.cos(el)*Math.cos(a));cam.lookAt(c);cam.updateMatrixWorld()}}
-      grid.visible=cam.position.y>grid.position.y+2;shadow.visible=grid.visible&&!$('wire').checked;gl.render(scene,cam);
+      grid.visible=cam.position.y>grid.position.y+2;shadow.visible=grid.visible&&!$('wire').checked;syncInst(false);lines(real());gl.shadowMap.needsUpdate=true;gl.render(scene,cam);
       x.fillStyle=bg;x.fillRect(0,0,Wd,Ht);x.drawImage(gl.domElement,0,0);
       if(withTitle){const s=Math.min(Wd,Ht)/1080,pad=56*s;x.textBaseline='alphabetic';x.shadowColor=light?'rgba(255,255,255,.9)':'rgba(0,0,0,.75)';x.shadowBlur=14*s;x.fillStyle=light?'#1d1d1f':'#f5f5f7';x.font=`700 ${46*s}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;x.fillText(title,pad,Ht-pad-(meta.subtitle?40*s:0),Wd-pad*2);
         if(meta.subtitle){x.fillStyle=light?'#6e6e73':'#98989d';x.font=`500 ${28*s}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;x.fillText(meta.subtitle,pad,Ht-pad,Wd-pad*2)}x.shadowBlur=0;x.shadowColor='transparent'}};
