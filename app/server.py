@@ -158,7 +158,6 @@ class Handler(BaseHTTPRequestHandler):
                 if parts == ["api", "scene"]:
                     sc = {"title": body.get("title") or "New scene", "models": []}
                     for mid in body.get("models", []): add(sc, mid)
-                    if not sc["models"]: return self.send(400, {"error": "Pick a model."})
                     sid = "s-" + secrets.token_hex(4); scenes.write(sid, sc)
                     return self.send(200, {"id": sid})
                 if len(parts) == 4 and scenes.scene_file(parts[2]):
@@ -170,7 +169,7 @@ class Handler(BaseHTTPRequestHandler):
                                 if isinstance(n.get(k), (int, float)): e[k] = round(n[k], 3)
                     elif op == "remove":
                         i = body.get("index")
-                        if isinstance(i, int) and 0 <= i < len(sc["models"]) and len(sc["models"]) > 1: sc["models"].pop(i)
+                        if isinstance(i, int) and 0 <= i < len(sc["models"]): sc["models"].pop(i)
                     elif op == "title": sc["title"] = str(body.get("title", ""))[:80] or sc["title"]
                     else: return self.send(404, {"error": "Not found"})
                     scenes.write(sid, sc)
