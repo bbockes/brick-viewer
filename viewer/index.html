@@ -63,7 +63,15 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .stage canvas:active{cursor:grabbing}
 .app.pov .stage canvas,.app.pov .stage canvas:active{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23000' stroke-opacity='.55' stroke-width='3'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Ccircle cx='14' cy='14' r='1.6' fill='%23fff' stroke='%23000' stroke-opacity='.55'/%3E%3C/svg%3E") 14 14, crosshair}
-.tools{margin-left:auto}.app.empty #panel,.app.nosel .brand,.app.nosel .dock,.app.nosel .pull,.app.nosel #views,.app.nosel #dicebox{display:none!important}
+.tools{margin-left:auto}
+#mtools button{--c:#1a8cff;display:inline-flex;align-items:center;justify-content:center}#mtools button svg{width:18px;height:18px}
+#mtools #mturn{--c:#e08600;padding:0 12px}#mtools button:hover,#mtools button:focus-visible{color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+#mtools button:active,#mtools #mmove[aria-pressed=true]{color:#fff;background:var(--c)}
+
+.vdrop{position:relative;display:inline-flex}.vmenu{position:absolute;top:100%;right:0;margin-top:6px;padding:4px;border-radius:12px;display:none;flex-direction:column;min-width:120px;z-index:6}
+.vdrop::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px}
+.vdrop:hover .vmenu,.vdrop:focus-within .vmenu{display:flex}
+.vmenu button{border:0;background:none;text-align:left;font-size:14px;font-weight:500;padding:9px 12px;border-radius:9px;color:var(--ink)}.vmenu button:hover,.vmenu button:focus-visible{background:color-mix(in srgb,var(--ink) 8%,transparent)}.app.empty #panel,.app.nosel .brand,.app.moving .dock,.app.moving .pull,.app.nosel .dock,.app.nosel .pull,.app.nosel #mtools,.app.nosel #views,.app.nosel #dicebox{display:none!important}
 .glass{background:linear-gradient(160deg,var(--sheen),transparent 55%),var(--glass);-webkit-backdrop-filter:saturate(190%) blur(26px);backdrop-filter:saturate(190%) blur(26px);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--rim2),0 1px 2px rgba(0,0,0,.06),0 12px 32px light-dark(rgba(0,0,0,.12),rgba(0,0,0,.4))}
 .glass .glass{box-shadow:inset 0 1px 0 var(--rim)}
 .top{position:absolute;top:16px;left:20px;right:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
@@ -219,7 +227,7 @@ h3 span{color:var(--soft);font-weight:500}
   <div class="top">
     <div class="brand"><h1 id="mtitle">Build guide</h1><p id="msub"></p></div>
     <div class="tools">
-            <div class="seg glass" id="views" aria-label="Camera views"><button data-v="hero">Main</button><button data-v="top">Top</button><button data-v="rear">Rear</button><button data-v="under">Under</button></div><button class="pill glass" id="scn" title="Models on this canvas" aria-label="Models on this canvas" aria-expanded="false" aria-controls="spop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></button><button class="pill glass" id="vid" title="Make a video" aria-label="Make a video" aria-expanded="false" aria-controls="vpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/></svg></button><button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
+            <div class="seg glass" id="mtools" aria-label="Move this model"><button id="mmove" data-a="move" aria-pressed="false">Move</button><button id="mturn" data-a="turn" title="Turn 90°" aria-label="Turn 90 degrees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4.5h-4.5"/></svg></button></div><div class="vdrop" id="views"><button class="pill glass" id="vbtn" title="Camera views" aria-label="Camera views" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><div class="vmenu glass" role="menu"><button role="menuitem" data-v="hero">Main</button><button role="menuitem" data-v="top">Top</button><button role="menuitem" data-v="rear">Rear</button><button role="menuitem" data-v="under">Under</button></div></div><button class="pill glass" id="scn" title="Models on this canvas" aria-label="Models on this canvas" aria-expanded="false" aria-controls="spop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></button><button class="pill glass" id="vid" title="Make a video" aria-label="Make a video" aria-expanded="false" aria-controls="vpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/></svg></button><button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
     </div>
   </div>
   <div class="pop glass" id="pop" hidden role="group" aria-label="Display settings">
@@ -478,13 +486,13 @@ const main=async()=>{
   addEventListener('pointerdown',e=>{if(!$('pop').hidden&&!e.target.closest('#pop,#disp'))pop(false)});
   $('views').onclick=e=>{const v=e.target.dataset.v;if(v)wholeView(v)};window.__floor=floor;window.__paint=paint;floor();
   addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key==='\\'||e.code==='Backslash')){e.preventDefault();clean();return}if(e.key==='Escape'&&!$('pop').hidden){pop(false);$('disp').focus();return}
-    if(!(kb||SEL>=0)||pov||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input[type=text]'))return;if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    if(!(kb||SEL>=0)||moveG>=0||pov||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input[type=text]'))return;if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
     e.preventDefault();const d=e.key==='ArrowRight'?1:-1;if(kb==='pull')setBoom(Math.round(boom*100)+d*(e.shiftKey?10:4));else go(cur+d*(e.shiftKey?5:1))});      // ← → change the step (Shift: five) once the Steps bar has been clicked, or the pull-apart once its box has; otherwise the arrows fly the camera
   document.addEventListener('pointerdown',e=>{kb=e.target.closest('.dock')?'steps':e.target.closest('.pull')?'pull':null},true);
   const tab=a=>{for(const n of[1,2]){$('t'+n).setAttribute('aria-selected',n===a);$('p'+n).hidden=n!==a}};$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
   let dn=null;$('c').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});$('c').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(!pov&&figHit()){enter();return}
     let hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!faded(p)).map(p=>p.b))[0];const hg=hit?(P[hit.object.userData.i].g||0):-1;sel.clear();
-    if(hit&&hg!==SEL){selectG(hg);hit=null}else if(!hit)selectG(-1);      // the first click picks the model; once it is selected, clicking a part picks the part
+    if(hit&&hg!==SEL){selectG(hg);hit=null}else if(!hit&&moveG<0)selectG(-1);      // while moving a model, an empty click leaves it selected so Move and Turn stay on screen      // the first click picks the model; once it is selected, clicking a part picks the part
     picked=hit?hit.object.userData.i:-1;
     if(hit){const p=P[picked];$('pick').innerHTML=`<b>${esc(p.L.name)}</b>${esc(D.colors[p.L.color].name)}, part ${esc(p.L.bl)}. Added in step ${p.ls+1}.`}$('pick').hidden=!hit;lift();paint()});
   const gone=()=>P.reduce((n,p)=>n+(p.del?1:0),0),left=()=>{const q=D.lots.map(()=>0);for(const p of P)if(!p.del)q[p.l]++;return q};
@@ -542,7 +550,7 @@ const main=async()=>{
   const gbox=g=>gp(g).filter(p=>!p.del).reduce((a,p)=>a.union(wbox(p)),new THREE.Box3());
   const SH=[],shade=()=>{GR.forEach((_,g)=>{const b=gbox(g);if(b.isEmpty())return;const m=SH[g]||(SH[g]=(()=>{const o=new THREE.Mesh(SHG,shadow.material);o.renderOrder=-1;shadow.add(o);return o})()),c=b.getCenter(new V()),z=b.getSize(new V());m.position.set(c.x,0,c.z);m.scale.set(z.x*1.15,1,z.z*1.1)})};
   shade();
-  const mark=()=>{shade();BH.visible=moveG>=0;if(BH.visible){BH.box.copy(gbox(moveG));BH.updateMatrixWorld(true)}draw()};
+  const mark=()=>{document.querySelector('.app').classList.toggle('moving',moveG>=0);$('mmove').setAttribute('aria-pressed',moveG>=0&&moveG===SEL);shade();BH.visible=moveG>=0;if(BH.visible){BH.box.copy(gbox(moveG));BH.updateMatrixWorld(true)}draw()};
   const bake=(g,D4)=>{for(const p of gp(g)){const m=p.m,M=new THREE.Matrix4().set(m[3],m[4],m[5],m[0],m[6],m[7],m[8],m[1],m[9],m[10],m[11],m[2],0,0,0,1).premultiply(D4),e=M.elements;
       p.m=[e[12],e[13],e[14],e[0],e[4],e[8],e[1],e[5],e[9],e[2],e[6],e[10]];for(const o of[p.b,p.ln,p.lk,p.sk,p.fat])o&&o.matrix.copy(M);
       const G=geo[p.L.part],A=G.g.attributes.position,st=Math.max(1,Math.floor(A.count/PTS));p.box=G.g.boundingBox.clone().applyMatrix4(M);p.mid=p.box.getCenter(new V());p.pts=[];for(let j=0;j<A.count;j+=st)p.pts.push(new V().fromBufferAttribute(A,j).applyMatrix4(M))}
@@ -592,7 +600,7 @@ const main=async()=>{
   const spop=open=>{$('spop').hidden=!open;$('scn').setAttribute('aria-expanded',open);if(open){pop(false);vpop(false);slist()}};
   let adding=false,catalog=null;
   const slist=()=>{if($('spop').hidden)return;const rows=GR,many=true;
-    $('spop').innerHTML=rows.map((g,i)=>`<div class="srow${i===moveG?' on':''}${i===SEL?' sel':''}"><button class="sname" data-a="sel" data-i="${i}" aria-pressed="${i===SEL}" title="Select ${esc(g.title)}: show its steps and go to it">${esc(g.title)}</button>${many?`<button data-a="move" data-i="${i}" aria-pressed="${i===moveG}">Move</button><button data-a="turn" data-i="${i}" title="Turn 90°" aria-label="Turn 90 degrees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4.5h-4.5"/></svg></button><button data-a="rm" data-i="${i}" title="Take off the canvas" aria-label="Remove ${esc(g.title)}">✕</button>`:''}</div>`).join('')+
+    $('spop').innerHTML=rows.map((g,i)=>`<div class="srow${i===moveG?' on':''}${i===SEL?' sel':''}"><button class="sname" data-a="sel" data-i="${i}" aria-pressed="${i===SEL}" title="Select ${esc(g.title)}: show its steps and go to it">${esc(g.title)}</button><button data-a="rm" data-i="${i}" title="Take off the canvas" aria-label="Remove ${esc(g.title)}">✕</button></div>`).join('')+
       `<button class="sadd" data-up="1">Upload a .io file…</button>`+
       `<button class="sadd" id="sadd">${adding?'Cancel':'Add a demo or saved model…'}</button>`+(adding?`<div class="spick">${catalog?catalog.map(m=>`<button data-add="${esc(m.id)}">${esc(m.title)}<small>${esc(m.subtitle||'')}</small></button>`).join(''):'<div class="snote">Loading…</div>'}</div>`:'')};
   window.__slist=slist;
@@ -614,12 +622,16 @@ const main=async()=>{
     if(t.id==='sadd'){adding=!adding;slist();if(adding&&!catalog){catalog=await fetch('/api/models').then(r=>r.json()).catch(()=>[]);slist()}return}
     if(t.dataset.add){addModel(t.dataset.add,t);return}
     const i=+t.dataset.i;if(t.dataset.a==='sel'){if(SEL===i)selectG(-1);else{selectG(i);jump(i)}slist()}
-    else if(t.dataset.a==='move')pick(moveG===i?-1:i);
+    else if(t.dataset.a==='rm')removeG(i)};
+  const removeG=async i=>{if(!confirm(`Take ${GR[i].title} off this canvas?`))return;
+    if(SID)await post(`/api/scene/${SID}/remove`,{index:i}).catch(()=>0);
+    else{const r=await post('/api/scene',{title:meta.title||'New scene',models:[]}).catch(()=>null);if(r)return location.href='/view?m='+r.id}      // a lone model is a one-model canvas: make it a saved canvas, now empty
+    location.reload()};
+  // Move and turn act on the selected model and sit on the toolbar, so they are there as soon as a model is selected
+  $('mtools').onclick=async e=>{const t=e.target.closest('button'),i=SEL;if(!t||i<0)return;
+    if(t.dataset.a==='move')pick(moveG===i?-1:i);
     else if(t.dataset.a==='turn'){const m=moveG;moveG=i;turn(90);moveG=m;mark()}
-    else if(t.dataset.a==='rm'&&confirm(`Take ${GR[i].title} off this canvas?`)){
-      if(SID)await post(`/api/scene/${SID}/remove`,{index:i}).catch(()=>0);
-      else{const r=await post('/api/scene',{title:meta.title||'New scene',models:[]}).catch(()=>null);if(r)return location.href='/view?m='+r.id}      // a lone model is a one-model canvas: make it a saved canvas, now empty
-      location.reload()}};
+};
 
 
   // ---- fly the camera with the arrow keys: ↑ ↓ forward and back, ← → left and right, Option+↑ ↓ up and down; hold Shift to go faster.
@@ -635,7 +647,7 @@ const main=async()=>{
     requestAnimationFrame(flyLoop)};
   addEventListener('keydown',e=>{if(pov||rec||kb||e.metaKey||e.ctrlKey||!ARR.includes(e.key)||e.target.matches('input,textarea'))return;
     if(e.shiftKey&&moveG>=0&&(e.key==='ArrowUp'||e.key==='ArrowDown'))return;
-    if(SEL>=0&&!e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;      // with a model selected, ← → change its steps; Option+← → slide the camera      // that's lifting the model being moved
+    if(SEL>=0&&moveG<0&&!e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;      // with a model selected, ← → change its steps; Option+← → slide the camera      // that's lifting the model being moved
     e.preventDefault();flyFast=e.shiftKey;if(!flying.size){flyT=performance.now()-30;requestAnimationFrame(flyLoop)}if(!flying.has(e.key))flying.set(e.key,flyVec(e.key,e.altKey)),flyDown[e.key]=performance.now()});
   const flyDown={};
   addEventListener('keyup',e=>{const k=e.key;flyFast=e.shiftKey;if(ARR.includes(k))setTimeout(()=>flying.delete(k),Math.max(0,90-(performance.now()-(flyDown[k]||0))))});      // a quick tap still moves a little
