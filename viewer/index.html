@@ -302,7 +302,7 @@ const main=async()=>{
   if(!window.THREE||!THREE.OrbitControls)return fail('The 3D library could not load. Check your connection and reload.');
   const D=await load(SRC),N=D.pieces.reduce((a,p)=>Math.max(a,p.s+1),0),V=THREE.Vector3;
   const meta=D.meta||{},done='Finished build',MK=meta.key||MP||'model';
-  PKEY=KEY+':'+MK;prog=rd(PKEY)||(MK===OLD&&rd(OLD))||{};prog={step:prog.step,got:prog.got||{}};
+  PKEY=KEY+':'+MK;prog=rd(PKEY)||(MK===OLD&&rd(OLD))||{};prog={step:prog.step,steps:prog.steps||{},got:prog.got||{}};
   if(meta.title){$('mtitle').textContent=meta.title;document.title=meta.title+' Build Guide'}$('msub').textContent=meta.subtitle||'';
   let gl;try{gl=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true})}catch(e){return fail('This browser has 3D graphics (WebGL) turned off.')}
   gl.setPixelRatio(Math.min(devicePixelRatio,2));gl.outputEncoding=THREE.sRGBEncoding;
@@ -346,7 +346,8 @@ const main=async()=>{
   // Each model on the canvas has its own steps and pull-apart. p.s stays the scene-wide step (the video uses it); p.ls is the step within the piece's own model.
   // A is the model whose steps the Steps bar shows (cur, NA and boom are that model's); CUR and BM hold every model's current step and pull-apart.
   const GN=[],GS=[];P.forEach(p=>{const g=p.g||0;if(GS[g]===undefined||p.s<GS[g])GS[g]=p.s});P.forEach(p=>{const g=p.g||0;p.ls=p.s-GS[g];GN[g]=Math.max(GN[g]||0,p.ls+1)});for(let g=0;g<Math.max(1,(meta.groups||[]).length);g++)GN[g]=GN[g]||0;
-  let A=0,SEL=-1,kb=null;const CUR=GN.map(n=>n+1),BM=GN.map(()=>0);let NA=GN[0];
+  let A=0,SEL=-1,kb=null;const gk=g=>{const G=meta.groups||[];return (G[g]||{}).id?G[g].id+(G.slice(0,g).filter(x=>x.id===G[g].id).length?'#'+G.slice(0,g).filter(x=>x.id===G[g].id).length:''):'m'},CUR=GN.map((n,g)=>{const v=prog.steps[gk(g)]??(GN.length===1?prog.step:undefined);return Number.isInteger(v)?Math.max(0,Math.min(n+1,v)):n+1}),BM=GN.map(()=>0);      // every model keeps its own step, so adding another one doesn't change it
+  let NA=GN[0];
   const ST=p=>rec?p.s:p.ls,inA=p=>rec||(p.g||0)===A,CG=p=>rec?cur:CUR[p.g||0],NGf=p=>rec?N:GN[p.g||0],bm=p=>rec?boom:BM[p.g||0],Nn=()=>rec?N:NA;
   const faded=p=>$('fade').checked&&CG(p)<=NGf(p)&&ST(p)<CG(p)-1;
   const VIEW={hero:[.4,.62,1],top:[0,1,.02],rear:[.6,.55,-1],under:[.5,-.75,1],front:[0,.18,1],back:[0,.18,-1],left:[-1,.18,0],right:[1,.18,0]};
@@ -438,7 +439,7 @@ const main=async()=>{
   const dims=(()=>{const z=whole.getSize(new V()),cm=v=>Math.round(v/20*.8);return`About ${Math.round(z.z/20)} studs long, ${Math.round(z.x/20)} wide and ${Math.round(z.y/8)} plates tall: ${cm(z.z)} × ${cm(z.x)} × ${Math.round(z.y/20*.8*10)/10} cm. The grid on the floor is one stud per square.`})();
   const svg=d=>`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,ICON={next:svg('M7.5 4l6 6-6 6'),again:svg('M4 10a6 6 0 1 0 1.8-4.3M4 3.5V6h2.5')};
   const mt=()=>(meta.groups||[]).length>1?`<p class="eye">${esc(meta.groups[A].title)}</p>`:'';
-  const go=(n,first,keep)=>{cur=Math.max(0,Math.min(NA+1,n));CUR[A]=cur;picked=-1;if(!keep)sel.clear();$('pick').hidden=true;prog.step=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===0;$('next').innerHTML=cur>NA?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>NA?'Start over':cur===NA?'Finish':'Next step');
+  const go=(n,first,keep)=>{cur=Math.max(0,Math.min(NA+1,n));CUR[A]=cur;picked=-1;if(!keep)sel.clear();$('pick').hidden=true;prog.step=cur;prog.steps[gk(A)]=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===0;$('next').innerHTML=cur>NA?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>NA?'Start over':cur===NA?'Finish':'Next step');
     $('step').setAttribute('aria-valuetext',cur>NA?done:'Step '+cur+' of '+NA);$('dstep').textContent=cur>NA?done:`Step ${cur} of ${NA}`;      // step 0 is the empty table: nothing is shown until step 1
     if(cur>NA||cur===0){$('p1').innerHTML=mt()+`<p class="eye">${cur?esc(done):'Step 0 · nothing built yet'}</p><h2 class="big">${P.filter(p=>inA(p)&&!p.del).length}<span>pieces, ${NA} steps</span></h2><p class="note">Drag to turn it, pinch or scroll to zoom, and tap any part to see what it is.</p><button class="primary wide" id="begin">Start building</button>
       <div class="info"><h3>Before you start</h3><p>Sort your bricks with the All parts list. Each step's new parts are outlined in blue.</p><h3>Size</h3><p>${dims}</p>${(meta.warnings||[]).map(w=>`<h3>Not shown</h3><p>${esc(w)}</p>`).join('')}</div>`;$('begin').onclick=()=>go(1)}
@@ -941,7 +942,7 @@ const main=async()=>{
   {let fresh=false;GR.forEach((g,i)=>{if(g.y==null){g.y=0;settle(i);fresh=true}});if(fresh)saveLayout()}
   if(GR.length)GL=baseOf(gp(0))+(GR[0].y||0);floor();      // the ground is where the first model rests when it hasn't been lifted, even if it was saved up in the air
        // the floor stays where the canvas first put it, whatever happens to the models afterwards
-  $('load').hidden=true;document.querySelector('.app').classList.add('nosel');if(!P.length){document.querySelector('.app').classList.add('empty');wide(true,true)}go(Number.isInteger(prog.step)?prog.step:NA+1,true);requestAnimationFrame(tick);
+  $('load').hidden=true;document.querySelector('.app').classList.add('nosel');if(!P.length){document.querySelector('.app').classList.add('empty');wide(true,true)}go(CUR[0],true);requestAnimationFrame(tick);
 };
 main().catch(e=>{console.error(e);fail('The model could not load. Reload the page to try again.')});
 }
