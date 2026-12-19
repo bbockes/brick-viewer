@@ -326,7 +326,7 @@ const main=async()=>{
   const GAP=34;P.forEach(p=>{const d=new V(...DIR[p.d]);let q=null;for(const j of p.u||[])if(!q||P[j].O.dot(d)>q.O.dot(d))q=P[j];
     p.O=p.u?q?q.O.clone().addScaledVector(d,GAP):new V():new V(0,(p.mid.y-mid.y)*2.6,0)});      // older model.json without attachments: spread by height
   const burst=(p,k)=>cur>N||p.s===cur-1?p.O.clone().multiplyScalar(k):new V();      // pull apart moves only this step's parts; the finished build pulls everything
-  const wbox=p=>p.box.clone().translate(burst(p,boom)).applyMatrix4(root.matrixWorld);
+  const DMX=new THREE.Matrix4(),ONE=new V(1,1,1),wbox=p=>(p.dr&&p.dr.a?p.box.clone().applyMatrix4(DMX.compose(p.h.position,p.h.quaternion,ONE)):p.box.clone().translate(burst(p,boom))).applyMatrix4(root.matrixWorld);      // an open door's box turns with it
   const camDir=()=>{const v=cam.position.clone().sub(ctl.target);return v.lengthSq()>1e-6&&isFinite(v.x)?v.normalize():new V(...VIEW.hero).normalize()};
   const docked=()=>getComputedStyle(document.querySelector('.dock')).position==='absolute';
 
@@ -410,8 +410,11 @@ const main=async()=>{
       $('p1').innerHTML=`<h2 class="big">Step ${cur}<span>of ${N}</span></h2><h3>Parts <span>${n}</span></h3><div class="need">${Object.keys(c).map(i=>card(i,c[i])).join('')}</div>`}
     $('p1').scrollTop=0;t0=calm||first||keep?0:performance.now();
     paint();floor();if(first)wholeView('hero',true);if($('auto').checked&&!keep){const k=++ask;requestAnimationFrame(()=>k===ask&&follow(first))}};
+  // doors swing about their hinge (the part's origin, at the edge of the leaf) by turning the part's group about it
+  const DYA=new V(0,1,0),DTV=new V(),doorPose=(d,o,p)=>{const q=p.h.quaternion;if(!d.a){q.identity();return}q.setFromAxisAngle(DYA,d.a*d.sg);DTV.copy(d.piv).applyQuaternion(q);o.add(d.piv).sub(DTV)};
   const pose=now=>{let busy=false,k=0;const s=cur-1,n=P.filter(p=>p.s===s&&!p.del).length||1,gap=Math.min(160,1500/n);P.forEach(p=>{if(!p.h.visible)return;const o=p.h.position.copy(burst(p,boom));
-      if(p.s===s&&t0){const u=Math.min(1,Math.max(0,(now-t0-k++*gap)/TIME)),e=(1-u)**3;if(u<1)busy=true;o.addScaledVector(p.dir,DROP*e)}});if(!busy)t0=0;return busy};
+      if(p.s===s&&t0){const u=Math.min(1,Math.max(0,(now-t0-k++*gap)/TIME)),e=(1-u)**3;if(u<1)busy=true;o.addScaledVector(p.dir,DROP*e)}
+      if(p.dr)doorPose(p.dr,o,p)});if(!busy)t0=0;return busy};
   const lift=()=>{const p=$('pick').style;if(docked()){const a=$('stage').getBoundingClientRect(),k=$('pick').getBoundingClientRect(),t=Math.min(...['.dock','.pull'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return r.left<k.right&&r.right>k.left?r.top:a.bottom}));p.bottom=(a.bottom-t+20)+'px'}else p.bottom=''};
   const size=()=>{if(rec)return;lift();const b=$('stage').getBoundingClientRect();if(!b.width||!b.height)return;gl.setSize(b.width,b.height,false);for(const m of Object.values(FAT))m.resolution.set(b.width,b.height);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();gl.render(scene,cam);draw()};      // render now: a resize clears the canvas before the next frame
   let sliding=false;const ro=new ResizeObserver(()=>{const a=cam.aspect;size();if(sliding)return;if(cur&&Math.abs(a-cam.aspect)>.15)mode==='step'?follow(true,true):wholeView('keep',true)});size();ro.observe($('stage'));
@@ -451,7 +454,7 @@ const main=async()=>{
     instL=[...by].map(([l,ps])=>{const L=D.lots[l],m=new THREE.InstancedMesh(geo[L.part].g,mat(L.color,''),ps.length);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);instG.add(m);return{m,ps}})};
   const syncInst=on=>{if(on&&!instL)buildInst();instG.visible=on;instOn=on;
     if(!on){P.forEach(p=>p.b.visible=true);return}
-    for(const{m,ps}of instL){ps.forEach((p,k)=>{if(p.h.visible&&!p.dm){tmx.copy(p.b.matrix);const e=tmx.elements,o=p.h.position;e[12]+=o.x;e[13]+=o.y;e[14]+=o.z;m.setMatrixAt(k,tmx);p.b.visible=false}else{m.setMatrixAt(k,zeroM);p.b.visible=true}});m.instanceMatrix.needsUpdate=true}
+    for(const{m,ps}of instL){ps.forEach((p,k)=>{if(p.h.visible&&!p.dm){if(p.dr&&p.dr.a)tmx.compose(p.h.position,p.h.quaternion,ONE).multiply(p.b.matrix);else{tmx.copy(p.b.matrix);const e=tmx.elements,o=p.h.position;e[12]+=o.x;e[13]+=o.y;e[14]+=o.z}m.setMatrixAt(k,tmx);p.b.visible=false}else{m.setMatrixAt(k,zeroM);p.b.visible=true}});m.instanceMatrix.needsUpdate=true}
     for(const p of P)if(mat(p.L.color,'').transparent)p.b.visible=true};
   const lines=hide=>{for(const p of P)p.ln.visible=!hide||!!p.hl||mat(p.L.color,'').transparent};      // see-through parts keep their lines, or they'd change look while the camera moves
   const applyReal=()=>{const r=real();EDGE.value=r?1:0;gl.shadowMap.enabled=r;key.castShadow=r;catcher.visible=r;scene.environment=r?studio():null;
@@ -530,7 +533,7 @@ const main=async()=>{
   // ---- character view: a figure to scale (1 unit = 1 LDraw unit, same as the model) stands on the build.
   // Click it and the camera swoops down behind its head and into its eyes; then the arrow keys walk it around.
   var pov=null;      // var: move() and tick() check it before this section has run
-  const FIG={drop:null,g:new THREE.Group(),hide:[],on:false,ready:false,pos:new V(),yaw:0,pitch:0,vy:0,ground:true,h:100,eye:80,front:10,baseY:0},UP=new V(0,1,0),STEP=10,RAD=16;
+  const FIG={drop:null,g:new THREE.Group(),hide:[],on:false,ready:false,pos:new V(),yaw:0,pitch:0,vy:0,ground:true,h:100,eye:80,front:10,baseY:0},UP=new V(0,1,0),STEP=10,MAXSTEP=52,RAD=16;      // MAXSTEP: the tallest step he walks up without jumping (two bricks), so stairs, ledges and ramps are all walkable
   const fwdOf=(yaw,pitch=0)=>new V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
   // First-person body. Looking out of its eyes you see what a real person would: the chest below, its arms reaching out in front
   // with the hands, and the toes of its shoes. So the real body stays (without its head, cap and arms), and the arms are drawn
@@ -553,6 +556,21 @@ const main=async()=>{
     FIG.g.visible=false;scene.add(FIG.g);FIG.ready=true;if($('fig').checked)figOn(true,true)}).catch(()=>{});
   // the parts that are standing right now, with their boxes in the scene
   let figBoxes=null;const solid=()=>figBoxes||(figBoxes=P.filter(p=>p.h.visible).map(p=>({p,m:p.b,b:wbox(p)})));
+  // Doors: a part named "Door …" (not a frame) that is wider than it is thick and hinged at its origin. It swings open, away from him, when he comes
+  // within reach, and closes again behind him; they all close when he leaves character view.
+  const DOORS=P.filter(p=>/^door\b(?!,)/i.test(p.L.name||'')&&!/frame/i.test(p.L.name)).map(p=>{const bb=geo[p.L.part].g.boundingBox,M=p.b.matrix,wd=bb.max.x-bb.min.x;
+    if(wd<40||bb.min.x<-10||wd<=bb.max.z-bb.min.z)return null;const u=new V(1,0,0).transformDirection(M);u.y=0;if(u.lengthSq()<.5)return null;u.normalize();
+    const d={p,piv:new V().setFromMatrixPosition(M),u,w:new V(u.z,0,-u.x),wd,a:0,t:0,sg:1};p.door=p.dr=d;return d}).filter(Boolean);
+  // knobs, handles and anything small that sits on a door (or on one of those) swings with it
+  for(const d of DOORS){const i=P.indexOf(d.p),bx=d.p.box.clone().expandByScalar(8),sz=new V();let grew=true;const on=new Set([i]);
+    while(grew){grew=false;P.forEach((q,j)=>{if(on.has(j)||q.dr||!(q.u||[]).some(k=>on.has(k)))return;q.box.getSize(sz);
+      if(Math.max(sz.x,sz.y,sz.z)>45||!bx.containsPoint(q.box.getCenter(new V())))return;on.add(j);q.dr=d;grew=true})}}
+  const doorTick=dt=>{if(!DOORS.length)return;const lp=FIG.pos.clone().applyMatrix4(root.matrixWorld.clone().invert());let ch=false;
+    for(const d of DOORS){const p=d.p;if(!p.h.visible)continue;
+      const dx=lp.x-d.piv.x,dz=lp.z-d.piv.z,t=Math.max(0,Math.min(d.wd,dx*d.u.x+dz*d.u.z)),dist=Math.hypot(d.piv.x+d.u.x*t-lp.x,d.piv.z+d.u.z*t-lp.z),lvl=lp.y>p.box.min.y&&lp.y-FIG.h<p.box.max.y;
+      if(d.t===0&&lvl&&dist<90){d.sg=-(Math.sign(dx*d.w.x+dz*d.w.z)||1);d.t=1.75}else if(d.t!==0&&(dist>150||!lvl))d.t=0;
+      if(d.a!==d.t){const st=2.8*dt;d.a+=Math.max(-st,Math.min(st,d.t-d.a));ch=true}}
+    if(ch){figBoxes=null;draw()}};
   const near=(pos,r)=>{const q=new THREE.Box3(pos.clone().add(new V(-r,-r,-r)),pos.clone().add(new V(r,FIG.h+r,r)));return solid().filter(o=>o.b.intersectsBox(q))};
   // Rays against the parts. Big parts (baseplates have tens of thousands of triangles) get a grid of cells, so a ray only
   // tests the triangles in the cells it passes through; small parts are tested whole.
@@ -585,7 +603,7 @@ const main=async()=>{
     return hit};
   const floorY=()=>grid.position.y+1,under=(all,x,z)=>all.filter(o=>o.b.min.x<=x&&x<=o.b.max.x&&o.b.min.z<=z&&z<=o.b.max.z);
   // the highest surface under the figure that it can stand on (no higher than a step up from y)
-  const groundAt=(x,z,y,objs)=>{let g=floorY();for(const[a,b]of[[0,0],[9,0],[-9,0],[0,7],[0,-7]]){const h=ray(new V(x+a,y+STEP+1,z+b),new V(0,-1,0),y+STEP+1-g+1,objs);if(h)g=Math.max(g,h.point.y)}return g};
+  const groundAt=(x,z,y,objs)=>{let g=floorY();for(const[a,b]of[[0,0],[9,0],[-9,0],[0,7],[0,-7]]){const h=ray(new V(x+a,y+MAXSTEP+1,z+b),new V(0,-1,0),y+MAXSTEP+1-g+1,objs);if(h)g=Math.max(g,h.point.y)}return g};
   // where it stands: the lowest open, level spot on the build (its base), as near the front as possible; else the floor in front
   const place=()=>{root.updateMatrixWorld(true);figBoxes=null;const all=solid(),W=all.reduce((a,o)=>a.union(o.b),new THREE.Box3()),C=W.getCenter(new V()),Z=W.getSize(new V());
     const st=Math.max(20,Math.ceil(Math.max(Z.x,Z.z)/48/20)*20),spots=[];
@@ -661,25 +679,29 @@ const main=async()=>{
     pov={from,phase:'in',t:performance.now(),dur:calm?1:2200,yaw0:FIG.yaw,yaw1:yaw,path:flight(from,yaw),last:0,bob:0};walkUI(true);$('leave').focus({preventScroll:true})};
   const leave=now=>{if(!pov)return;if(now===true||calm){land();return}if(pov.phase!=='walk')return;const{e,f}=eyeAt(FIG.pos,FIG.yaw,FIG.pitch);
     pov.phase='out';pov.t=performance.now();pov.dur=1400;pov.path=flight({pos:pov.from.pos,tgt:pov.from.tgt,fov:pov.from.fov},FIG.yaw);pov.look=e.clone().add(f.multiplyScalar(600));for(const k in keys)delete keys[k]};
-  const land=()=>{const fr=pov.from;cam.position.copy(fr.pos);ctl.target.copy(fr.tgt);cam.fov=fr.fov;cam.near=fr.near;cam.updateProjectionMatrix();ctl.enabled=true;ctl.update();FIG.pitch=0;FIG.g.visible=FIG.on;VM.g.visible=false;for(const o of FIG.hide)o.visible=true;pov=null;walkUI(false);draw()};
+  const land=()=>{for(const d of DOORS){d.a=d.t=0}figBoxes=null;const fr=pov.from;cam.position.copy(fr.pos);ctl.target.copy(fr.tgt);cam.fov=fr.fov;cam.near=fr.near;cam.updateProjectionMatrix();ctl.enabled=true;ctl.update();FIG.pitch=0;FIG.g.visible=FIG.on;VM.g.visible=false;for(const o of FIG.hide)o.visible=true;pov=null;walkUI(false);draw()};
   $('leave').onclick=()=>leave();
   const look=(p,t,fov)=>{cam.position.copy(p);cam.lookAt(t);if(fov&&cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}};
   // try to move the figure by d: blocked by anything in the way above a step's height, sliding along walls
   const free=(pos,d,objs)=>{const L=d.length();if(L<1e-6)return true;const dir=d.clone().divideScalar(L),side=new V(dir.z,0,-dir.x);
-    for(const hh of[STEP+1,FIG.h*.35,FIG.h*.6,FIG.h*.85])for(const o of[-13,0,13])if(ray(pos.clone().addScaledVector(UP,hh).addScaledVector(side,o),dir,RAD+L,objs))return false;return true};
+    for(const hh of[MAXSTEP+1,Math.max(FIG.h*.6,MAXSTEP+10),Math.max(FIG.h*.85,MAXSTEP+30)])for(const o of[-13,0,13])if(ray(pos.clone().addScaledVector(UP,hh).addScaledVector(side,o),dir,RAD+L,objs))return false;return true};
   const povTick=now=>{const u=Math.min(1,(now-pov.t)/pov.dur);
     if(pov.phase==='in'){FIG.yaw=pov.yaw0+(((pov.yaw1-pov.yaw0+Math.PI*3)%(Math.PI*2))-Math.PI)*io(sm(0,.45,u));pose1();const k=pov.path(io(u));look(k.p,k.t,k.fov);
       inside(cam.position.distanceTo(FIG.pos.clone().addScaledVector(UP,FIG.eye))<=FIG.h*.45);if(u>=1){pov.phase='walk';pov.last=now;inside(true,true)}return true}
     if(pov.phase==='out'){const k=pov.path(io(1-u));look(k.p,u<.45?pov.look.clone().lerp(k.t,io(sm(0,.45,u))):k.t,k.fov);inside(cam.position.distanceTo(FIG.pos.clone().addScaledVector(UP,FIG.eye))<=FIG.h*.45);if(u>=1)land();return true}
     const dt=Math.min(.05,(now-pov.last)/1000);pov.last=now;
     const turn=(keys.ArrowLeft||keys.a?1:0)-(keys.ArrowRight||keys.d?1:0),go1=(keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0),run=keys.Shift?2.2:1;
-    FIG.yaw+=turn*1.9*dt;const objs=near(FIG.pos,RAD+60);let moved=false;
+    FIG.yaw+=turn*1.9*dt;const objs=near(FIG.pos,RAD+60),prev=FIG.pos.clone();let moved=false;
     if(go1){const d=fwdOf(FIG.yaw).multiplyScalar(go1*170*run*dt);
       for(const t of[d,new V(d.x,0,0),new V(0,0,d.z)])if(free(FIG.pos,t,objs)){FIG.pos.add(t);moved=true;break}
       const C0=whole.clone().applyMatrix4(root.matrixWorld).getCenter(new V()),lim=FR*.9,o=FIG.pos.clone().sub(C0).setY(0);if(o.length()>lim){o.setLength(lim);FIG.pos.x=C0.x+o.x;FIG.pos.z=C0.z+o.z}}      // stay over the floor
     if(keys[' ']&&FIG.ground){FIG.vy=430;FIG.ground=false}
-    FIG.vy-=2400*dt;FIG.pos.y+=FIG.vy*dt;const g=groundAt(FIG.pos.x,FIG.pos.z,FIG.pos.y,objs);
-    if(FIG.pos.y<=g){FIG.pos.y=FIG.ground||g-FIG.pos.y<=STEP?g:FIG.pos.y;FIG.vy=0;FIG.ground=true}else if(FIG.pos.y-g>1)FIG.ground=false;
+    doorTick(dt);
+    FIG.vy-=2400*dt;FIG.pos.y+=FIG.vy*dt;let g=groundAt(FIG.pos.x,FIG.pos.z,FIG.pos.y,objs);
+    if(moved&&FIG.ground&&g-prev.y>STEP&&ray(new V(FIG.pos.x,g+2,FIG.pos.z),UP,FIG.h*.7,objs)){FIG.pos.x=prev.x;FIG.pos.z=prev.z;FIG.pos.y=prev.y;g=groundAt(FIG.pos.x,FIG.pos.z,FIG.pos.y,objs)}      // a step with no headroom above it is a wall
+    const dg=g-FIG.pos.y;
+    if(FIG.vy<=0&&FIG.ground&&Math.abs(dg)<=MAXSTEP){FIG.pos.y+=Math.sign(dg)*Math.min(Math.abs(dg),Math.max(520*dt,Math.abs(dg)*16*dt));FIG.vy=0}      // up and down stairs smoothly, not in jumps
+    else if(FIG.pos.y<=g){FIG.pos.y=g;FIG.vy=0;FIG.ground=true}else if(FIG.pos.y-g>1)FIG.ground=false;
     pov.bob=moved&&FIG.ground?pov.bob+dt*run*11:0;pose1();
     const{e,f}=eyeAt(FIG.pos,FIG.yaw,FIG.pitch,Math.sin(pov.bob)*1.2);look(e,e.clone().add(f));pose2(pov.bob);return true};
   // keys: while in character view they walk instead of changing steps
