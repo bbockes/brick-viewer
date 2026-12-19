@@ -205,6 +205,7 @@ h3 span{color:var(--soft);font-weight:500}
   </div>
   <div class="pop glass" id="pop" hidden role="group" aria-label="Display settings">
     <label class="row"><div><b>Light mode</b><small>White background and panels.</small></div><input type="checkbox" class="sw" id="light" role="switch"></label>
+    <label class="row"><div><b>Realistic</b><small>Glossy plastic, studio reflections and soft shadows.</small></div><input type="checkbox" class="sw" id="real" role="switch"></label>
     <label class="row"><div><b>Follow new parts</b><small>The camera turns with each step.</small></div><input type="checkbox" class="sw" id="auto" role="switch"></label>
     <label class="row"><div><b>Outline new parts</b><small>Blue edges on each step's new parts.</small></div><input type="checkbox" class="sw" id="hl" role="switch"></label>
     <label class="row"><div><b>Fade earlier parts</b><small>Only new parts stay solid.</small></div><input type="checkbox" class="sw" id="fade" role="switch"></label>
@@ -287,7 +288,7 @@ const main=async()=>{
     g.setAttribute('position',new THREE.BufferAttribute(f(raw(m.p,Int16Array)),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(raw(m.n,Int8Array),v=>v/120),3));
     g.setIndex(new THREE.BufferAttribute(raw(m.i,m.w?Uint32Array:Uint16Array),1));g.computeBoundingBox();g.computeBoundingSphere();geo[k]={g,e:segs(m.e),k:segs(m.k)}}
   const col=c=>{const[R,G,B]=D.colors[c].rgba;return(c==0?new THREE.Color(0x23282b):new THREE.Color(R/255,G/255,B/255)).convertSRGBToLinear()};
-  const memo={},once=(k,fn)=>memo[k]||(memo[k]=fn()),real=()=>!$('wire').checked,EDGE={value:0};
+  const memo={},once=(k,fn)=>memo[k]||(memo[k]=fn()),real=()=>$('real').checked&&!$('wire').checked,EDGE={value:0};
   const seam=c=>once('s'+c,()=>{const k=col(c).clone().convertLinearToSRGB(),lum=.3*k.r+.59*k.g+.11*k.b;return new THREE.LineBasicMaterial({color:k.clone().lerp(new THREE.Color(lum<.35?1:0,lum<.35?1:0,lum<.35?1:0),.6).convertSRGBToLinear(),transparent:true,opacity:.4})});      // real edges: a bright catch-light on dark plastic, a dark seam on light plastic
   const mat=(c,mode)=>once('m'+c+mode,()=>{const clear=D.colors[c].rgba[3]<255,o=mode==='fade'?.24:clear?.62:1;
     const kk=col(c).clone().convertLinearToSRGB(),lm=.3*kk.r+.59*kk.g+.11*kk.b,ec={value:kk.clone().lerp(new THREE.Color(lm<.35?1:0,lm<.35?1:0,lm<.35?1:0),.7).convertSRGBToLinear()};
@@ -457,7 +458,7 @@ const main=async()=>{
     LS.forEach(l=>{l.intensity=l.userData.k*(r?(l===key?.95:l.isHemisphereLight?.2:.25):1);if(l.isHemisphereLight)l.groundColor.set(r?0x25282d:0x9aa0a6)});      // a darker ground bounce makes undersides and crevices read as shaded
     for(const k in memo)if(k[0]==='m'&&memo[k].isMeshStandardMaterial){memo[k].roughness=r?.3:.38;memo[k].envMapIntensity=.4;if(memo[k].isMeshPhysicalMaterial)memo[k].clearcoat=r&&!memo[k].transparent?.55:0;memo[k].needsUpdate=true}
     P.forEach(p=>{p.b.castShadow=p.b.receiveShadow=r});floor();paint()};
-  if(saved.hl===undefined)saved.hl=true;opt('fade',paint);opt('hl',paint);      // outlines start on
+  if(saved.hl===undefined)saved.hl=true;if(saved.real===undefined)saved.real=true;opt('fade',paint);opt('hl',paint);opt('real',applyReal);      // outlines start on
   opt('wire',applyReal);opt('auto',()=>{if($('auto').checked)follow()});
   const bv=()=>{if(document.activeElement!==$('boomv'))$('boomv').value=boom?Math.round(boom*100)+'%':'Off';fill($('boom'))};
   const bin=$('boomv'),setBoom=v=>{boom=Math.max(0,Math.min(100,v))/100;$('boom').value=Math.round(boom*100);saved.boom=boom;save();bv();floor();if(cur)mode==='step'?follow(false,true):wholeView('keep',false)};
