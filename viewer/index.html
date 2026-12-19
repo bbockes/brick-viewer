@@ -63,6 +63,7 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .stage canvas:active{cursor:grabbing}
 .app.pov .stage canvas,.app.pov .stage canvas:active{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23000' stroke-opacity='.55' stroke-width='3'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Ccircle cx='14' cy='14' r='1.6' fill='%23fff' stroke='%23000' stroke-opacity='.55'/%3E%3C/svg%3E") 14 14, crosshair}
+.app.nosel .dock,.app.nosel .pull{display:none!important}
 .glass{background:linear-gradient(160deg,var(--sheen),transparent 55%),var(--glass);-webkit-backdrop-filter:saturate(190%) blur(26px);backdrop-filter:saturate(190%) blur(26px);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--rim2),0 1px 2px rgba(0,0,0,.06),0 12px 32px light-dark(rgba(0,0,0,.12),rgba(0,0,0,.4))}
 .glass .glass{box-shadow:inset 0 1px 0 var(--rim)}
 .top{position:absolute;top:16px;left:20px;right:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
@@ -83,7 +84,7 @@ a.pill{text-decoration:none;color:inherit}a.pill[hidden]{display:none}
 .pop{position:absolute;top:72px;right:16px;width:min(330px,calc(100% - 32px));border-radius:18px;padding:4px 0;z-index:5}
 .pop[hidden]{display:none}
 .srow{display:flex;align-items:center;gap:6px;padding:7px 12px 7px 16px;font-size:14px}.srow>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow.on{background:color-mix(in srgb,var(--ink) 7%,transparent)}
-.srow button,.sadd{font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:9px;padding:4px 9px;cursor:pointer}.srow button[aria-pressed=true]{background:#1a8cff;border-color:#1a8cff;color:#fff}
+.srow button,.sadd{font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:9px;padding:4px 9px;cursor:pointer}.srow button svg{width:18px;height:18px;display:block}.srow button:disabled{opacity:.35;cursor:default}.srow button[aria-pressed=true]{background:#1a8cff;border-color:#1a8cff;color:#fff}
 .sadd{margin:6px 16px 8px;width:calc(100% - 32px);padding:8px}.snote{padding:8px 16px;font-size:13px;color:var(--soft)}.spick{max-height:240px;overflow:auto;border-top:1px solid var(--line)}.spick button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:var(--ink);background:none;border:0;padding:8px 16px;cursor:pointer}.spick small{display:block;color:var(--soft);font-size:12px}.spick button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 /* video panel */
 #vpop{width:min(400px,calc(100% - 32px));max-height:calc(100% - 88px);overflow:auto}
@@ -203,7 +204,7 @@ h3 span{color:var(--soft);font-weight:500}
   <div class="top">
     <div class="brand"><h1 id="mtitle">Build guide</h1><p id="msub"></p></div>
     <div class="tools">
-            <div class="seg glass" id="views" aria-label="Camera views"><button data-v="hero">Main</button><button data-v="top">Top</button><button data-v="rear">Rear</button><button data-v="under">Under</button></div><button class="pill glass" id="scn" title="Models on this canvas" aria-label="Models on this canvas" aria-expanded="false" aria-controls="spop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="3" y="9" width="11" height="11" rx="2.5"/><path d="M8 9V6.5A2.5 2.5 0 0 1 10.5 4H18a2.5 2.5 0 0 1 2.5 2.5V14a2.5 2.5 0 0 1-2.5 2.5h-2"/></svg></button><button class="pill glass" id="vid" title="Make a video" aria-label="Make a video" aria-expanded="false" aria-controls="vpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/></svg></button><button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
+            <div class="seg glass" id="views" aria-label="Camera views"><button data-v="hero">Main</button><button data-v="top">Top</button><button data-v="rear">Rear</button><button data-v="under">Under</button></div><button class="pill glass" id="scn" title="Models on this canvas" aria-label="Models on this canvas" aria-expanded="false" aria-controls="spop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></button><button class="pill glass" id="vid" title="Make a video" aria-label="Make a video" aria-expanded="false" aria-controls="vpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/></svg></button><button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
     </div>
   </div>
   <div class="pop glass" id="pop" hidden role="group" aria-label="Display settings">
@@ -319,13 +320,19 @@ const main=async()=>{
   D.lots.forEach((L,i)=>shots[i]=shoot.go(L));shoot.end();
 
   let rec=false,ask=0,cur=0,picked=-1,sel=new Set(),t0=0,dirty=true,boom=0,fly=null,mode='whole';const DROP=110,TIME=650,draw=()=>{dirty=true};
+  // Each model on the canvas has its own steps and pull-apart. p.s stays the scene-wide step (the video uses it); p.ls is the step within the piece's own model.
+  // A is the model whose steps the Steps bar shows (cur, NA and boom are that model's); CUR and BM hold every model's current step and pull-apart.
+  const GN=[],GS=[];P.forEach(p=>{const g=p.g||0;if(GS[g]===undefined||p.s<GS[g])GS[g]=p.s});P.forEach(p=>{const g=p.g||0;p.ls=p.s-GS[g];GN[g]=Math.max(GN[g]||0,p.ls+1)});for(let g=0;g<Math.max(1,(meta.groups||[]).length);g++)GN[g]=GN[g]||0;
+  let A=0,SEL=-1,kb=null;const CUR=GN.map(n=>n+1),BM=GN.map(()=>0);let NA=GN[0];
+  const ST=p=>rec?p.s:p.ls,inA=p=>rec||(p.g||0)===A,CG=p=>rec?cur:CUR[p.g||0],NGf=p=>rec?N:GN[p.g||0],bm=p=>rec?boom:BM[p.g||0],Nn=()=>rec?N:NA;
+  const faded=p=>$('fade').checked&&CG(p)<=NGf(p)&&ST(p)<CG(p)-1;
   const VIEW={hero:[.4,.62,1],top:[0,1,.02],rear:[.6,.55,-1],under:[.5,-.75,1],front:[0,.18,1],back:[0,.18,-1],left:[-1,.18,0],right:[1,.18,0]};
   // pull apart: each part slides out from the part it attaches to, along the way it went on in its step,
   // and carries whatever attaches to it. Parts on side studs slide sideways in line with those studs.
   const GAP=34;P.forEach(p=>{const d=new V(...DIR[p.d]);let q=null;for(const j of p.u||[])if(!q||P[j].O.dot(d)>q.O.dot(d))q=P[j];
     p.O=p.u?q?q.O.clone().addScaledVector(d,GAP):new V():new V(0,(p.mid.y-mid.y)*2.6,0)});      // older model.json without attachments: spread by height
-  const burst=(p,k)=>cur>N||p.s===cur-1?p.O.clone().multiplyScalar(k):new V();      // pull apart moves only this step's parts; the finished build pulls everything
-  const wbox=p=>p.box.clone().translate(burst(p,boom)).applyMatrix4(root.matrixWorld);
+  const burst=(p,k)=>CG(p)>NGf(p)||ST(p)===CG(p)-1?p.O.clone().multiplyScalar(k??bm(p)):new V();      // pull apart moves only this step's parts; the finished build pulls everything
+  const wbox=p=>p.box.clone().translate(burst(p)).applyMatrix4(root.matrixWorld);
   const camDir=()=>{const v=cam.position.clone().sub(ctl.target);return v.lengthSq()>1e-6&&isFinite(v.x)?v.normalize():new V(...VIEW.hero).normalize()};
   const docked=()=>getComputedStyle(document.querySelector('.dock')).position==='absolute';
 
@@ -335,18 +342,22 @@ const main=async()=>{
     uniforms:{ink:{value:new THREE.Color()},base:{value:new THREE.Color()},fa:{value:.1},la:{value:.1},ctr:{value:new THREE.Vector2(C0.x,C0.z)},R:{value:FR}},
     vertexShader:'varying vec3 wp;void main(){vec4 w=modelMatrix*vec4(position,1.);wp=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader:'uniform vec3 ink,base;uniform float fa,la,R;uniform vec2 ctr;varying vec3 wp;float ln(float s){vec2 c=(wp.xz+10.)/s,g=abs(fract(c-.5)-.5)/fwidth(c);return 1.-min(min(g.x,g.y),1.);}'+
-      'void main(){float d=length(wp.xz-ctr),f=1.-smoothstep(R*.25,R,d),l=max(ln(20.)*.45,ln(160.))*la;gl_FragColor=vec4(mix(base,ink,l/max(l+fa,.001)),(fa+l)*f);}'}));
+      'void main(){float d=length(wp.xz-ctr),f=1.-smoothstep(R*.5,R,d),l=max(ln(20.)*.45,ln(160.))*la;gl_FragColor=vec4(mix(base,ink,l/max(l+fa,.001)),(fa+l)*f);}'}));
   grid.renderOrder=-2;scene.add(grid);
+  // an open world: the grid follows what the camera looks at and fades out far past it, so it never seems to end. Models and the figure can go WORLD units from the middle.
+  const WORLD=Math.max(FR*30,30000);
+  const stretch=()=>{const t=ctl.target,R=Math.max(FR*2,cam.position.distanceTo(t)*3.5),u=grid.material.uniforms;grid.scale.set(R/FR,1,R/FR);grid.position.x=t.x;grid.position.z=t.z;u.ctr.value.set(t.x,t.z);u.R.value=R};
   const sc=document.createElement('canvas');sc.width=sc.height=128;{const x=sc.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.55,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
-  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false,color:0}));
-  shadow.scale.set(S0.x*1.15,1,S0.z*1.1);shadow.position.set(C0.x,0,C0.z);shadow.renderOrder=-1;scene.add(shadow);
+  // one soft shadow on the floor under each model on the canvas (see shade(), which places them)
+  const shadow=new THREE.Group(),SHG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);shadow.material=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false,color:0});scene.add(shadow);
   // the floor sits where the build's base rests: the lowest level that a real cluster of parts (at least 3, or 0.5% of them) shares,
   // so a few loose rods or an antenna hanging lower don't lift the whole build off the ground. Falls back to the lowest part.
-  const baseY=()=>{const b=P.filter(p=>!p.del).map(p=>wbox(p).min.y).sort((a,c)=>a-c);if(!b.length)return 0;const K=Math.max(3,Math.ceil(b.length*.005));
-    for(let i=0;i+K-1<b.length;i++)if(b[i+K-1]-b[i]<=12)return b[i];return b[0]};
-  const floor=()=>{const y=baseY()-1;grid.position.y=y;shadow.position.y=y+.5;
+  const baseOf=ps=>{const b=ps.filter(p=>!p.del).map(p=>wbox(p).min.y).sort((a,c)=>a-c);if(!b.length)return 0;const K=Math.max(3,Math.ceil(b.length*.005));
+    for(let i=0;i+K-1<b.length;i++)if(b[i+K-1]-b[i]<=12)return b[i];return b[0]},baseY=()=>baseOf(P);
+  let GL=null;      // the ground height, fixed once the canvas has loaded so moving, turning or lifting models never moves the floor
+  const floor=()=>{const y=(GL??baseY())-1;grid.position.y=y;shadow.position.y=y+.5;
     const dk=isDark(),u=grid.material.uniforms;
-    u.ink.value.set(dk?0xffffff:0x000000);u.base.value.set(0);u.ink.value.set(dk?0xffffff:0x3a3a40);u.fa.value=dk?.22:0;u.la.value=dk?.1:.32;shadow.material.opacity=dk?.55:.16;draw()};
+    u.ink.value.set(dk?0xffffff:0x000000);u.base.value.set(0);u.ink.value.set(dk?0xffffff:0x3a3a40);u.fa.value=dk?.22:0;u.la.value=dk?.26:.48;shadow.material.opacity=dk?.55:.16;draw()};
   // orientation cube: turns with the camera; drag it to orbit, click a face to look from that side
   const dg=new THREE.WebGLRenderer({canvas:$('dice'),antialias:true,alpha:true});dg.setPixelRatio(Math.min(devicePixelRatio,2));dg.setSize(84,84,false);dg.outputEncoding=THREE.sRGBEncoding;
   const ds=new THREE.Scene(),dc=new THREE.PerspectiveCamera(26,1,.1,20);dc.position.set(0,0,5.2);ds.add(new THREE.HemisphereLight(0xffffff,0x8a8a90,.95));{const l=new THREE.DirectionalLight(0xffffff,.45);l.position.set(2,3,4);ds.add(l)}
@@ -375,52 +386,56 @@ const main=async()=>{
     else c.addScaledVector(up,(dk?-.07:.12)*tn*d);      // keep the model clear of the step bar, or of the buttons on a phone
     d*=o.zoom||1;d=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,d));move(f.multiplyScalar(d).add(c),c,snap)};
   const move=(to,c,snap)=>{if(!isFinite(to.x+c.x)||pov)return;if(snap||calm||!isFinite(cam.position.x)||cam.position.distanceTo(ctl.target)<1){cam.position.copy(to);ctl.target.copy(c);fly=null;ctl.update()}else{const A=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),B=new THREE.Spherical().setFromVector3(to.clone().sub(c));while(B.theta-A.theta>Math.PI)B.theta-=2*Math.PI;while(A.theta-B.theta>Math.PI)B.theta+=2*Math.PI;fly={A,B,f:ctl.target.clone(),c,t:performance.now()}}draw()};
-  const wholeView=(v,snap)=>{mode='whole';const bs=P.map(wbox);fit(bs,v==='keep'?camDir():new V(...VIEW[v]),snap,{pts:P.flatMap(p=>{const b=burst(p,boom);return p.pts.map(v=>v.clone().add(b).applyMatrix4(root.matrixWorld))}),anchor:bs.reduce((a,x)=>a.union(x),new THREE.Box3()).getCenter(new V()),side:.97,top:docked()?.8:.86,sphere:true})};
+  const wholeView=(v,snap)=>{mode='whole';const bs=P.map(wbox);fit(bs,v==='keep'?camDir():new V(...VIEW[v]),snap,{pts:P.flatMap(p=>{const b=burst(p);return p.pts.map(v=>v.clone().add(b).applyMatrix4(root.matrixWorld))}),anchor:bs.reduce((a,x)=>a.union(x),new THREE.Box3()).getCenter(new V()),side:.97,top:docked()?.8:.86,sphere:true})};
 
   // pick the side the new parts are easiest to see from: unblocked by earlier parts, near where they come in, close to the current view
   const rc=new THREE.Raycaster(),CAND=[];for(const el of[-35,20,40,62])for(const az of[0,35,90,145,180,215,270,325]){const e=el*Math.PI/180,a=az*Math.PI/180;const d=new V(Math.cos(e)*Math.sin(a),Math.sin(e),Math.cos(e)*Math.cos(a));d.q=az%90?.1:0;CAND.push(d)}
-  const bestDir=(s,now)=>{P.forEach(p=>p.h.position.copy(burst(p,boom)));root.updateMatrixWorld(true);draw();
-    const occ=P.filter(p=>p.s===s||(p.s<s&&!$('fade').checked)).map(p=>p.b),mine=new Set(now.map(p=>p.b));let pts=[];
+  const bestDir=(s,now)=>{P.forEach(p=>p.h.position.copy(burst(p)));root.updateMatrixWorld(true);draw();
+    const occ=P.filter(p=>inA(p)?ST(p)===s||(ST(p)<s&&!$('fade').checked):p.h.visible).map(p=>p.b),mine=new Set(now.map(p=>p.b));let pts=[];
     for(const p of now){const b=wbox(p),c=b.getCenter(new V()),h=b.getSize(new V()).multiplyScalar(.3);pts.push(c);for(let i=0;i<8;i++)pts.push(new V(i&1?-1:1,i&2?-1:1,i&4?-1:1).multiply(h).add(c))}
     if(pts.length>18)pts=pts.filter((_,i)=>i%Math.ceil(pts.length/18)===0);
     const come=now.reduce((a,p)=>a.add(new V(p.dir.x,-p.dir.y,-p.dir.z)),new V()).normalize(),was=camDir(),R=diag*3,back=new V();let best=CAND[0],top=-1e9;
     for(const d of CAND){let v=0;back.copy(d).negate();for(const pt of pts){rc.set(pt.clone().addScaledVector(d,R),back);const h=rc.intersectObjects(occ,false)[0];if(h&&mine.has(h.object))v++}
       const sc=v/pts.length+.3*Math.max(0,d.dot(come))+.14*d.dot(was)+(d.y<0&&come.y>-.5?-.3:0)+(d.y>.25&&d.y<.75?.06:0)+d.q;if(sc>top){top=sc;best=d}}
     return best};
-  const follow=(snap,keep)=>{const s=cur-1,now=P.filter(p=>p.s===s);if(cur>N||!now.length)return wholeView(keep?'keep':'hero',snap);mode='step';
+  const follow=(snap,keep)=>{const s=cur-1,now=P.filter(p=>inA(p)&&ST(p)===s);if(cur>Nn()||!now.length)return wholeView(keep?'keep':'hero',snap);mode='step';
     const u=now.map(wbox).reduce((a,x)=>a.union(x),new THREE.Box3()),sz=u.getSize(new V()),m=diag*.32;
     u.expandByVector(new V(Math.max(0,m-sz.x)/2,Math.max(0,m-sz.y)/2,Math.max(0,m-sz.z)/2));fit([u],keep?camDir():bestDir(s,now),snap,{zoom:.7,pin:true,anchor:now.map(wbox).reduce((a,x)=>a.union(x),new THREE.Box3()).getCenter(new V())})};      // follow each step: 30% closer than a snug fit
 
-  const paint=()=>{const ol=$('hl').checked,s=cur-1,fd=$('fade').checked&&cur<=N,w=$('wire').checked;$('stage').classList.toggle('wire',w);
-    P.forEach((p,i)=>{const now=p.s===s,hot=i===picked||sel.has(i),dim=fd&&p.s<s&&!hot;p.h.visible=!p.del&&p.s<=s;p.lk.visible=w;const gh=dim;p.sk.visible=w||gh;p.sk.material=gh?GHOST:SKIN;p.sk.renderOrder=gh?2:0;p.b.renderOrder=gh?3:0;p.ln.renderOrder=p.lk.renderOrder=gh?3:1;
+  const paint=()=>{const ol=$('hl').checked,fdc=$('fade').checked,w=$('wire').checked;$('stage').classList.toggle('wire',w);
+    P.forEach((p,i)=>{const c=CG(p),st=ST(p),now=st===c-1,hot=i===picked||sel.has(i),dim=fdc&&c<=NGf(p)&&st<c-1&&!hot;p.h.visible=!p.del&&st<=c-1;p.lk.visible=w;const gh=dim;p.sk.visible=w||gh;p.sk.material=gh?GHOST:SKIN;p.sk.renderOrder=gh?2:0;p.b.renderOrder=gh?3:0;p.ln.renderOrder=p.lk.renderOrder=gh?3:1;
       if(w){p.b.material=now||hot?mat(p.L.color,''):wfill(p.L.color,dim?'fade':'');p.ln.material=wline(p.L.color,dim,hot||now&&ol,0);p.lk.material=wline(p.L.color,dim,hot||now&&ol,1)}      // this step's parts get blue outlines in wireframe too
       else{p.b.material=mat(p.L.color,dim?'fade':'');p.ln.material=hot||now&&ol?(isDark()?LN.now:LN.nowL):dim?LN.fade:p.L.color==0?LN.dark:LN.lite}
       if((now||hot&&sel.size<=150)&&!p.fat){p.fat=new THREE.LineSegments2(fatG(p.L.part),FAT.d);p.fat.matrixAutoUpdate=false;p.fat.matrix.copy(p.ln.matrix);p.fat.renderOrder=4;p.h.add(p.fat)}
       if(p.fat){p.fat.visible=now&&ol||hot&&sel.size<=150;p.fat.material=isDark()?FAT.d:FAT.l}});draw();if(window.__fig)__fig()};
+  // click a model to bring up its Steps bar and Pull apart box (and show that model's own steps); click empty space to put them away
+  const selectG=g=>{if(g>=0&&g!==A){A=g;NA=GN[g];cur=CUR[g];boom=BM[g];$('step').max=NA+1;$('boom').value=Math.round(boom*100);bv();const pk=picked;go(cur,false,true);picked=pk}
+    SEL=g;document.querySelector('.app').classList.toggle('nosel',g<0);if(g<0)kb=null;lift()};
   const card=(i,q)=>{const L=D.lots[i];return`<div class="card"><b>${q}×</b><img src="${shots[i]}" alt=""><span class="n">${esc(L.name)}</span><span>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</span></div>`};
   const dims=(()=>{const z=whole.getSize(new V()),cm=v=>Math.round(v/20*.8);return`About ${Math.round(z.z/20)} studs long, ${Math.round(z.x/20)} wide and ${Math.round(z.y/8)} plates tall: ${cm(z.z)} × ${cm(z.x)} × ${Math.round(z.y/20*.8*10)/10} cm. The grid on the floor is one stud per square.`})();
   const svg=d=>`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,ICON={next:svg('M7.5 4l6 6-6 6'),again:svg('M4 10a6 6 0 1 0 1.8-4.3M4 3.5V6h2.5')};
-  const go=(n,first,keep)=>{cur=Math.max(0,Math.min(N+1,n));picked=-1;if(!keep)sel.clear();$('pick').hidden=true;prog.step=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===0;$('next').innerHTML=cur>N?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>N?'Start over':cur===N?'Finish':'Next step');
-    $('step').setAttribute('aria-valuetext',cur>N?done:'Step '+cur+' of '+N);$('dstep').textContent=cur>N?done:`Step ${cur} of ${N}`;      // step 0 is the empty table: nothing is shown until step 1
-    if(cur>N||cur===0){$('p1').innerHTML=`<p class="eye">${cur?esc(done):'Step 0 · nothing built yet'}</p><h2 class="big">${P.length-gone()}<span>pieces, ${N} steps</span></h2><p class="note">Drag to turn it, pinch or scroll to zoom, and tap any part to see what it is.</p><button class="primary wide" id="begin">Start building</button>
+  const mt=()=>(meta.groups||[]).length>1?`<p class="eye">${esc(meta.groups[A].title)}</p>`:'';
+  const go=(n,first,keep)=>{cur=Math.max(0,Math.min(NA+1,n));CUR[A]=cur;picked=-1;if(!keep)sel.clear();$('pick').hidden=true;prog.step=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===0;$('next').innerHTML=cur>NA?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>NA?'Start over':cur===NA?'Finish':'Next step');
+    $('step').setAttribute('aria-valuetext',cur>NA?done:'Step '+cur+' of '+NA);$('dstep').textContent=cur>NA?done:`Step ${cur} of ${NA}`;      // step 0 is the empty table: nothing is shown until step 1
+    if(cur>NA||cur===0){$('p1').innerHTML=mt()+`<p class="eye">${cur?esc(done):'Step 0 · nothing built yet'}</p><h2 class="big">${P.filter(p=>inA(p)&&!p.del).length}<span>pieces, ${NA} steps</span></h2><p class="note">Drag to turn it, pinch or scroll to zoom, and tap any part to see what it is.</p><button class="primary wide" id="begin">Start building</button>
       <div class="info"><h3>Before you start</h3><p>Sort your bricks with the All parts list. Each step's new parts are outlined in blue.</p><h3>Size</h3><p>${dims}</p>${(meta.warnings||[]).map(w=>`<h3>Not shown</h3><p>${esc(w)}</p>`).join('')}</div>`;$('begin').onclick=()=>go(1)}
-    else{const c={};let n=0;P.forEach(p=>{if(p.s===cur-1&&!p.del){c[p.l]=(c[p.l]||0)+1;n++}});
-      $('p1').innerHTML=`<h2 class="big">Step ${cur}<span>of ${N}</span></h2><h3>Parts <span>${n}</span></h3><div class="need">${Object.keys(c).map(i=>card(i,c[i])).join('')}</div>`}
+    else{const c={};let n=0;P.forEach(p=>{if(inA(p)&&p.ls===cur-1&&!p.del){c[p.l]=(c[p.l]||0)+1;n++}});
+      $('p1').innerHTML=mt()+`<h2 class="big">Step ${cur}<span>of ${NA}</span></h2><h3>Parts <span>${n}</span></h3><div class="need">${Object.keys(c).map(i=>card(i,c[i])).join('')}</div>`}
     $('p1').scrollTop=0;t0=calm||first||keep?0:performance.now();
     paint();floor();if(first)wholeView('hero',true);if($('auto').checked&&!keep){const k=++ask;requestAnimationFrame(()=>k===ask&&follow(first))}};
-  const pose=now=>{let busy=false,k=0;const s=cur-1,n=P.filter(p=>p.s===s&&!p.del).length||1,gap=Math.min(160,1500/n);P.forEach(p=>{if(!p.h.visible)return;const o=p.h.position.copy(burst(p,boom));
-      if(p.s===s&&t0){const u=Math.min(1,Math.max(0,(now-t0-k++*gap)/TIME)),e=(1-u)**3;if(u<1)busy=true;o.addScaledVector(p.dir,DROP*e)}});if(!busy)t0=0;return busy};
+  const pose=now=>{let busy=false,k=0;const s=cur-1,n=P.filter(p=>inA(p)&&ST(p)===s&&!p.del).length||1,gap=Math.min(160,1500/n);P.forEach(p=>{if(!p.h.visible)return;const o=p.h.position.copy(burst(p));
+      if(inA(p)&&ST(p)===s&&t0){const u=Math.min(1,Math.max(0,(now-t0-k++*gap)/TIME)),e=(1-u)**3;if(u<1)busy=true;o.addScaledVector(p.dir,DROP*e)}});if(!busy)t0=0;return busy};
   const lift=()=>{const p=$('pick').style;if(docked()){const a=$('stage').getBoundingClientRect(),k=$('pick').getBoundingClientRect(),t=Math.min(...['.dock','.pull'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return r.left<k.right&&r.right>k.left?r.top:a.bottom}));p.bottom=(a.bottom-t+20)+'px'}else p.bottom=''};
   const size=()=>{if(rec)return;lift();const b=$('stage').getBoundingClientRect();if(!b.width||!b.height)return;gl.setSize(b.width,b.height,false);for(const m of Object.values(FAT))m.resolution.set(b.width,b.height);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();gl.render(scene,cam);draw()};      // render now: a resize clears the canvas before the next frame
   let sliding=false;const ro=new ResizeObserver(()=>{const a=cam.aspect;size();if(sliding)return;if(cur&&Math.abs(a-cam.aspect)>.15)mode==='step'?follow(true,true):wholeView('keep',true)});size();ro.observe($('stage'));
   const flyAt=now=>{if(!fly)return;const u=Math.min(1,(now-fly.t)/700),e=u*u*(3-2*u),A=fly.A,B=fly.B,m=(a,b)=>a+(b-a)*e;ctl.target.lerpVectors(fly.f,fly.c,e);cam.position.setFromSpherical(new THREE.Spherical(m(A.radius,B.radius),m(A.phi,B.phi),m(A.theta,B.theta))).add(ctl.target);ctl.update();if(u===1)fly=null;dirty=true};
   const tick=now=>{requestAnimationFrame(tick);if(rec)return;
     flyAt(now);if(pov&&povTick(now))dirty=true;
-    if(dirty||t0){dirty=false;if(pose(now))dirty=true;cam.updateMatrixWorld();const up=cam.position.y>grid.position.y+2;grid.visible=up;shadow.visible=up&&!$('wire').checked;gl.render(scene,cam);bearings()}};
-  ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>{fly=null});ctl.minDistance=120;ctl.maxDistance=Math.max(3500,diag*3);cam.far=Math.max(9000,diag*8);cam.updateProjectionMatrix();
+    if(dirty||t0){dirty=false;stretch();if(pose(now))dirty=true;cam.updateMatrixWorld();const up=cam.position.y>grid.position.y+2;grid.visible=up;shadow.visible=up&&!$('wire').checked;gl.render(scene,cam);bearings()}};
+  ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>{fly=null});ctl.minDistance=120;ctl.maxDistance=Math.max(3500,diag*3);cam.far=Math.max(9000,diag*8,ctl.maxDistance*5);cam.updateProjectionMatrix();
 
   // controls
-  $('step').min=0;$('step').max=N+1;$('step').oninput=e=>go(+e.target.value);$('prev').onclick=e=>go(cur-(e.shiftKey?5:1));$('next').onclick=e=>go(cur>N?0:cur+(e.shiftKey?5:1));
+  $('step').min=0;$('step').max=NA+1;$('step').oninput=e=>go(+e.target.value);$('prev').onclick=e=>go(cur-(e.shiftKey?5:1));$('next').onclick=e=>go(cur>NA?0:cur+(e.shiftKey?5:1));
   const opt=(id,fn)=>{$(id).checked=!!saved[id];$(id).onchange=e=>{saved[id]=e.target.checked;save();fn()}};
   // dark unless the viewer turned on Light mode (or turned Dark mode off on the older page)
   if(saved.light==null&&saved.dark===false)saved.light=true;delete saved.dark;
@@ -436,24 +451,25 @@ const main=async()=>{
   if(saved.hl===undefined)saved.hl=true;opt('fade',paint);opt('hl',paint);      // outlines start on
   opt('wire',()=>{paint();floor()});opt('auto',()=>{if($('auto').checked)follow()});
   const bv=()=>{if(document.activeElement!==$('boomv'))$('boomv').value=boom?Math.round(boom*100)+'%':'Off';fill($('boom'))};
-  const bin=$('boomv'),setBoom=v=>{boom=Math.max(0,Math.min(100,v))/100;$('boom').value=Math.round(boom*100);saved.boom=boom;save();bv();floor();if(cur)mode==='step'?follow(false,true):wholeView('keep',false)};
+  const bin=$('boomv'),setBoom=v=>{boom=Math.max(0,Math.min(100,v))/100;BM[A]=boom;$('boom').value=Math.round(boom*100);saved.boom=boom;save();bv();floor();if(cur)mode==='step'?follow(false,true):wholeView('keep',false)};
   bin.onfocus=()=>{bin.value=Math.round(boom*100);bin.select()};bin.oninput=()=>{bin.value=bin.value.replace(/[^\d.]/g,'').slice(0,5)};
   bin.onkeydown=e=>{if(e.key==='Enter'){const v=parseFloat(bin.value);if(isFinite(v))setBoom(v);bin.blur()}else if(e.key==='Escape'){e.stopPropagation();bin.blur()}};bin.onblur=bv;
-  $('boom').value=Math.round((saved.boom||0)*100);boom=$('boom').value/100;bv();
-  $('boom').oninput=e=>{boom=e.target.value/100;saved.boom=boom;save();bv();floor()};
+  $('boom').value=Math.round((saved.boom||0)*100);boom=$('boom').value/100;BM.fill(boom);bv();
+  $('boom').oninput=e=>{boom=e.target.value/100;BM[A]=boom;saved.boom=boom;save();bv();floor()};
   $('boom').onchange=()=>{if(!cur)return;mode==='step'?follow(false,true):wholeView('keep',false)};      // re-frame once the slider is let go
-  $('boom').onchange=()=>$('auto').checked&&cur<=N?follow(false,true):wholeView('keep');
+  $('boom').onchange=()=>$('auto').checked&&cur<=NA?follow(false,true):wholeView('keep');
   const pop=open=>{if(open&&!$('spop').hidden)spop(false);$('pop').hidden=!open;$('disp').setAttribute('aria-expanded',open)};
   $('disp').onclick=e=>{e.stopPropagation();pop($('pop').hidden)};
   addEventListener('pointerdown',e=>{if(!$('pop').hidden&&!e.target.closest('#pop,#disp'))pop(false)});
   $('views').onclick=e=>{const v=e.target.dataset.v;if(v)wholeView(v)};window.__floor=floor;window.__paint=paint;floor();
   addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key==='\\'||e.code==='Backslash')){e.preventDefault();clean();return}if(e.key==='Escape'&&!$('pop').hidden){pop(false);$('disp').focus();return}
-    if(e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input[type=text]'))return;if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
-    e.preventDefault();const n=e.shiftKey?5:1;if(e.key==='ArrowRight'&&cur<=N)go(cur+n);if(e.key==='ArrowLeft')go(cur-n)});      // hold Shift to jump five steps      // left/right always change step, even with a slider focused
+    if(!kb||pov||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input[type=text]'))return;if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    e.preventDefault();const d=e.key==='ArrowRight'?1:-1;if(kb==='pull')setBoom(Math.round(boom*100)+d*(e.shiftKey?10:4));else go(cur+d*(e.shiftKey?5:1))});      // ← → change the step (Shift: five) once the Steps bar has been clicked, or the pull-apart once its box has; otherwise the arrows fly the camera
+  document.addEventListener('pointerdown',e=>{kb=e.target.closest('.dock')?'steps':e.target.closest('.pull')?'pull':null},true);
   const tab=a=>{for(const n of[1,2]){$('t'+n).setAttribute('aria-selected',n===a);$('p'+n).hidden=n!==a}};$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
   let dn=null;$('c').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});$('c').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(!pov&&figHit()){enter();return}
-    const hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!($('fade').checked&&cur<=N&&p.s<cur-1)).map(p=>p.b))[0];picked=hit?hit.object.userData.i:-1;sel.clear();
-    if(hit){const p=P[picked];$('pick').innerHTML=`<b>${esc(p.L.name)}</b>${esc(D.colors[p.L.color].name)}, part ${esc(p.L.bl)}. Added in step ${p.s+1}.`}$('pick').hidden=!hit;lift();paint()});
+    const hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!faded(p)).map(p=>p.b))[0];picked=hit?hit.object.userData.i:-1;sel.clear();selectG(hit?(P[picked].g||0):-1);
+    if(hit){const p=P[picked];$('pick').innerHTML=`<b>${esc(p.L.name)}</b>${esc(D.colors[p.L.color].name)}, part ${esc(p.L.bl)}. Added in step ${p.ls+1}.`}$('pick').hidden=!hit;lift();paint()});
   const gone=()=>P.reduce((n,p)=>n+(p.del?1:0),0),left=()=>{const q=D.lots.map(()=>0);for(const p of P)if(!p.del)q[p.l]++;return q};
   const tally=()=>{const q=left(),n=Math.max(1,P.length-gone()),g=D.lots.reduce((a,L,i)=>a+(prog.got[L.part+'-'+L.color]?q[i]:0),0);$('tally').textContent=`${g} of ${n} found`;$('tallyp').textContent=Math.round(g/n*100)+'%';$('tallyf').style.width=g/n*100+'%'};
   const lotsUI=()=>{const q=left();$('lotsn').innerHTML=`${P.length-gone()}<span>pieces in ${q.filter(Boolean).length} kinds</span>`;
@@ -469,13 +485,13 @@ const main=async()=>{
   addEventListener('keydown',e=>{if(pov||rec||e.target.matches('input,textarea'))return;
     if((e.key==='Delete'||e.key==='Backspace')&&(picked>=0||sel.size)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();sel.size?delMany([...sel]):del(picked)}
     else if(e.key==='Escape'&&sel.size){sel.clear();$('pick').hidden=true;paint()}
-    else if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='a'){e.preventDefault();picked=-1;P.forEach((p,i)=>{if(!p.del&&p.s<=cur)sel.add(i)});paint();selNote()}   // every part built so far
+    else if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='a'){e.preventDefault();picked=-1;P.forEach((p,i)=>{if(!p.del&&ST(p)<=CG(p))sel.add(i)});paint();selNote()}   // every part built so far
     else if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&trash.length){e.preventDefault();undoDel()}});
   // Shift-drag a box: selects every part you can see inside it (Delete then removes them). A hidden pass paints each part in its own flat colour, and the box's pixels say which parts show through.
   let idT=null,idM=null;
   const seen=(L,T,R,B)=>{const c=$('c'),W=c.width,H=c.height;if(!idT||idT.width!==W||idT.height!==H){idT&&idT.dispose();idT=new THREE.WebGLRenderTarget(W,H)}
     if(!idM)idM=P.map((p,i)=>{const n=i+1,m=new THREE.MeshBasicMaterial({toneMapped:false,side:THREE.DoubleSide});m.color.setRGB((n&255)/255,((n>>8)&255)/255,((n>>16)&255)/255);return m});
-    const ok=p=>p.h.visible&&!($('fade').checked&&cur<=N&&p.s<cur-1),keep={ch:scene.children,bg:scene.background,rt:gl.getRenderTarget(),ca:gl.getClearAlpha(),cc:gl.getClearColor(new THREE.Color())};
+    const ok=p=>p.h.visible&&!faded(p),keep={ch:scene.children,bg:scene.background,rt:gl.getRenderTarget(),ca:gl.getClearAlpha(),cc:gl.getClearColor(new THREE.Color())};
     P.forEach((p,i)=>{p.b.material=idM[i];p.b.visible=ok(p);p.ln.visible=p.lk.visible=p.sk.visible=false;if(p.fat)p.fat.visible=false});
     scene.children=[root];scene.background=null;gl.setRenderTarget(idT);gl.setClearColor(0,0);gl.clear();gl.render(scene,cam);
     const w=Math.max(1,R-L),h=Math.max(1,B-T),buf=new Uint8Array(w*h*4);gl.readRenderTargetPixels(idT,L,H-B,w,h,buf);
@@ -484,7 +500,7 @@ const main=async()=>{
     const ids=new Set();for(let k=0;k<buf.length;k+=4)if(buf[k+3]){const n=buf[k]|buf[k+1]<<8|buf[k+2]<<16;if(n)ids.add(n-1)}return[...ids]};
   const selNote=()=>{const n=sel.size;if(!n){$('pick').hidden=true;return}$('pick').innerHTML=`<b>${n} part${n>1?'s':''} selected</b>Press Delete to remove ${n>1?'them':'it'}, or Esc to deselect.`;$('pick').hidden=false;lift()};
   const shiftClick=ev=>{const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((ev.clientX-b.left)/b.width*2-1,1-(ev.clientY-b.top)/b.height*2),cam);
-    const hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!($('fade').checked&&cur<=N&&p.s<cur-1)).map(p=>p.b))[0];
+    const hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!faded(p)).map(p=>p.b))[0];
     if(picked>=0){sel.add(picked);picked=-1}      // a part you had clicked joins the selection
     if(hit){const i=hit.object.userData.i;sel.has(i)?sel.delete(i):sel.add(i)}
     paint();selNote()};
@@ -504,9 +520,12 @@ const main=async()=>{
   // ---- scenes: several models on one canvas. Each model is a group (meta.groups). Press Move, then drag a model to slide it along the floor,
   // [ and ] turn it (Shift: a quarter turn), and it settles onto whatever is under it. Positions are saved to the scene on the server.
   const GR=(meta.groups||[]).map(g=>({...g})),SID=meta.scene||'',gp=g=>P.filter(p=>(p.g||0)===g);
+  if(!GR.length){const b=new THREE.Box3();P.forEach(p=>b.union(p.box));GR.push({title:meta.title||MK,x:0,y:0,z:0,yaw:0,c:[(b.min.x+b.max.x)/2,(b.min.z+b.max.z)/2]})}      // a lone model is a one-model canvas, so it can be moved and turned like the rest
   let moveG=-1;const BH=new THREE.Box3Helper(new THREE.Box3(),0xffc400);BH.visible=false;scene.add(BH);
   const gbox=g=>gp(g).filter(p=>!p.del).reduce((a,p)=>a.union(wbox(p)),new THREE.Box3());
-  const mark=()=>{BH.visible=moveG>=0&&GR.length>1;if(BH.visible){BH.box.copy(gbox(moveG));BH.updateMatrixWorld(true)}draw()};
+  const SH=[],shade=()=>{GR.forEach((_,g)=>{const b=gbox(g);if(b.isEmpty())return;const m=SH[g]||(SH[g]=(()=>{const o=new THREE.Mesh(SHG,shadow.material);o.renderOrder=-1;shadow.add(o);return o})()),c=b.getCenter(new V()),z=b.getSize(new V());m.position.set(c.x,0,c.z);m.scale.set(z.x*1.15,1,z.z*1.1)})};
+  shade();
+  const mark=()=>{shade();BH.visible=moveG>=0;if(BH.visible){BH.box.copy(gbox(moveG));BH.updateMatrixWorld(true)}draw()};
   const bake=(g,D4)=>{for(const p of gp(g)){const m=p.m,M=new THREE.Matrix4().set(m[3],m[4],m[5],m[0],m[6],m[7],m[8],m[1],m[9],m[10],m[11],m[2],0,0,0,1).premultiply(D4),e=M.elements;
       p.m=[e[12],e[13],e[14],e[0],e[4],e[8],e[1],e[5],e[9],e[2],e[6],e[10]];for(const o of[p.b,p.ln,p.lk,p.sk,p.fat])o&&o.matrix.copy(M);
       const G=geo[p.L.part],A=G.g.attributes.position,st=Math.max(1,Math.floor(A.count/PTS));p.box=G.g.boundingBox.clone().applyMatrix4(M);p.mid=p.box.getCenter(new V());p.pts=[];for(let j=0;j<A.count;j+=st)p.pts.push(new V().fromBufferAttribute(A,j).applyMatrix4(M))}
@@ -514,7 +533,7 @@ const main=async()=>{
   const CELL=20,ck=(x,z)=>(x+5000)*10000+z+5000,cells=(b,f)=>{for(let x=Math.floor(b.min.x/CELL);x<=Math.floor((b.max.x-.01)/CELL);x++)for(let z=Math.floor(b.min.z/CELL);z<=Math.floor((b.max.z-.01)/CELL);z++)f(ck(x,z))};
   const lowest=ps=>{const b=ps.map(p=>p.box.max.y).sort((a,c)=>c-a),K=Math.max(3,Math.ceil(b.length*.005));for(let i=0;i+K-1<b.length;i++)if(b[i]-b[i+K-1]<=12)return b[i];return b[0]};
   // lower (or lift) a model until its lowest parts rest on what is under them; with nothing under it, sit it on the same ground as the rest of the canvas
-  const settle=g=>{const mine=gp(g).filter(p=>!p.del),rest=P.filter(p=>(p.g||0)!==g&&!p.del);if(!mine.length||!rest.length)return;
+  const settle=g=>{if(GR[g].free)return;const mine=gp(g).filter(p=>!p.del),rest=P.filter(p=>(p.g||0)!==g&&!p.del);if(!mine.length||!rest.length)return;
     const gb=new Map(),bb=new THREE.Box3();for(const p of mine){bb.union(p.box);cells(p.box,k=>gb.set(k,Math.max(gb.get(k)??-1e9,p.box.max.y)))}
     const top=new Map();for(const q of rest){if(q.box.max.x<bb.min.x||q.box.min.x>bb.max.x||q.box.max.z<bb.min.z||q.box.min.z>bb.max.z)continue;
       cells(q.box,k=>{const b=gb.get(k);if(b!==undefined&&q.box.min.y>=b-24)top.set(k,Math.min(top.get(k)??1e9,q.box.min.y))})}
@@ -523,27 +542,37 @@ const main=async()=>{
   const saveLayout=()=>{if(SID)fetch(`/api/scene/${SID}/layout`,{method:'POST',body:JSON.stringify({models:GR.map(g=>({x:g.x,y:g.y,z:g.z,yaw:g.yaw}))})}).catch(()=>{})};
   const turn=deg=>{if(moveG<0)return;const g=GR[moveG],cx=g.c[0]+g.x,cz=g.c[1]+g.z,T=THREE.Matrix4;
     bake(moveG,new T().makeTranslation(cx,0,cz).multiply(new T().makeRotationY(deg*Math.PI/180)).multiply(new T().makeTranslation(-cx,0,-cz)));g.yaw=((g.yaw+deg)%360+360)%360;settle(moveG);saveLayout();mark()};
+  const room=g=>{const mine=gp(g).filter(p=>!p.del);if(!mine.length)return 0;if(GL===null)GL=baseY();return -GL-lowest(mine)};      // how far down (in floor units) a model can go before it would sink below the ground
+  const lim=(g,dy)=>dy>0?Math.min(dy,Math.max(0,room(g))):dy;
+  const liftG=(g,dy)=>{dy=lim(g,dy);if(Math.abs(dy)<.5)return;bake(g,new THREE.Matrix4().makeTranslation(0,dy,0));GR[g].y=(GR[g].y||0)+dy;GR[g].free=true;saveLayout();mark()};      // lifted by hand: it stays where you put it instead of settling back down
   const hint2=h=>{$('pick').innerHTML=h;$('pick').hidden=false;lift()};
-  const mvNote=()=>hint2(`<b>Moving ${esc(GR[moveG].title)}</b>Drag it along the floor. <kbd>[</kbd> <kbd>]</kbd> turn it, hold <kbd>Shift</kbd> for a quarter turn. <kbd>Esc</kbd> when you're done.`);
-  const pick=g=>{moveG=g;if(g>=0)mvNote();else $('pick').hidden=true;mark();slist()};
-  $('stage').addEventListener('pointerdown',e=>{if(moveG<0||e.button!==0||e.shiftKey||pov||rec||e.target!==$('c'))return;
+  const mvNote=()=>hint2(`<b>Moving ${esc(GR[moveG].title)}</b>Drag it along the floor. Hold <kbd>⌘</kbd> and drag sideways to turn it (or <kbd>[</kbd> <kbd>]</kbd>). Hold <kbd>Shift</kbd> and drag up or down to lift it (or <kbd>Shift</kbd> <kbd>↑</kbd> <kbd>↓</kbd> for one plate). <kbd>Esc</kbd> when you're done.`);
+  const pick=g=>{if(g>=0)selectG(g);moveG=g;if(g>=0)mvNote();else $('pick').hidden=true;mark();slist()};
+  $('stage').addEventListener('pointerdown',e=>{if(moveG<0||e.button!==0||pov||rec||e.target!==$('c'))return;
     const b=$('c').getBoundingClientRect(),ray=ev=>{rc.setFromCamera(new THREE.Vector2((ev.clientX-b.left)/b.width*2-1,1-(ev.clientY-b.top)/b.height*2),cam);return rc.ray},
       hit=(ray(e),rc.intersectObjects(P.filter(p=>p.h.visible&&!p.del).map(p=>p.b))[0]);if(!hit)return;      // empty space still turns the camera
     const g=P[hit.object.userData.i].g||0;if(g!==moveG)pick(g);e.preventDefault();e.stopPropagation();dn=null;
-    const pl=new THREE.Plane(new V(0,1,0),-hit.point.y),p0=ray(e).intersectPlane(pl,new V()),w=GW[g],b0=gbox(g);if(!p0)return;let d=null;
-    const move=ev=>{const p1=ray(ev).intersectPlane(pl,new V());if(!p1)return;d=p1.sub(p0);w.position.set(d.x,0,-d.z);BH.box.copy(b0).translate(new V(d.x,0,d.z));BH.updateMatrixWorld(true);draw()},
-      up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(!d)return;
+    const pl=new THREE.Plane(new V(0,1,0),-hit.point.y),p0=ray(e).intersectPlane(pl,new V()),w=GW[g],b0=gbox(g);if(!p0)return;let d=null,amt=0;
+    const mode=e.shiftKey?'lift':(e.metaKey||e.ctrlKey)?'turn':'move',x0=e.clientX,y0=e.clientY,G=GR[g],cx=G.c[0]+G.x,cz=G.c[1]+G.z,ppx=2*cam.position.distanceTo(b0.getCenter(new V()))*Math.tan(cam.fov*Math.PI/360)/b.height;      // ppx: floor units under one pixel of screen
+    const move=ev=>{if(mode==='turn'){amt=Math.round((ev.clientX-x0)*.4);const a=amt*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);w.rotation.y=a;w.position.set(cx-(cx*c+cz*sn),0,cz-(-cx*sn+cz*c));BH.visible=false;w.updateMatrixWorld(true);draw();return}
+      if(mode==='lift'){amt=lim(g,Math.round((ev.clientY-y0)*ppx/8)*8);w.position.set(0,amt,0);BH.box.copy(b0).translate(new V(0,-amt,0));BH.updateMatrixWorld(true);draw();return}
+      const p1=ray(ev).intersectPlane(pl,new V());if(!p1)return;d=p1.sub(p0);{const c0=b0.getCenter(new V()),o=c0.clone().add(new V(d.x,0,d.z)).sub(C0).setY(0),R=WORLD;if(o.length()>R){o.setLength(R);d.x=C0.x+o.x-c0.x;d.z=C0.z+o.z-c0.z}}      // keep the model over the floor: dragging toward the horizon can't send it out of reach
+      w.position.set(d.x,0,-d.z);if(SH[g]){const c0=b0.getCenter(new V());SH[g].position.set(c0.x+d.x,0,c0.z+d.z)}BH.box.copy(b0).translate(new V(d.x,0,d.z));BH.updateMatrixWorld(true);draw()},
+      up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(mode==='turn'){w.rotation.y=0;w.position.set(0,0,0);if(amt)turn(amt);else mark();return}
+        if(mode==='lift'){w.position.set(0,0,0);liftG(g,amt);return}
+        if(!d)return;
         const dx=w.position.x,dz=w.position.z;w.position.set(0,0,0);bake(g,new THREE.Matrix4().makeTranslation(dx,0,dz));GR[g].x+=dx;GR[g].z+=dz;settle(g);saveLayout();mark()};
     addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
   addEventListener('keydown',e=>{if(moveG<0||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea'))return;
+    if(e.shiftKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();liftG(moveG,e.key==='ArrowUp'?-8:8);return}      // one plate up or down
     if(e.key==='Escape'){pick(-1)}else if(e.code==='BracketLeft'||e.code==='BracketRight'){e.preventDefault();turn((e.code==='BracketLeft'?-1:1)*(e.shiftKey?90:15))}});
   // the Models panel
   const spop=open=>{$('spop').hidden=!open;$('scn').setAttribute('aria-expanded',open);if(open){pop(false);vpop(false);slist()}};
   let adding=false,catalog=null;
-  const slist=()=>{if($('spop').hidden)return;const one=!GR.length;
-    $('spop').innerHTML=(one?`<div class="snote">This is one model. Add another and they go on a new canvas together, where you can move each one.</div>`
-      :GR.map((g,i)=>`<div class="srow${i===moveG?' on':''}"><span title="${esc(g.title)}">${esc(g.title)}</span>${GR.length>1?`<button data-a="move" data-i="${i}" aria-pressed="${i===moveG}">Move</button><button data-a="turn" data-i="${i}" title="Turn 90°" aria-label="Turn 90 degrees">⟳</button>`:''}${GR.length>1?`<button data-a="rm" data-i="${i}" title="Take off the canvas" aria-label="Remove ${esc(g.title)}">✕</button>`:''}</div>`).join(''))+
-      `<button class="sadd" id="sadd">${adding?'Cancel':'Add a model…'}</button>`+(adding?`<div class="spick"><button data-up="1"><b>Upload a .io file…</b><small>Any BrickLink Studio file from your computer</small></button>${catalog?catalog.map(m=>`<button data-add="${esc(m.id)}">${esc(m.title)}<small>${esc(m.subtitle||'')}</small></button>`).join(''):'<div class="snote">Loading…</div>'}</div>`:'')};
+  const slist=()=>{if($('spop').hidden)return;const rows=GR,many=true;
+    $('spop').innerHTML=rows.map((g,i)=>`<div class="srow${i===moveG?' on':''}"><span title="${esc(g.title)}">${esc(g.title)}</span>${many?`<button data-a="move" data-i="${i}" aria-pressed="${i===moveG}">Move</button><button data-a="turn" data-i="${i}" title="Turn 90°" aria-label="Turn 90 degrees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4.5h-4.5"/></svg></button><button data-a="rm" data-i="${i}" title="${GR.length>1?'Take off the canvas':'The only model on the canvas'}" aria-label="Remove ${esc(g.title)}"${GR.length>1?'':' disabled'}>✕</button>`:''}</div>`).join('')+
+      `<button class="sadd" data-up="1">Upload a .io file…</button>`+
+      `<button class="sadd" id="sadd">${adding?'Cancel':'Add a demo or saved model…'}</button>`+(adding?`<div class="spick">${catalog?catalog.map(m=>`<button data-add="${esc(m.id)}">${esc(m.title)}<small>${esc(m.subtitle||'')}</small></button>`).join(''):'<div class="snote">Loading…</div>'}</div>`:'')};
   $('scn').onclick=e=>{e.stopPropagation();spop($('spop').hidden)};
   addEventListener('pointerdown',e=>{if(!$('spop').hidden&&!e.target.closest('#spop,#scn'))spop(false)});
   const post=(u,b)=>fetch(u,{method:'POST',body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
@@ -555,6 +584,8 @@ const main=async()=>{
     hint2(`<b>Reading ${esc(f.name)}…</b>Big models take a few seconds.`);
     try{const r=await fetch('/api/convert?name='+encodeURIComponent(f.name),{method:'POST',body:f}),j=await r.json();if(!r.ok)throw Error(j.error||r.status);catalog=null;await addModel(j.id)}
     catch(x){hint2(`<b>Could not read that file</b>${esc(x.message||'Try another .io file.')}`)}};
+  $('stage').addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
+  $('stage').addEventListener('drop',e=>{const f=e.dataTransfer?.files;if(!f||!f.length)return;e.preventDefault();up.files=f;up.onchange()});      // drop a .io file anywhere on the canvas to add it
   $('spop').onclick=async e=>{const t=e.target.closest('button');if(!t)return;
     if(t.dataset.up){up.click();return}
     if(t.id==='sadd'){adding=!adding;slist();if(adding&&!catalog){catalog=await fetch('/api/models').then(r=>r.json()).catch(()=>[]);slist()}return}
@@ -563,6 +594,24 @@ const main=async()=>{
     else if(t.dataset.a==='turn'){const m=moveG;moveG=i;turn(90);moveG=m;mark()}
     else if(t.dataset.a==='rm'&&confirm(`Take ${GR[i].title} off this canvas?`)){await post(`/api/scene/${SID}/remove`,{index:i}).catch(()=>0);location.reload()}};
 
+
+  // ---- fly the camera with the arrow keys: ↑ ↓ forward and back, ← → left and right, Option+↑ ↓ up and down; hold Shift to go faster.
+  // The camera and what it looks at move together, so the view direction stays put. This works anywhere on the canvas, whether or not the figure is there.
+  // (← → change steps instead once the Steps bar has been clicked; Shift+↑ ↓ lift the model that is being moved.)
+  const ARR=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'],flying=new Map();let flyT=0,flyFast=false;
+  const flyVec=(k,alt)=>k==='ArrowUp'?(alt?[0,0,1]:[0,1,0]):k==='ArrowDown'?(alt?[0,0,-1]:[0,-1,0]):k==='ArrowLeft'?[-1,0,0]:[1,0,0];      // [right, forward, up]
+  const flyLoop=now=>{if(!flying.size||pov||rec){flying.clear();flyT=0;return}
+    const dt=Math.min(.05,(now-(flyT||now))/1e3);flyT=now;let r=0,f=0,u=0;for(const[,v]of flying){r+=v[0];f+=v[1];u+=v[2]}
+    if(r||f||u){fly=null;const fw=ctl.target.clone().sub(cam.position);fw.y=0;if(fw.lengthSq()<1e-4){fw.setFromMatrixColumn(cam.matrixWorld,1);fw.y=0}fw.normalize();
+      const rt=fw.clone().cross(new V(0,1,0)),v=Math.max(cam.position.distanceTo(ctl.target),400)*(flyFast?3:.8)*dt,o=fw.multiplyScalar(f*v).addScaledVector(rt,r*v);o.y+=u*v;
+      cam.position.add(o);ctl.target.add(o);ctl.update();draw()}
+    requestAnimationFrame(flyLoop)};
+  addEventListener('keydown',e=>{if(pov||rec||kb||e.metaKey||e.ctrlKey||!ARR.includes(e.key)||e.target.matches('input,textarea'))return;
+    if(e.shiftKey&&moveG>=0&&(e.key==='ArrowUp'||e.key==='ArrowDown'))return;      // that's lifting the model being moved
+    e.preventDefault();flyFast=e.shiftKey;if(!flying.size){flyT=performance.now()-30;requestAnimationFrame(flyLoop)}if(!flying.has(e.key))flying.set(e.key,flyVec(e.key,e.altKey)),flyDown[e.key]=performance.now()});
+  const flyDown={};
+  addEventListener('keyup',e=>{const k=e.key;flyFast=e.shiftKey;if(ARR.includes(k))setTimeout(()=>flying.delete(k),Math.max(0,90-(performance.now()-(flyDown[k]||0))))});      // a quick tap still moves a little
+  addEventListener('blur',()=>flying.clear());
 
   // ---- character view: a figure to scale (1 unit = 1 LDraw unit, same as the model) stands on the build.
   // Click it and the camera swoops down behind its head and into its eyes; then the arrow keys walk it around.
@@ -695,8 +744,10 @@ const main=async()=>{
   const enter=()=>{if(pov||!FIG.on)return;pop(false);vpop(false);picked=-1;$('pick').hidden=true;paint();fly=null;ctl.enabled=false;$('c').style.cursor='';
     const yaw=openWay();
     const from={pos:cam.position.clone(),tgt:ctl.target.clone(),fov:cam.fov,near:cam.near};cam.near=1;cam.updateProjectionMatrix();
-    pov={from,phase:'in',t:performance.now(),dur:calm?1:2200,yaw0:FIG.yaw,yaw1:yaw,path:flight(from,yaw),last:0,bob:0};walkUI(true);$('leave').focus({preventScroll:true})};
-  const leave=now=>{if(!pov)return;if(now===true||calm){land();return}if(pov.phase!=='walk')return;const{e,f}=eyeAt(FIG.pos,FIG.yaw,FIG.pitch);
+    pov={from,pos0:FIG.pos.clone(),phase:'in',t:performance.now(),dur:calm?1:2200,yaw0:FIG.yaw,yaw1:yaw,path:flight(from,yaw),last:0,bob:0};walkUI(true);$('leave').focus({preventScroll:true})};
+  // the camera comes back to the same place relative to the figure as when it went in, so a figure walked far across the canvas isn't left behind
+  const carry=()=>{const d=FIG.pos.clone().sub(pov.pos0).setY(0);pov.from.pos.add(d);pov.from.tgt.add(d);pov.pos0.copy(FIG.pos)};
+  const leave=now=>{if(!pov)return;if(now===true||calm){carry();land();return}if(pov.phase!=='walk')return;carry();const{e,f}=eyeAt(FIG.pos,FIG.yaw,FIG.pitch);
     pov.phase='out';pov.t=performance.now();pov.dur=1400;pov.path=flight({pos:pov.from.pos,tgt:pov.from.tgt,fov:pov.from.fov},FIG.yaw);pov.look=e.clone().add(f.multiplyScalar(600));for(const k in keys)delete keys[k]};
   const land=()=>{const fr=pov.from;cam.position.copy(fr.pos);ctl.target.copy(fr.tgt);cam.fov=fr.fov;cam.near=fr.near;cam.updateProjectionMatrix();ctl.enabled=true;ctl.update();FIG.pitch=0;FIG.g.visible=FIG.on;VM.g.visible=false;for(const o of FIG.hide)o.visible=true;pov=null;walkUI(false);draw()};
   $('leave').onclick=()=>leave();
@@ -713,7 +764,7 @@ const main=async()=>{
     FIG.yaw+=turn*1.9*dt;const objs=near(FIG.pos,RAD+60);let moved=false;
     if(go1){const d=fwdOf(FIG.yaw).multiplyScalar(go1*170*run*dt);
       for(const t of[d,new V(d.x,0,0),new V(0,0,d.z)])if(free(FIG.pos,t,objs)){FIG.pos.add(t);moved=true;break}
-      const C0=whole.clone().applyMatrix4(root.matrixWorld).getCenter(new V()),lim=FR*.9,o=FIG.pos.clone().sub(C0).setY(0);if(o.length()>lim){o.setLength(lim);FIG.pos.x=C0.x+o.x;FIG.pos.z=C0.z+o.z}}      // stay over the floor
+      const C0=whole.clone().applyMatrix4(root.matrixWorld).getCenter(new V()),lim=WORLD,o=FIG.pos.clone().sub(C0).setY(0);if(o.length()>lim){o.setLength(lim);FIG.pos.x=C0.x+o.x;FIG.pos.z=C0.z+o.z}}      // stay over the floor
     if(keys[' ']&&FIG.ground){FIG.vy=430;FIG.ground=false}
     FIG.vy-=2400*dt;FIG.pos.y+=FIG.vy*dt;const g=groundAt(FIG.pos.x,FIG.pos.z,FIG.pos.y,objs);
     if(FIG.pos.y<=g){FIG.pos.y=FIG.ground||g-FIG.pos.y<=STEP?g:FIG.pos.y;FIG.vy=0;FIG.ground=true}else if(FIG.pos.y-g>1)FIG.ground=false;
@@ -839,7 +890,7 @@ const main=async()=>{
     }catch(e){err=e}
     // put the viewer back as it was
     FIG.g.visible=figWas;rec=false;cur=keep.cur;boom=keep.boom;document.documentElement.dataset.mode=keep.mode;$('hl').checked=keep.hl;$('fade').checked=keep.fade;$('wire').checked=keep.wire;
-    fly=null;t0=0;cam.fov=keep.fov;gl.setPixelRatio(Math.min(devicePixelRatio,2));cam.position.copy(keep.pos);ctl.target.copy(keep.tgt);size();ctl.update();P.forEach(p=>p.h.position.copy(burst(p,boom)));paint();floor();draw();
+    fly=null;t0=0;cam.fov=keep.fov;gl.setPixelRatio(Math.min(devicePixelRatio,2));cam.position.copy(keep.pos);ctl.target.copy(keep.tgt);size();ctl.update();P.forEach(p=>p.h.position.copy(burst(p)));paint();floor();draw();
     if(err){console.error(err);ui('The video couldn’t be made',String(err.message||err));$('vrx').textContent='Close';return}
     if(stop||!url){$('vrec').hidden=true;return}
     const v=$('vrv');v.src=url;v.hidden=false;v.play().catch(()=>{});bar(1);ui('Your video is ready',`${k4?'4K, ':''}${Wd} × ${Ht}, ${mins(sec)}${file?`, saved as ${file.name}`:''}`);
@@ -848,7 +899,9 @@ const main=async()=>{
 
   // a model that was just added has no height yet: rest it on the ground (or on what's under it) and save that
   {let fresh=false;GR.forEach((g,i)=>{if(g.y==null){g.y=0;settle(i);fresh=true}});if(fresh)saveLayout()}
-  $('load').hidden=true;go(Number.isInteger(prog.step)?prog.step:N+1,true);requestAnimationFrame(tick);
+  GL=baseOf(gp(0))+(GR[0].y||0);floor();      // the ground is where the first model rests when it hasn't been lifted, even if it was saved up in the air
+       // the floor stays where the canvas first put it, whatever happens to the models afterwards
+  $('load').hidden=true;document.querySelector('.app').classList.add('nosel');go(Number.isInteger(prog.step)?prog.step:NA+1,true);requestAnimationFrame(tick);
 };
 main().catch(e=>{console.error(e);fail('The model could not load. Reload the page to try again.')});
 }
