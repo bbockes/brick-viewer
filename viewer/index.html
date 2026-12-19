@@ -63,7 +63,7 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .stage canvas:active{cursor:grabbing}
 .app.pov .stage canvas,.app.pov .stage canvas:active{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23000' stroke-opacity='.55' stroke-width='3'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Ccircle cx='14' cy='14' r='1.6' fill='%23fff' stroke='%23000' stroke-opacity='.55'/%3E%3C/svg%3E") 14 14, crosshair}
-.app.empty #panel,.app.nosel .dock,.app.nosel .pull,.app.nosel #views,.app.nosel #dicebox{display:none!important}
+.tools{margin-left:auto}.app.empty #panel,.app.nosel .brand,.app.nosel .dock,.app.nosel .pull,.app.nosel #views,.app.nosel #dicebox{display:none!important}
 .glass{background:linear-gradient(160deg,var(--sheen),transparent 55%),var(--glass);-webkit-backdrop-filter:saturate(190%) blur(26px);backdrop-filter:saturate(190%) blur(26px);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--rim2),0 1px 2px rgba(0,0,0,.06),0 12px 32px light-dark(rgba(0,0,0,.12),rgba(0,0,0,.4))}
 .glass .glass{box-shadow:inset 0 1px 0 var(--rim)}
 .top{position:absolute;top:16px;left:20px;right:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
@@ -483,7 +483,9 @@ const main=async()=>{
   document.addEventListener('pointerdown',e=>{kb=e.target.closest('.dock')?'steps':e.target.closest('.pull')?'pull':null},true);
   const tab=a=>{for(const n of[1,2]){$('t'+n).setAttribute('aria-selected',n===a);$('p'+n).hidden=n!==a}};$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
   let dn=null;$('c').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});$('c').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(!pov&&figHit()){enter();return}
-    const hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!faded(p)).map(p=>p.b))[0];picked=hit?hit.object.userData.i:-1;sel.clear();if(hit)selectG(P[picked].g||0);
+    let hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!faded(p)).map(p=>p.b))[0];const hg=hit?(P[hit.object.userData.i].g||0):-1;sel.clear();
+    if(hit&&hg!==SEL){selectG(hg);hit=null}else if(!hit)selectG(-1);      // the first click picks the model; once it is selected, clicking a part picks the part
+    picked=hit?hit.object.userData.i:-1;
     if(hit){const p=P[picked];$('pick').innerHTML=`<b>${esc(p.L.name)}</b>${esc(D.colors[p.L.color].name)}, part ${esc(p.L.bl)}. Added in step ${p.ls+1}.`}$('pick').hidden=!hit;lift();paint()});
   const gone=()=>P.reduce((n,p)=>n+(p.del?1:0),0),left=()=>{const q=D.lots.map(()=>0);for(const p of P)if(!p.del)q[p.l]++;return q};
   const tally=()=>{const q=left(),n=Math.max(1,P.length-gone()),g=D.lots.reduce((a,L,i)=>a+(prog.got[L.part+'-'+L.color]?q[i]:0),0);$('tally').textContent=`${g} of ${n} found`;$('tallyp').textContent=Math.round(g/n*100)+'%';$('tallyf').style.width=g/n*100+'%'};
@@ -520,7 +522,7 @@ const main=async()=>{
     if(hit){const i=hit.object.userData.i;sel.has(i)?sel.delete(i):sel.add(i)}
     paint();selNote()};
   const mq=document.createElement('div');mq.className='mq';mq.hidden=true;$('stage').appendChild(mq);
-  $('stage').addEventListener('pointerdown',e=>{if(!e.shiftKey||e.button!==0||pov||rec||e.target!==$('c'))return;e.preventDefault();e.stopPropagation();dn=null;
+  $('stage').addEventListener('pointerdown',e=>{if(!e.shiftKey||e.button!==0||pov||rec||moveG>=0||e.target!==$('c'))return;e.preventDefault();e.stopPropagation();dn=null;
     const st=$('stage').getBoundingClientRect(),x0=e.clientX,y0=e.clientY;let on=false;
     const box=ev=>[Math.min(x0,ev.clientX),Math.min(y0,ev.clientY),Math.max(x0,ev.clientX),Math.max(y0,ev.clientY)];
     const move=ev=>{const[a,b,c,d]=box(ev);if(!on&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<6)return;on=true;mq.hidden=false;Object.assign(mq.style,{left:a-st.left+'px',top:b-st.top+'px',width:c-a+'px',height:d-b+'px'})};
@@ -569,7 +571,7 @@ const main=async()=>{
     const g=P[hit.object.userData.i].g||0;if(g!==moveG)pick(g);e.preventDefault();e.stopPropagation();dn=null;
     const pl=new THREE.Plane(new V(0,1,0),-hit.point.y),p0=ray(e).intersectPlane(pl,new V()),w=GW[g],b0=gbox(g);if(!p0)return;let d=null,amt=0;
     const mode=e.shiftKey?'lift':(e.metaKey||e.ctrlKey)?'turn':'move',x0=e.clientX,y0=e.clientY,G=GR[g],cx=G.c[0]+G.x,cz=G.c[1]+G.z,ppx=2*cam.position.distanceTo(b0.getCenter(new V()))*Math.tan(cam.fov*Math.PI/360)/b.height;      // ppx: floor units under one pixel of screen
-    const move=ev=>{if(mode==='turn'){amt=Math.round((ev.clientX-x0)*.4);const a=amt*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);w.rotation.y=a;w.position.set(cx-(cx*c+cz*sn),0,cz-(-cx*sn+cz*c));BH.visible=false;w.updateMatrixWorld(true);draw();return}
+    const move=ev=>{if(mode==='turn'){amt=-Math.round((ev.clientX-x0)*.4);const a=amt*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);w.rotation.y=a;w.position.set(cx-(cx*c+cz*sn),0,cz-(-cx*sn+cz*c));BH.visible=false;w.updateMatrixWorld(true);draw();return}
       if(mode==='lift'){amt=lim(g,Math.round((ev.clientY-y0)*ppx/8)*8);w.position.set(0,amt,0);BH.box.copy(b0).translate(new V(0,-amt,0));BH.updateMatrixWorld(true);draw();return}
       const p1=ray(ev).intersectPlane(pl,new V());if(!p1)return;d=p1.sub(p0);{const c0=b0.getCenter(new V()),o=c0.clone().add(new V(d.x,0,d.z)).sub(C0).setY(0),R=WORLD;if(o.length()>R){o.setLength(R);d.x=C0.x+o.x-c0.x;d.z=C0.z+o.z-c0.z}}      // keep the model over the floor: dragging toward the horizon can't send it out of reach
       w.position.set(d.x,0,-d.z);if(SH[g]){const c0=b0.getCenter(new V());SH[g].position.set(c0.x+d.x,0,c0.z+d.z)}BH.box.copy(b0).translate(new V(d.x,0,d.z));BH.updateMatrixWorld(true);draw()},
