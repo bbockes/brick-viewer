@@ -4,9 +4,14 @@ A small web app: upload a BrickLink Studio `.io` file and step through the build
 model around, follow Studio's building steps, pull it apart layer by layer, and tick parts off
 a checklist.
 
-The video button in the viewer makes an MP4 of the model building up, spinning or pulling
-apart, in square, tall or wide shapes for
-social media, in HD or 4K. Videos are made in the browser.
+**PDF instructions** (the page button) makes a printable booklet in the browser: a cover, every step
+with its parts and a picture, and a parts list. The camera is either automatic, with the model
+centred and as large as fits (moving in when the new parts are small, with two close-ups and arrows when they
+go on opposite ends), or your own: press **Use this view in PDF** on any step (or on the finished build, for the cover).
+Steps without a saved view use the automatic one. Each step's new parts have one yellow line around them, as in LEGO's booklets. Saved views are kept in the browser, per model. On a canvas with several models, the PDF covers the model you have selected.
+
+**Screenshot** (the camera button, or the P key) saves a PNG of what is on screen, including in character
+view, in HD or 4K, in screen, square, tall or wide shapes, with the scene or a transparent background.
 
 **Character** in the display menu puts a figure on the build at true scale. Click it and the
 camera flies down into its eyes; then walk around with the arrow keys (Shift to run, Space to

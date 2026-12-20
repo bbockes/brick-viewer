@@ -49,12 +49,12 @@ h1,h2,h3,p{margin:0}
 @container (max-width:900px){.walk .extra{display:none}}
 @container (max-width:780px){.app.pov .dock{width:calc(100% - 40px);bottom:84px}.app.pov .pull{bottom:190px;right:20px;left:20px;width:auto}}
 @media(max-width:860px){.app.pov .dock,.app.pov .pull{display:none}}
-.app.pov #dicebox,.app.pov .tools>:not(#scn,#mmove){display:none!important}@media (pointer:fine){.app.pov .tools{margin-right:184px}}      /* Models and Move stay: a model can be picked and moved from character view too */
+.app.pov #dicebox,.app.pov .tools>:not(#scn,#mmove,#shot){display:none!important}@media (pointer:fine){.app.pov .tools{margin-right:184px}}      /* Models, Move and Screenshot stay: a model can be picked and moved from character view too */
 .keys{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 8px;font-size:13px;color:var(--soft);border-top:1px solid var(--line)}
 @media(hover:none) and (pointer:coarse){.keys{display:none}}
 kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.app,.side,.app.wide .side,.app.clean .side{transition:none}}
-#panel,#disp,#vid,#scn,#mmove{width:44px;padding:0;justify-content:center}#panel .pane{transition:opacity .25s}#panel[aria-pressed=true] .pane{opacity:.3}#panel svg,#disp svg,#mmove svg{width:20px;height:20px}
+#panel,#disp,#shot,#pdf,#scn,#mmove{width:44px;padding:0;justify-content:center}#panel .pane{transition:opacity .25s}#panel[aria-pressed=true] .pane{opacity:.3}#panel svg,#disp svg,#mmove svg{width:20px;height:20px}
 .view{position:relative;display:flex;flex-direction:column;min-height:0}
 .stage{position:relative;flex:1;overflow:hidden;background:radial-gradient(130% 100% at 50% 30%,var(--s1),var(--s2))}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
@@ -71,10 +71,10 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 .vdrop:hover .vmenu,.vdrop:focus-within .vmenu{display:flex}
 .vmenu button{border:0;background:none;text-align:left;font-size:14px;font-weight:500;padding:9px 12px;border-radius:9px;color:var(--ink)}.vmenu button:hover,.vmenu button:focus-visible{background:color-mix(in srgb,var(--ink) 8%,transparent)}.app.empty #panel{display:none!important}
 /* the selected model's controls fade and drift into place, and fade out again when it is deselected */
-.brand,.dock,.pull,#mmove,#views,#dicebox{transition:opacity .35s ease,translate .5s cubic-bezier(.32,.72,0,1),display .35s allow-discrete}
-.app.nosel .brand,.app.moving .dock,.app.moving .pull,.app.nosel .dock,.app.nosel .pull,.app.nosel #mmove,.app.nosel #views,.app.nosel #dicebox{display:none!important;opacity:0;pointer-events:none!important}
-.app:is(.nosel,.moving) :is(.dock,.pull){translate:0 14px}.app.nosel :is(.brand,#mmove,#views,#dicebox){translate:0 -8px}
-@starting-style{.brand,.dock,.pull,#mmove,#views,#dicebox{opacity:0}.dock,.pull{translate:0 14px}.brand,#mmove,#views,#dicebox{translate:0 -8px}}
+.brand,.dock,.pull,#mmove,#pdf,#views,#dicebox{transition:opacity .35s ease,translate .5s cubic-bezier(.32,.72,0,1),display .35s allow-discrete}
+.app.nosel .brand,.app.moving .dock,.app.moving .pull,.app.nosel .dock,.app.nosel .pull,.app.nosel #mmove,.app.nosel #pdf,.app.nosel #views,.app.nosel #dicebox{display:none!important;opacity:0;pointer-events:none!important}
+.app:is(.nosel,.moving) :is(.dock,.pull){translate:0 14px}.app.nosel :is(.brand,#mmove,#pdf,#views,#dicebox){translate:0 -8px}
+@starting-style{.brand,.dock,.pull,#mmove,#pdf,#views,#dicebox{opacity:0}.dock,.pull{translate:0 14px}.brand,#mmove,#pdf,#views,#dicebox{translate:0 -8px}}
 .glass{background:linear-gradient(160deg,var(--sheen),transparent 55%),var(--glass);-webkit-backdrop-filter:saturate(190%) blur(26px);backdrop-filter:saturate(190%) blur(26px);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--rim2),0 1px 2px rgba(0,0,0,.06),0 12px 32px light-dark(rgba(0,0,0,.12),rgba(0,0,0,.4))}
 .glass .glass{box-shadow:inset 0 1px 0 var(--rim)}
 .top{position:absolute;top:16px;left:20px;right:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
@@ -84,6 +84,7 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 .brand p{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@container (min-width:600px){.tools{flex-wrap:nowrap;flex:none}.brand{min-width:0}}      /* one row of buttons; a long title is cut short instead */
 .seg{display:inline-flex;padding:3px;gap:2px;border-radius:12px}
 .seg button{border:0;background:none;border-radius:9px;min-height:38px;padding:0 14px;font-size:14px;font-weight:500}
 .seg button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
@@ -112,15 +113,16 @@ a.pill{text-decoration:none;color:inherit}a.pill[hidden]{display:none}
 .srow+.sadd{margin-top:8px}.srow+.sadd::before{content:"";position:absolute;left:6px;right:6px;top:-5px;border-top:1px solid var(--line)}.sadd+.sadd{margin-bottom:4px}
 .srow button.sname::after{content:"";position:absolute;inset:0}.srow button:not(.sname){position:relative;z-index:1}.srow button.sname:focus-visible{outline:none}.srow:has(button.sname:focus-visible){outline:2px solid #1a8cff;outline-offset:-2px}
 .snote{padding:8px 16px;font-size:13px;color:var(--soft)}.spick{max-height:240px;overflow:auto;border-top:1px solid var(--line)}.spick button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:var(--ink);background:none;border:0;padding:8px 16px;cursor:pointer}.spick small{display:block;color:var(--soft);font-size:12px}.spick button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
-/* video panel */
-#vpop{width:min(400px,calc(100% - 32px));max-height:calc(100% - 88px);overflow:auto}
+/* screenshot and PDF panels */
+.vpop{width:min(400px,calc(100% - 32px));max-height:calc(100% - 88px);overflow:auto}
 .vrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px}.vrow+.vrow,.vpop-end{border-top:1px solid var(--line)}
 .vrow>b{font-size:15px;font-weight:500}
 .vs{display:flex;padding:3px;gap:2px;border-radius:10px;background:var(--fill)}
 .vs button{border:0;background:none;border-radius:8px;min-height:32px;padding:0 10px;font-size:13px;font-weight:500;white-space:nowrap}
 .vs button[aria-selected=true]{background:light-dark(#fff,rgba(255,255,255,.16));box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .vest{font-size:14px;color:var(--soft);text-align:right}
-#vpop [hidden]{display:none}
+.vpop kbd{margin-left:6px;border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.16);color:#fff}
+.pv{display:flex;gap:8px;margin:0 0 20px}.pv button{flex:1;min-height:38px;font-size:14px}.pv .off{flex:none}.app.pov .pv{display:none}
 .vrow.col{flex-direction:column;align-items:stretch;gap:8px}.vrow.col .vs{flex-wrap:wrap}
 .vpop-end{padding:12px 16px 14px}.vpop-end small{display:block;font-size:12px;color:var(--soft);margin-top:8px;line-height:1.35}
 #vrec{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:light-dark(rgba(245,245,247,.72),rgba(0,0,0,.66));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
@@ -128,7 +130,7 @@ a.pill{text-decoration:none;color:inherit}a.pill[hidden]{display:none}
 .vbox{width:min(440px,100%);border-radius:22px;padding:22px;display:grid;gap:14px;text-align:center}
 .vbox h2{font-size:19px;font-weight:600}.vbox p{font-size:14px;color:var(--soft)}
 .vbox .bar{width:100%}
-.vbox video{width:100%;max-height:55vh;border-radius:12px;background:#000}
+.vbox img{display:block;max-width:100%;max-height:55vh;margin:0 auto;border-radius:12px;background:repeating-conic-gradient(#8883 0 25%,#0000 0 50%) 0 0/20px 20px}.vbox [hidden]{display:none}
 .vbtns{display:flex;gap:10px;justify-content:center}.vbtns>*{flex:1}
 .ghost{border:1px solid var(--line);background:none;border-radius:980px;min-height:44px;padding:0 18px;font-size:15px;font-weight:600}
 a.primary{display:inline-grid;place-items:center;text-decoration:none}
@@ -230,11 +232,12 @@ h3 span{color:var(--soft);font-weight:500}
   <div class="top">
     <div class="brand"><h1 id="mtitle">Build guide</h1><p id="msub"></p></div>
     <div class="tools">
-            <button class="pill glass" id="mmove" title="Move" aria-label="Move this model" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button><div class="vdrop" id="views"><button class="pill glass" id="vbtn" title="Camera views" aria-label="Camera views" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><div class="vmenu glass" role="menu"><button role="menuitem" data-v="hero">Main</button><button role="menuitem" data-v="top">Top</button><button role="menuitem" data-v="rear">Rear</button><button role="menuitem" data-v="under">Under</button></div></div><button class="pill glass" id="scn" title="Models on this canvas" aria-label="Models on this canvas" aria-expanded="false" aria-controls="spop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></button><button class="pill glass" id="vid" title="Make a video" aria-label="Make a video" aria-expanded="false" aria-controls="vpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/></svg></button><button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
+            <button class="pill glass" id="mmove" title="Move" aria-label="Move this model" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button><div class="vdrop" id="views"><button class="pill glass" id="vbtn" title="Camera views" aria-label="Camera views" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><div class="vmenu glass" role="menu"><button role="menuitem" data-v="hero">Main</button><button role="menuitem" data-v="top">Top</button><button role="menuitem" data-v="rear">Rear</button><button role="menuitem" data-v="under">Under</button></div></div><button class="pill glass" id="scn" title="Models on this canvas" aria-label="Models on this canvas" aria-expanded="false" aria-controls="spop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></button><button class="pill glass" id="pdf" title="PDF instructions" aria-label="PDF instructions" aria-expanded="false" aria-controls="pdpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h4.5"/></svg></button><button class="pill glass" id="shot" title="Screenshot" aria-label="Screenshot" aria-expanded="false" aria-controls="shpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.5h3L9 5h6l1.5 2.5h3A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9a1.5 1.5 0 0 1 1.5-1.5z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
     </div>
   </div>
   <div class="pop glass" id="pop" hidden role="group" aria-label="Display settings">
     <label class="row"><div><b>Light mode</b><small>White background and panels.</small></div><input type="checkbox" class="sw" id="light" role="switch"></label>
+    <label class="row"><div><b>Realistic</b><small>Glossy plastic, studio reflections and soft shadows.</small></div><input type="checkbox" class="sw" id="real" role="switch"></label>
     <label class="row"><div><b>Follow new parts</b><small>The camera turns with each step.</small></div><input type="checkbox" class="sw" id="auto" role="switch"></label>
     <label class="row"><div><b>Outline new parts</b><small>Blue edges on each step's new parts.</small></div><input type="checkbox" class="sw" id="hl" role="switch"></label>
     <label class="row"><div><b>Fade earlier parts</b><small>Only new parts stay solid.</small></div><input type="checkbox" class="sw" id="fade" role="switch"></label>
@@ -250,15 +253,17 @@ h3 span{color:var(--soft);font-weight:500}
   <div class="hidehint glass" id="hidehint" hidden><kbd id="mod">⌘</kbd><kbd>\</kbd> hide controls</div>
   <div class="pad" id="pad" hidden><button data-k="ArrowUp" aria-label="Walk forward">↑</button><button data-k="ArrowLeft" aria-label="Turn left">←</button><button data-k="ArrowDown" aria-label="Walk back">↓</button><button data-k="ArrowRight" aria-label="Turn right">→</button><button data-k=" " aria-label="Jump">⤒</button></div>
   <div class="pop glass" id="spop" hidden role="group" aria-label="Models on this canvas"></div>
-  <div class="pop glass" id="vpop" hidden role="group" aria-label="Make a video">
-    <div class="vrow"><b>Style</b><div class="vs" data-k="style"><button data-v="build" aria-selected="true">Build up</button><button data-v="spin" title="The finished model on a turntable">Turntable</button></div></div>
-    <div class="vrow col"><b>Camera</b><div class="vs" data-k="cam"><button data-v="hero" aria-selected="true" title="The Main view, held still">Auto</button><button data-v="view" title="The angle you are looking from right now">Current</button><button data-v="spin" id="vspinc" title="Turns once around the model as it builds">Spin</button><button data-v="follow" id="vfollow" title="Flies to each step's new parts">Follow</button></div></div>
-    <div class="vrow"><b>Shape</b><div class="vs" data-k="shape"><button data-v="square" aria-selected="true">Square</button><button data-v="tall">Tall</button><button data-v="wide">Wide</button></div></div>
-    <div class="vrow" id="vlenrow"><b>Length</b><div class="vs" data-k="secs" id="vlen"><button data-v="15" aria-selected="true">15 s</button><button data-v="30">30 s</button><button data-v="60">60 s</button><button data-v="90">90 s</button><button data-v="120">120 s</button></div></div>
-    <div class="vrow"><b>Quality</b><div class="vs" data-k="q"><button data-v="hd" aria-selected="true">HD</button><button data-v="4k">4K</button></div></div>
-    <div class="vrow"><b>Background</b><div class="vs" data-k="bg"><button data-v="dark" aria-selected="true">Dark</button><button data-v="light">Light</button></div></div>
-    <label class="row"><div><b>Show title</b><small>The model's name in the corner.</small></div><input type="checkbox" class="sw" id="vtitle" role="switch" checked></label>
-    <div class="vpop-end"><button class="primary wide" id="vmake">Make video</button></div>
+  <div class="pop glass vpop" id="shpop" hidden role="group" aria-label="Screenshot">
+    <div class="vrow"><b>Shape</b><div class="vs" data-k="shape"><button data-v="screen">Screen</button><button data-v="square">Square</button><button data-v="tall">Tall</button><button data-v="wide">Wide</button></div></div>
+    <div class="vrow"><b>Quality</b><div class="vs" data-k="q"><button data-v="hd">HD</button><button data-v="4k">4K</button></div></div>
+    <div class="vrow"><b>Background</b><div class="vs" data-k="bg"><button data-v="scene">Scene</button><button data-v="clear">Transparent</button></div></div>
+    <div class="vpop-end"><button class="primary wide" id="shgo">Take screenshot <kbd>P</kbd></button></div>
+  </div>
+  <div class="pop glass vpop" id="pdpop" hidden role="group" aria-label="PDF instructions">
+    <div class="vrow"><b>Camera</b><div class="vs" data-k="cam"><button data-v="auto">Auto</button><button data-v="mine" id="pmine">My views</button></div></div>
+    <div class="vrow"><b>Steps per page</b><div class="vs" data-k="per"><button data-v="1">1</button><button data-v="2">2</button><button data-v="4">4</button></div></div>
+    <div class="vrow"><b>Paper</b><div class="vs" data-k="paper"><button data-v="a4">A4</button><button data-v="letter">Letter</button></div></div>
+    <div class="vpop-end"><button class="primary wide" id="pdgo">Make PDF</button></div>
   </div>
 </section>
 <nav class="dock glass" aria-label="Steps">
@@ -275,9 +280,8 @@ h3 span{color:var(--soft);font-weight:500}
 </aside>
 </main>
 <div id="vrec" hidden role="dialog" aria-modal="true" aria-labelledby="vrh"><div class="vbox glass">
-  <h2 id="vrh">Making your video…</h2><p id="vrp">0%</p><div class="bar"><i id="vrf"></i></div>
-  <video id="vrv" hidden controls loop muted playsinline></video>
-  <div class="vbtns"><button class="ghost" id="vrx">Cancel</button><a class="primary" id="vrd" hidden download>Download</a></div>
+  <h2 id="vrh"></h2><img id="vrv" hidden alt="Your screenshot"><p id="vrp" role="status"></p><div class="bar" id="vrbar"><i id="vrf"></i></div>
+  <div class="vbtns"><button class="ghost" id="vrx">Close</button><button class="ghost" id="vrc" hidden>Copy</button><a class="primary" id="vrd" hidden download>Download</a></div>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
@@ -306,7 +310,7 @@ const main=async()=>{
   if(!window.THREE||!THREE.OrbitControls)return fail('The 3D library could not load. Check your connection and reload.');
   const D=await load(SRC),N=D.pieces.reduce((a,p)=>Math.max(a,p.s+1),0),V=THREE.Vector3;
   const meta=D.meta||{},done='Finished build',MK=meta.key||MP||'model';
-  PKEY=KEY+':'+MK;prog=rd(PKEY)||(MK===OLD&&rd(OLD))||{};prog={step:prog.step,steps:prog.steps||{},got:prog.got||{}};
+  PKEY=KEY+':'+MK;prog=rd(PKEY)||(MK===OLD&&rd(OLD))||{};prog={step:prog.step,steps:prog.steps||{},got:prog.got||{},views:prog.views||{}};
   if(meta.title){$('mtitle').textContent=meta.title;document.title=meta.title+' Build Guide'}$('msub').textContent=meta.subtitle||'';
   let gl;try{gl=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true})}catch(e){return fail('This browser has 3D graphics (WebGL) turned off.')}
   gl.setPixelRatio(Math.min(devicePixelRatio,2));gl.outputEncoding=THREE.sRGBEncoding;
@@ -320,15 +324,23 @@ const main=async()=>{
     g.setAttribute('position',new THREE.BufferAttribute(f(raw(m.p,Int16Array)),3));g.setAttribute('normal',new THREE.BufferAttribute(Float32Array.from(raw(m.n,Int8Array),v=>v/120),3));
     g.setIndex(new THREE.BufferAttribute(raw(m.i,m.w?Uint32Array:Uint16Array),1));g.computeBoundingBox();g.computeBoundingSphere();geo[k]={g,e:segs(m.e),k:segs(m.k)}}
   const col=c=>{const[R,G,B]=D.colors[c].rgba;return(c==0?new THREE.Color(0x23282b):new THREE.Color(R/255,G/255,B/255)).convertSRGBToLinear()};
-  const memo={},once=(k,fn)=>memo[k]||(memo[k]=fn());
+  const memo={},once=(k,fn)=>memo[k]||(memo[k]=fn()),real=()=>$('real').checked&&!$('wire').checked,EDGE={value:0};
+  const seam=c=>once('s'+c,()=>{const k=col(c).clone().convertLinearToSRGB(),lum=.3*k.r+.59*k.g+.11*k.b;return new THREE.LineBasicMaterial({color:k.clone().lerp(new THREE.Color(lum<.35?1:0,lum<.35?1:0,lum<.35?1:0),.6).convertSRGBToLinear(),transparent:true,opacity:.4})});      // real edges: a bright catch-light on dark plastic, a dark seam on light plastic
+  // realistic look: reflections add the same light to every colour, which turns black grey, so dark plastic gets weaker ones and every colour is a little deeper
+  const gloss=(M,r)=>{const k=col(M.userData.c),s=k.clone().convertLinearToSRGB(),d=Math.max(0,Math.min(1,(.62-Math.max(s.r,s.g,s.b))/.45));
+    M.color.copy(k).multiplyScalar(r?.88-.4*d:1);M.roughness=r?.3:.38;M.envMapIntensity=r?.34-.2*d:.4;M.clearcoat=r&&!M.transparent?.5-.3*d:0};
   const mat=(c,mode)=>once('m'+c+mode,()=>{const clear=D.colors[c].rgba[3]<255,o=mode==='fade'?.24:clear?.62:1;
-    return new THREE.MeshStandardMaterial({color:col(c),roughness:.38,metalness:0,side:THREE.DoubleSide,transparent:o<1,opacity:o,depthWrite:o===1,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1})});
+    const kk=col(c).clone().convertLinearToSRGB(),lm=.3*kk.r+.59*kk.g+.11*kk.b,ec={value:kk.clone().lerp(new THREE.Color(lm<.35?1:0,lm<.35?1:0,lm<.35?1:0),.7).convertSRGBToLinear()};
+    const M=new THREE.MeshPhysicalMaterial({color:col(c),clearcoatRoughness:.18,metalness:0,side:THREE.DoubleSide,transparent:o<1,opacity:o,depthWrite:o===1,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+    if(o===1)M.onBeforeCompile=sh=>{sh.uniforms.uEdge=EDGE;sh.uniforms.uEc=ec;      // creases between faces, found where the surface normal jumps from one pixel to the next: drawn in the shader, so they are always there (no extra draws, nothing that pops in when the camera stops)
+      sh.fragmentShader=sh.fragmentShader.replace('void main() {','uniform float uEdge;uniform vec3 uEc;\nvoid main() {').replace('#include <dithering_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,uEc,uEdge*.65*smoothstep(.55,1.05,length(fwidth(normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)))))));\n#include <dithering_fragment>')};
+    M.userData.c=c;gloss(M,real());return M});
   const WBG=new THREE.Color(0x17181c).convertSRGBToLinear(),HOT=0x1a8cff,HOTL=new THREE.Color(0x0a58d0).convertSRGBToLinear();      // HOTL: a deeper blue that stands out on the white background
   const isDark=()=>document.documentElement.dataset.mode==='dark';
   const wfill=(c,mode)=>{const dk=isDark();return once('w'+c+mode+dk,()=>new THREE.MeshBasicMaterial({color:mode==='now'?col(c).clone().lerp(new THREE.Color(dk?0xffffff:0),dk?(c==0?.22:.12):.08):new THREE.Color(dk?0xffffff:0xe4e4ea).convertSRGBToLinear(),transparent:true,opacity:mode==='now'?(dk?.55:.5):dk?.05:.35,depthWrite:false,side:THREE.DoubleSide,visible:mode!=='fade',polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}))};
   const wline=(c,dim,hot,soft)=>{const dk=isDark();return once('l'+c+dim+hot+soft+dk,()=>{const o=(dim?(dk?.4:.62):1)*(soft?.75:1),k=col(c).clone().convertLinearToSRGB(),lum=.3*k.r+.59*k.g+.11*k.b;      // on white, pale parts get a gray line and black parts a near-black one
     return new THREE.LineBasicMaterial({color:hot?(dk?new THREE.Color(HOT):HOTL.clone()):c==0?new THREE.Color(dk?0xcfcfd6:0x1a1a1e).convertSRGBToLinear():!dk&&lum>.78?new THREE.Color(0x66666e).convertSRGBToLinear():col(c).clone().lerp(new THREE.Color(dk?1:0,dk?1:0,dk?1:0),dk?(lum<.25?.3:0):.25),transparent:true,opacity:o,depthWrite:!soft})})};      // drawn after the see-through fills, so the fills hide lines behind them
-  const line=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:o<1,opacity:o}),LN={dark:line(0x7b8688,1),lite:line(0x2a3231,.75),now:line(HOT,1),nowL:line(HOTL,1),fade:line(0x8a9496,.3)};
+  const line=(c,o)=>new THREE.LineBasicMaterial({color:c,transparent:o<1,opacity:o}),LN={soft:line(0x000000,.2),dark:line(0x7b8688,1),lite:line(0x2a3231,.75),now:line(HOT,1),nowL:line(HOTL,1),fade:line(0x8a9496,.3)};
   const FAT={d:new THREE.LineMaterial({color:new THREE.Color(HOT).convertSRGBToLinear(),linewidth:1.5}),l:new THREE.LineMaterial({color:HOTL.clone(),linewidth:1.5})},fatG=part=>once('f'+part,()=>new THREE.LineSegmentsGeometry().setPositions(geo[part].e.attributes.position.array));      // 1.5px outlines for this step's parts (plain WebGL lines are always 1px)
   const DIR={above:[0,-1,0],below:[0,1,0],front:[0,0,-1],back:[0,0,1],right:[1,0,0],left:[-1,0,0]};
   const SKIN=new THREE.MeshBasicMaterial({colorWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});      // wireframe: records only the outermost surface, so inner and far-side lines and tint are hidden
@@ -340,19 +352,19 @@ const main=async()=>{
   const whole=P.length?P.reduce((a,p)=>a.union(p.box),new THREE.Box3()):new THREE.Box3(new V(-300,-150,-300),new V(300,0,300)),mid=whole.getCenter(new V()),diag=whole.getSize(new V()).length();
 
   // part pictures
-  const shots={},shoot=(()=>{const g=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});g.setSize(176,132);g.outputEncoding=THREE.sRGBEncoding;const s=new THREE.Scene(),q=new THREE.OrthographicCamera(-1,1,1,-1,-2000,2000),t=new THREE.Group();lit(s);t.rotation.x=Math.PI;s.add(t);q.position.set(.8,.75,1);q.lookAt(0,0,0);q.updateMatrixWorld();
+  const shots={},shooter=(w,h)=>{const g=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});g.setPixelRatio(1);g.setSize(w,h);g.outputEncoding=THREE.sRGBEncoding;const s=new THREE.Scene(),q=new THREE.OrthographicCamera(-1,1,1,-1,-2000,2000),t=new THREE.Group();lit(s);t.rotation.x=Math.PI;s.add(t);q.position.set(.8,.75,1);q.lookAt(0,0,0);q.updateMatrixWorld();
     return{go(L){t.clear();const G=geo[L.part],c=G.g.boundingBox.getCenter(new V()),o=new THREE.Group();o.add(new THREE.Mesh(G.g,mat(L.color,'')),new THREE.LineSegments(G.e,L.color==0?LN.dark:LN.lite));o.position.copy(c).negate();t.add(o);t.updateMatrixWorld(true);
       let x=0,y=0;const a=G.g.attributes.position,v=new V();for(let i=0;i<a.count;i++){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).applyMatrix4(q.matrixWorldInverse);x=Math.max(x,Math.abs(v.x));y=Math.max(y,Math.abs(v.y))}
-      const k=Math.max(x/4,y/3)*1.08;q.left=-4*k;q.right=4*k;q.top=3*k;q.bottom=-3*k;q.updateProjectionMatrix();g.render(s,q);return g.domElement.toDataURL()},end(){g.dispose();g.forceContextLoss()}}})();
+      const k=Math.max(x/4,y/3)*1.08;q.left=-4*k;q.right=4*k;q.top=3*k;q.bottom=-3*k;q.updateProjectionMatrix();g.render(s,q);return g.domElement.toDataURL()},end(){g.dispose();g.forceContextLoss()}}},shoot=shooter(176,132);
   D.lots.forEach((L,i)=>shots[i]=shoot.go(L));shoot.end();
 
-  let rec=false,ask=0,cur=0,picked=-1,sel=new Set(),t0=0,dirty=true,boom=0,fly=null,mode='whole';const DROP=110,TIME=650,draw=()=>{dirty=true};
-  // Each model on the canvas has its own steps and pull-apart. p.s stays the scene-wide step (the video uses it); p.ls is the step within the piece's own model.
+  let rec=false,ask=0,cur=0,picked=-1,sel=new Set(),t0=0,dirty=true,boom=0,fly=null,mode='whole',shd=true;const DROP=110,TIME=650,draw=()=>{dirty=true;shd=true},draw0=()=>{dirty=true};      // shd: something other than the camera changed, so the shadow map needs redrawing
+  // Each model on the canvas has its own steps and pull-apart. p.s is the scene-wide step; p.ls is the step within the piece's own model, which is what the viewer uses.
   // A is the model whose steps the Steps bar shows (cur, NA and boom are that model's); CUR and BM hold every model's current step and pull-apart.
   const GN=[],GS=[];P.forEach(p=>{const g=p.g||0;if(GS[g]===undefined||p.s<GS[g])GS[g]=p.s});P.forEach(p=>{const g=p.g||0;p.ls=p.s-GS[g];GN[g]=Math.max(GN[g]||0,p.ls+1)});for(let g=0;g<Math.max(1,(meta.groups||[]).length);g++)GN[g]=GN[g]||0;
   let A=0,SEL=-1,kb=null;const gk=g=>{const G=meta.groups||[];return (G[g]||{}).id?G[g].id+(G.slice(0,g).filter(x=>x.id===G[g].id).length?'#'+G.slice(0,g).filter(x=>x.id===G[g].id).length:''):'m'},CUR=GN.map((n,g)=>{const v=prog.steps[gk(g)]??(GN.length===1?prog.step:undefined);return Number.isInteger(v)?Math.max(0,Math.min(n+1,v)):n+1}),BM=GN.map(()=>0);      // every model keeps its own step, so adding another one doesn't change it
   let NA=GN[0];
-  const ST=p=>rec?p.s:p.ls,inA=p=>rec||(p.g||0)===A,CG=p=>rec?cur:CUR[p.g||0],NGf=p=>rec?N:GN[p.g||0],bm=p=>rec?boom:BM[p.g||0],Nn=()=>rec?N:NA;
+  const ST=p=>p.ls,inA=p=>(p.g||0)===A,CG=p=>inA(p)?cur:CUR[p.g||0],NGf=p=>GN[p.g||0],bm=p=>inA(p)?boom:BM[p.g||0];      // rec: the PDF is being made, which draws only model A
   const faded=p=>$('fade').checked&&CG(p)<=NGf(p)&&ST(p)<CG(p)-1;
   const VIEW={hero:[.4,.62,1],top:[0,1,.02],rear:[.6,.55,-1],under:[.5,-.75,1],front:[0,.18,1],back:[0,.18,-1],left:[-1,.18,0],right:[1,.18,0]};
   // pull apart: each part slides out from the part it attaches to, along the way it went on in its step,
@@ -366,7 +378,7 @@ const main=async()=>{
   const swing=(p,R)=>{p.O.applyMatrix3(R);p.S.applyMatrix3(R);p.dir.applyMatrix3(R)};
   (meta.groups||[]).forEach((G,g)=>{if(!G.yaw)return;const R=new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationY(G.yaw*Math.PI/180));for(const p of P)if((p.g||0)===g)swing(p,R)});
   const burst=(p,k)=>{const all=CG(p)>NGf(p);return all||ST(p)===CG(p)-1?(all?p.O:p.S).clone().multiplyScalar(k??bm(p)):new V()};      // pull apart moves only this step's parts; the finished build pulls everything
-  const wbox=p=>p.box.clone().translate(burst(p)).applyMatrix4(root.matrixWorld);
+  const DMX=new THREE.Matrix4(),ONE=new V(1,1,1),wbox=p=>(p.dr&&p.dr.a?p.box.clone().applyMatrix4(DMX.compose(p.h.position,p.h.quaternion,ONE)):p.box.clone().translate(burst(p))).applyMatrix4(root.matrixWorld);      // an open door's box turns with it
   const camDir=()=>{const v=cam.position.clone().sub(ctl.target);return v.lengthSq()>1e-6&&isFinite(v.x)?v.normalize():new V(...VIEW.hero).normalize()};
   const docked=()=>getComputedStyle(document.querySelector('.dock')).position==='absolute';
 
@@ -389,7 +401,7 @@ const main=async()=>{
   const baseOf=ps=>{const b=ps.filter(p=>!p.del).map(p=>wbox(p).min.y).sort((a,c)=>a-c);if(!b.length)return 0;const K=Math.max(3,Math.ceil(b.length*.005));
     for(let i=0;i+K-1<b.length;i++)if(b[i+K-1]-b[i]<=12)return b[i];return b[0]},baseY=()=>baseOf(P);
   let GL=null;      // the ground height, fixed once the canvas has loaded so moving, turning or lifting models never moves the floor
-  const floor=()=>{const y=(GL??baseY())-1;grid.position.y=y;shadow.position.y=y+.5;
+  const floor=()=>{const y=(GL??baseY())-1;grid.position.y=y;shadow.position.y=y+.5;catcher.position.y=y+.3;catcher.material.opacity=isDark()?.55:.28;
     const dk=isDark(),u=grid.material.uniforms;
     u.ink.value.set(dk?0xffffff:0x000000);u.base.value.set(0);u.ink.value.set(dk?0xffffff:0x3a3a40);u.fa.value=dk?.22:0;u.la.value=dk?.26:.48;shadow.material.opacity=dk?.55:.16;draw()};
   // orientation cube: turns with the camera; drag it to orbit, click a face to look from that side
@@ -403,7 +415,7 @@ const main=async()=>{
   let dkSkin=null;const bearings=()=>{const dk=isDark();if(dk!==dkSkin){dkSkin=dk;skin(dk)}die.quaternion.copy(cam.quaternion).invert();dg.render(ds,dc);
     const d=camDir();let b=SIDES[0],m=-2;for(const S of SIDES){const v=d.x*S[1]+d.y*S[2]*1.15+d.z*S[3];if(v>m){m=v;b=S}}if($('facing').textContent!==b[0])$('facing').textContent=b[0]};
   const drc=new THREE.Raycaster(),faceAt=e=>{const b=$('dice').getBoundingClientRect();drc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),dc);const h=drc.intersectObject(die,false)[0];return h?h.face.materialIndex:-1};
-  let dd=null;$('dice').addEventListener('pointerdown',e=>{dd={x:e.clientX,y:e.clientY,moved:false};fly=null;$('dice').setPointerCapture(e.pointerId)});
+  let dd=null;$('dice').addEventListener('pointerdown',e=>{dd={x:e.clientX,y:e.clientY,moved:false};fly=null;if(mode==='view')mode='step';$('dice').setPointerCapture(e.pointerId)});
   $('dice').addEventListener('pointermove',e=>{if(!dd){const f=faceAt(e);if(f!==hov){hov=f;skin(dkSkin);draw()}return}const dx=e.clientX-dd.x,dy=e.clientY-dd.y;if(!dd.moved&&Math.hypot(dx,dy)<4)return;dd.moved=true;dd.x=e.clientX;dd.y=e.clientY;
     const sp=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target));sp.theta-=dx*.012;sp.phi=Math.min(Math.PI-.01,Math.max(.01,sp.phi-dy*.012));cam.position.setFromSpherical(sp).add(ctl.target);ctl.update();draw()});
   $('dice').addEventListener('pointerup',e=>{if(dd&&!dd.moved){const f=faceAt(e);if(f>=0)wholeView(FACES[f])}dd=null});
@@ -425,21 +437,22 @@ const main=async()=>{
   // pick the side the new parts are easiest to see from: unblocked by earlier parts, near where they come in, close to the current view
   const rc=new THREE.Raycaster(),CAND=[];for(const el of[-35,20,40,62])for(const az of[0,35,90,145,180,215,270,325]){const e=el*Math.PI/180,a=az*Math.PI/180;const d=new V(Math.cos(e)*Math.sin(a),Math.sin(e),Math.cos(e)*Math.cos(a));d.q=az%90?.1:0;CAND.push(d)}
   const bestDir=(s,now)=>{P.forEach(p=>p.h.position.copy(burst(p)));root.updateMatrixWorld(true);draw();
-    const occ=P.filter(p=>inA(p)?ST(p)===s||(ST(p)<s&&!$('fade').checked):p.h.visible).map(p=>p.b),mine=new Set(now.map(p=>p.b));let pts=[];
+    const occ=P.filter(p=>inA(p)?ST(p)===s||(ST(p)<s&&!$('fade').checked):p.h.visible).map(p=>({p,m:p.b,b:wbox(p)})),mine=new Set(now.map(p=>p.b));let pts=[];
     for(const p of now){const b=wbox(p),c=b.getCenter(new V()),h=b.getSize(new V()).multiplyScalar(.3);pts.push(c);for(let i=0;i<8;i++)pts.push(new V(i&1?-1:1,i&2?-1:1,i&4?-1:1).multiply(h).add(c))}
     if(pts.length>18)pts=pts.filter((_,i)=>i%Math.ceil(pts.length/18)===0);
     const come=now.reduce((a,p)=>a.add(new V(p.dir.x,-p.dir.y,-p.dir.z)),new V()).normalize(),was=camDir(),R=diag*3,back=new V();let best=CAND[0],top=-1e9;
-    for(const d of CAND){let v=0;back.copy(d).negate();for(const pt of pts){rc.set(pt.clone().addScaledVector(d,R),back);const h=rc.intersectObjects(occ,false)[0];if(h&&mine.has(h.object))v++}
+    for(const d of CAND){let v=0;back.copy(d).negate();for(const pt of pts){const h=ray(pt.clone().addScaledVector(d,R),back,1e9,occ);if(h&&mine.has(h.object))v++}
       const sc=v/pts.length+.3*Math.max(0,d.dot(come))+.14*d.dot(was)+(d.y<0&&come.y>-.5?-.3:0)+(d.y>.25&&d.y<.75?.06:0)+d.q;if(sc>top){top=sc;best=d}}
     return best};
-  const follow=(snap,keep)=>{const s=cur-1,now=P.filter(p=>inA(p)&&ST(p)===s);if(cur>Nn()||!now.length)return wholeView(keep?'keep':'hero',snap);mode='step';
+  const follow=(snap,keep)=>{const s=cur-1,now=P.filter(p=>inA(p)&&ST(p)===s);if(cur>NA||!now.length)return wholeView(keep?'keep':'hero',snap);mode='step';
     const u=now.map(wbox).reduce((a,x)=>a.union(x),new THREE.Box3()),sz=u.getSize(new V()),m=diag*.32;
     u.expandByVector(new V(Math.max(0,m-sz.x)/2,Math.max(0,m-sz.y)/2,Math.max(0,m-sz.z)/2));fit([u],keep?camDir():bestDir(s,now),snap,{zoom:.7,pin:true,anchor:now.map(wbox).reduce((a,x)=>a.union(x),new THREE.Box3()).getCenter(new V())})};      // follow each step: 30% closer than a snug fit
 
-  const paint=()=>{const ol=$('hl').checked,fdc=$('fade').checked,w=$('wire').checked;$('stage').classList.toggle('wire',w);
-    P.forEach((p,i)=>{const c=CG(p),st=ST(p),now=st===c-1,hot=i===picked||sel.has(i),dim=fdc&&c<=NGf(p)&&st<c-1&&!hot;p.h.visible=!p.del&&st<=c-1;p.lk.visible=w;const gh=dim;p.sk.visible=w||gh;p.sk.material=gh?GHOST:SKIN;p.sk.renderOrder=gh?2:0;p.b.renderOrder=gh?3:0;p.ln.renderOrder=p.lk.renderOrder=gh?3:1;
+  const paint=()=>{const R=real(),ol=$('hl').checked,fdc=$('fade').checked,w=$('wire').checked;$('stage').classList.toggle('wire',w);
+    P.forEach((p,i)=>{const c=CG(p),st=ST(p),now=st===c-1,hot=i===picked||sel.has(i),dim=fdc&&c<=NGf(p)&&st<c-1&&!hot;p.h.visible=!p.del&&st<=c-1&&(!rec||inA(p));p.lk.visible=w;const gh=dim;p.sk.visible=w||gh;p.sk.material=gh?GHOST:SKIN;p.sk.renderOrder=gh?2:0;p.b.renderOrder=gh?3:0;p.ln.renderOrder=p.lk.renderOrder=gh?3:1;
       if(w){p.b.material=now||hot?mat(p.L.color,''):wfill(p.L.color,dim?'fade':'');p.ln.material=wline(p.L.color,dim,hot||now&&ol,0);p.lk.material=wline(p.L.color,dim,hot||now&&ol,1)}      // this step's parts get blue outlines in wireframe too
-      else{p.b.material=mat(p.L.color,dim?'fade':'');p.ln.material=hot||now&&ol?(isDark()?LN.now:LN.nowL):dim?LN.fade:p.L.color==0?LN.dark:LN.lite}
+      else{p.b.material=mat(p.L.color,dim?'fade':'');p.ln.material=hot||now&&ol?(isDark()?LN.now:LN.nowL):dim?LN.fade:R?seam(p.L.color):p.L.color==0?LN.dark:LN.lite}
+      p.b.castShadow=p.b.receiveShadow=R&&!dim;p.dm=dim;p.hl=hot||now&&ol;
       if((now||hot&&sel.size<=150)&&!p.fat){p.fat=new THREE.LineSegments2(fatG(p.L.part),FAT.d);p.fat.matrixAutoUpdate=false;p.fat.matrix.copy(p.ln.matrix);p.fat.renderOrder=4;p.h.add(p.fat)}
       if(p.fat){p.fat.visible=now&&ol||hot&&sel.size<=150;p.fat.material=isDark()?FAT.d:FAT.l}
       p.lm=p.ln.material;p.lkm=p.lk.material});shine();draw();if(window.__fig)__fig()};
@@ -449,58 +462,96 @@ const main=async()=>{
   const hover=g=>{if(g===HOV)return;HOV=g;$('c').classList.toggle('over',g>=0);shine();draw()};
   // click a model to bring up its Steps bar and Pull apart box (and show that model's own steps); click empty space to put them away
   const selectG=g=>{if(g>=0&&g!==A){A=g;NA=GN[g];cur=CUR[g];boom=BM[g];$('step').max=NA+1;$('boom').value=Math.round(boom*100);bv();const pk=picked;go(cur,false,true);picked=pk}
-    SEL=g;$('scn').classList.toggle('has',g>=0);document.querySelector('.app').classList.toggle('nosel',g<0);if(g<0)kb=null;shine();draw();lift();if(window.__slist)__slist()};
+    SEL=g;$('scn').classList.toggle('has',g>=0);document.querySelector('.app').classList.toggle('nosel',g<0);if(g<0)kb=null;shine();draw();lift();if(window.__slist)__slist();gsync()};
   const card=(i,q)=>{const L=D.lots[i];return`<div class="card"><b>${q}×</b><img src="${shots[i]}" alt=""><span class="n">${esc(L.name)}</span><span>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</span></div>`};
   const dims=(()=>{const z=whole.getSize(new V()),cm=v=>Math.round(v/20*.8);return`About ${Math.round(z.z/20)} studs long, ${Math.round(z.x/20)} wide and ${Math.round(z.y/8)} plates tall: ${cm(z.z)} × ${cm(z.x)} × ${Math.round(z.y/20*.8*10)/10} cm. The grid on the floor is one stud per square.`})();
   const svg=d=>`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,ICON={next:svg('M7.5 4l6 6-6 6'),again:svg('M4 10a6 6 0 1 0 1.8-4.3M4 3.5V6h2.5')};
   const mt=()=>(meta.groups||[]).length>1?`<p class="eye">${esc(meta.groups[A].title)}</p>`:'';
+  // a view saved for a step (or, on the finished build, for the cover): used in the PDF, and the camera goes to it when you reach the step.
+  // Each model on the canvas has its own. They are kept as if the model had never been moved or turned (seat() says where it is now), so they go with it
+  const seat=g=>{const G=GR[g],T=THREE.Matrix4,[x,z]=G.c;return root.matrixWorld.clone().multiply(new T().makeTranslation(x+G.x,G.y||0,z+G.z)).multiply(new T().makeRotationY((G.yaw||0)*Math.PI/180)).multiply(new T().makeTranslation(-x,0,-z)).multiply(root.matrixWorld.clone().invert())};
+  const vpre=()=>(meta.groups||[]).length?gk(A)+'/':'',vkey=c=>vpre()+(c>NA?'cover':c),viewOf=c=>{const v=prog.views[vkey(c)];if(!v)return null;const m=seat(A);return{p:new V(...v.p).applyMatrix4(m),t:new V(...v.t).applyMatrix4(m),a:v.a}};
+  const showView=snap=>{const v=viewOf(cur);if(!v)return false;mode='view';move(v.p,v.t,snap);return true},refit=snap=>{if(mode==='view'&&showView(snap))return;mode==='whole'?wholeView('keep',snap):follow(snap,true)};
+  const pvUI=()=>{const on=!!prog.views[vkey(cur)],w=cur>NA?'cover':'PDF';return`<div class="pv" id="pv"><button class="ghost" data-a="set">${on?`Update ${w} view`:`Use this view in ${cur>NA?'cover':'PDF'}`}</button>${on?'<button class="ghost off" data-a="off">Reset</button>':''}</div>`.replace('in cover','for cover')};
+  $('p1').addEventListener('click',e=>{const b=e.target.closest('#pv button');if(!b||pov)return;const k=vkey(cur);if(b.dataset.a==='set'){fly=null;const un=seat(A).invert(),at=v=>v.clone().applyMatrix4(un).toArray().map(x=>Math.round(x*10)/10);prog.views[k]={p:at(cam.position),t:at(ctl.target),a:Math.round(cam.aspect*1000)/1000};mode='view'}else{delete prog.views[k];mode='step';follow()}
+    save();$('pv').outerHTML=pvUI();window.__views()});
   const go=(n,first,keep)=>{cur=Math.max(0,Math.min(NA+1,n));CUR[A]=cur;picked=-1;if(!keep)sel.clear();$('pick').hidden=true;prog.step=cur;prog.steps[gk(A)]=cur;save();$('step').value=cur;fill($('step'));$('prev').disabled=cur===0;$('next').innerHTML=cur>NA?ICON.again:ICON.next;$('next').setAttribute('aria-label',cur>NA?'Start over':cur===NA?'Finish':'Next step');
     $('step').setAttribute('aria-valuetext',cur>NA?done:'Step '+cur+' of '+NA);$('dstep').textContent=cur>NA?done:`Step ${cur} of ${NA}`;      // step 0 is the empty table: nothing is shown until step 1
-    if(cur>NA||cur===0){$('p1').innerHTML=mt()+`<p class="eye">${cur?esc(done):'Step 0 · nothing built yet'}</p><h2 class="big">${P.filter(p=>inA(p)&&!p.del).length}<span>pieces, ${NA} steps</span></h2><p class="note">Drag to turn it, pinch or scroll to zoom, and tap any part to see what it is.</p><button class="primary wide" id="begin">Start building</button>
+    if(cur>NA||cur===0){$('p1').innerHTML=mt()+`<p class="eye">${cur?esc(done):'Step 0 · nothing built yet'}</p><h2 class="big">${P.filter(p=>inA(p)&&!p.del).length}<span>pieces, ${NA} steps</span></h2><p class="note">Drag to turn it, pinch or scroll to zoom, and tap any part to see what it is.</p><button class="primary wide" id="begin">Start building</button>${cur?`<div style="height:10px"></div>${pvUI()}`:''}
       <div class="info"><h3>Before you start</h3><p>Sort your bricks with the All parts list. Each step's new parts are outlined in blue.</p><h3>Size</h3><p>${dims}</p>${(meta.warnings||[]).map(w=>`<h3>Not shown</h3><p>${esc(w)}</p>`).join('')}</div>`;$('begin').onclick=()=>go(1)}
     else{const c={};let n=0;P.forEach(p=>{if(inA(p)&&p.ls===cur-1&&!p.del){c[p.l]=(c[p.l]||0)+1;n++}});
-      $('p1').innerHTML=mt()+`<h2 class="big">Step ${cur}<span>of ${NA}</span></h2><h3>Parts <span>${n}</span></h3><div class="need">${Object.keys(c).map(i=>card(i,c[i])).join('')}</div>`}
+      $('p1').innerHTML=mt()+`<h2 class="big">Step ${cur}<span>of ${NA}</span></h2>${pvUI()}<h3>Parts <span>${n}</span></h3><div class="need">${Object.keys(c).map(i=>card(i,c[i])).join('')}</div>`}
     $('p1').scrollTop=0;t0=calm||first||keep?0:performance.now();
-    paint();floor();if(first)wholeView('hero',true);if($('auto').checked&&!keep){const k=++ask;requestAnimationFrame(()=>k===ask&&follow(first))}};
+    paint();floor();if(first)wholeView('hero',true);if(!keep&&cur&&prog.views[vkey(cur)]){ask++;showView(!!first)}else if($('auto').checked&&!keep){const k=++ask;requestAnimationFrame(()=>k===ask&&follow(first))}};
+  // doors swing about their hinge (the part's origin, at the edge of the leaf) by turning the part's group about it
+  const DYA=new V(0,1,0),DTV=new V(),doorPose=(d,o,p)=>{const q=p.h.quaternion;if(!d.a){q.identity();return}q.setFromAxisAngle(DYA,d.a*d.sg);DTV.copy(d.piv).applyQuaternion(q);o.add(d.piv).sub(DTV)};
   const pose=now=>{let busy=false,k=0;const s=cur-1,n=P.filter(p=>inA(p)&&ST(p)===s&&!p.del).length||1,gap=Math.min(160,1500/n);P.forEach(p=>{if(!p.h.visible)return;const o=p.h.position.copy(burst(p));
-      if(inA(p)&&ST(p)===s&&t0){const u=Math.min(1,Math.max(0,(now-t0-k++*gap)/TIME)),e=(1-u)**3;if(u<1)busy=true;o.addScaledVector(p.dir,DROP*e)}});if(!busy)t0=0;return busy};
+      if(inA(p)&&ST(p)===s&&t0){const u=Math.min(1,Math.max(0,(now-t0-k++*gap)/TIME)),e=(1-u)**3;if(u<1)busy=true;o.addScaledVector(p.dir,DROP*e)}
+      if(p.dr)doorPose(p.dr,o,p)});if(!busy)t0=0;return busy};
   const lift=()=>{const p=$('pick').style,mv=document.querySelector('.app').classList.contains('moving');if(docked()){const a=$('stage').getBoundingClientRect(),k=$('pick').getBoundingClientRect(),t=Math.min(...(mv?['#walk']:['.dock','.pull','#walk']).map(q=>{const r=document.querySelector(q).getBoundingClientRect();return r.left<k.right&&r.right>k.left?r.top:a.bottom}));p.bottom=(a.bottom-t+20)+'px'}else p.bottom=''};
   const size=()=>{if(rec)return;lift();const b=$('stage').getBoundingClientRect();if(!b.width||!b.height)return;gl.setSize(b.width,b.height,false);for(const m of Object.values(FAT))m.resolution.set(b.width,b.height);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();gl.render(scene,cam);draw()};      // render now: a resize clears the canvas before the next frame
-  let sliding=false;const ro=new ResizeObserver(()=>{const a=cam.aspect;size();if(sliding)return;if(cur&&Math.abs(a-cam.aspect)>.15)mode==='step'?follow(true,true):wholeView('keep',true)});size();ro.observe($('stage'));
+  let sliding=false;const ro=new ResizeObserver(()=>{const a=cam.aspect;size();if(sliding)return;if(cur&&Math.abs(a-cam.aspect)>.15)refit(true)});size();ro.observe($('stage'));
   const flyAt=now=>{if(!fly)return;const u=Math.min(1,(now-fly.t)/700),e=u*u*(3-2*u),A=fly.A,B=fly.B,m=(a,b)=>a+(b-a)*e;ctl.target.lerpVectors(fly.f,fly.c,e);cam.position.setFromSpherical(new THREE.Spherical(m(A.radius,B.radius),m(A.phi,B.phi),m(A.theta,B.theta))).add(ctl.target);ctl.update();if(u===1)fly=null;dirty=true};
   const tick=now=>{requestAnimationFrame(tick);if(rec)return;
     flyAt(now);if(pov&&povTick(now))dirty=true;
-    if(dirty||t0){dirty=false;stretch();gizmo();if(pose(now))dirty=true;cam.updateMatrixWorld();const up=cam.position.y>grid.position.y+2;grid.visible=up;shadow.visible=up&&!$('wire').checked;gl.render(scene,cam);bearings()}};
-  ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>{fly=null});ctl.minDistance=120;ctl.maxDistance=Math.max(3500,diag*3);cam.far=Math.max(9000,diag*8,ctl.maxDistance*5);cam.updateProjectionMatrix();
+    if(dirty||t0){dirty=false;stretch();gizmo();if(pose(now)){dirty=true;shd=true}const R=real();if(shd||R!==instOn){syncInst(R);lines(R)}gl.shadowMap.needsUpdate=shd;shd=false;cam.updateMatrixWorld();const up=cam.position.y>grid.position.y+2;grid.visible=up;shadow.visible=up&&!$('wire').checked;gl.render(scene,cam);bearings()}};
+  ctl.addEventListener('change',draw0);ctl.addEventListener('start',()=>{fly=null;if(mode==='view')mode='step'});ctl.minDistance=120;ctl.maxDistance=Math.max(3500,diag*3);cam.far=Math.max(9000,diag*8,ctl.maxDistance*5);cam.updateProjectionMatrix();
 
   // controls
+  addEventListener('keydown',e=>{if($('vrec').hidden)return;if(e.key==='Escape'){e.preventDefault();$('vrx').click()}e.stopImmediatePropagation()},true);      // first in line: while the screenshot or PDF box is open, no key reaches the model
   $('step').min=0;$('step').max=NA+1;$('step').oninput=e=>go(+e.target.value);$('prev').onclick=e=>go(cur-(e.shiftKey?5:1));$('next').onclick=e=>go(cur>NA?0:cur+(e.shiftKey?5:1));
   const opt=(id,fn)=>{$(id).checked=!!saved[id];$(id).onchange=e=>{saved[id]=e.target.checked;save();fn()}};
   // dark unless the viewer turned on Light mode (or turned Dark mode off on the older page)
   if(saved.light==null&&saved.dark===false)saved.light=true;delete saved.dark;
   const theme=()=>{const l=!!saved.light;$('light').checked=l;document.documentElement.dataset.mode=l?'light':'dark';if(window.__floor){__floor();__paint()}};theme();
   $('light').onchange=e=>{saved.light=e.target.checked;save();theme()};
-  const reflow=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;sliding=true;clearTimeout(reflow.t);reflow.t=setTimeout(()=>{sliding=false;size();mode==='step'?follow(false,true):wholeView('keep',false)},640)};
+  const reflow=()=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;sliding=true;clearTimeout(reflow.t);reflow.t=setTimeout(()=>{sliding=false;size();refit(false)},640)};
   const MAC=/Mac|iP/.test(navigator.platform),KEY_HIDE=(MAC?'⌘':'Ctrl')+' \\';$('kbd').textContent=KEY_HIDE;
   const clean=()=>{const app=document.querySelector('.app'),on=!app.classList.contains('clean');if(!$('pop').hidden)pop(false);
     if(!app.classList.contains('wide'))reflow();app.classList.toggle('clean',on);
     const h=$('hint');clearTimeout(clean.t);if(on){h.textContent=`Press ${KEY_HIDE} to show controls`;h.classList.add('on');clean.t=setTimeout(()=>h.classList.remove('on'),2400)}else h.classList.remove('on')};
   const wide=(w,first)=>{const app=document.querySelector('.app');if(!first)reflow();app.classList.toggle('wide',w);const b=$('panel');b.setAttribute('aria-pressed',w);b.setAttribute('aria-label',w?'Show step panel':'Hide step panel');b.title=w?'Show panel':'Hide panel'};
   wide(!!saved.wide,true);$('panel').onclick=()=>{saved.wide=!saved.wide;save();wide(saved.wide)};
-  if(saved.hl===undefined)saved.hl=true;opt('fade',paint);opt('hl',paint);      // outlines start on
-  opt('wire',()=>{paint();floor()});opt('auto',()=>{if($('auto').checked)follow()});
+  // realistic look: studio reflections, a soft shadow from the key light and glossier plastic, with the black edge lines turned down
+  const catcher=new THREE.Mesh(new THREE.PlaneGeometry(FR*2.4,FR*2.4).rotateX(-Math.PI/2),new THREE.ShadowMaterial({opacity:.5}));catcher.receiveShadow=true;catcher.renderOrder=-1;catcher.visible=false;scene.add(catcher);
+  const LS=scene.children.filter(o=>o.isLight),key=LS.find(l=>l.isDirectionalLight);LS.forEach(l=>l.userData.k=l.intensity);
+  scene.add(key.target);
+  {const sh=key.shadow;sh.mapSize.set(P.length>1500?4096:2048,P.length>1500?4096:2048);gl.shadowMap.autoUpdate=false;sh.bias=-.0004;sh.normalBias=.6;gl.shadowMap.type=THREE.PCFSoftShadowMap}
+  // the key light and the floor's shadow cover the models wherever they have been moved to
+  const sun=()=>{const b=P.length?P.reduce((a,p)=>a.union(p.box),new THREE.Box3()).applyMatrix4(root.matrixWorld):W0,d=b.getSize(new V()).length(),o=b.getCenter(new V()),c=key.shadow.camera,r=d*.8;key.position.set(3,6,5).normalize().multiplyScalar(d*2).add(o);key.target.position.copy(o);c.left=c.bottom=-r;c.right=c.top=r;c.near=1;c.far=d*5;c.updateProjectionMatrix();
+    catcher.position.x=o.x;catcher.position.z=o.z;catcher.scale.setScalar(Math.max(1,d/diag))};sun();
+  let env=null;const studio=()=>env||(env=(()=>{const s=new THREE.Scene(),pm=new THREE.PMREMGenerator(gl);s.background=new THREE.Color(0x101114);      // a dark room with a few big softboxes: top, left, right, back
+    for(const[w,h,d,x,y,z,i]of[[24,.5,14,0,10,0,7],[.5,10,16,-12,3,0,3.2],[.5,10,16,12,3,0,2.4],[18,8,.5,0,3,-12,2.4]]){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(i,i,i)}));m.position.set(x,y,z);s.add(m)}
+    const t=pm.fromScene(s,.04).texture;pm.dispose();return t})());
+  // fast path for the realistic look: parts that look the same share one instanced draw per part and colour (a few hundred draws instead
+  // of thousands), the shadow map is only redrawn when something other than the camera changed, and the thin edge lines wait until the camera settles
+  const instG=new THREE.Group();instG.rotation.x=Math.PI;scene.add(instG);instG.visible=false;      // beside root, so the click-picking pass (which draws only root) never sees it
+  let instL=null,instOn=false;const zeroM=new THREE.Matrix4().makeScale(0,0,0),tmx=new THREE.Matrix4();
+  const buildInst=()=>{const by=new Map();P.forEach(p=>{if(mat(p.L.color,'').transparent)return;(by.get(p.l)||by.set(p.l,[]).get(p.l)).push(p)});
+    instL=[...by].map(([l,ps])=>{const L=D.lots[l],m=new THREE.InstancedMesh(geo[L.part].g,mat(L.color,''),ps.length);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);instG.add(m);return{m,ps}})};
+  const syncInst=on=>{if(on&&!instL)buildInst();instG.visible=on;instOn=on;
+    if(!on){P.forEach(p=>p.b.visible=true);return}
+    for(const{m,ps}of instL){ps.forEach((p,k)=>{if(p.h.visible&&!p.dm){if(p.dr&&p.dr.a)tmx.compose(p.h.position,p.h.quaternion,ONE).multiply(p.b.matrix);else{tmx.copy(p.b.matrix);const e=tmx.elements,o=p.h.position;e[12]+=o.x;e[13]+=o.y;e[14]+=o.z}const w=GW[p.g||0];if(w.rotation.y||w.position.lengthSq())tmx.premultiply(w.matrix);m.setMatrixAt(k,tmx);p.b.visible=false}else{m.setMatrixAt(k,zeroM);p.b.visible=true}});m.instanceMatrix.needsUpdate=true}
+    for(const p of P)if(mat(p.L.color,'').transparent)p.b.visible=true};
+  const lines=hide=>{for(const p of P)p.ln.visible=!hide||!!p.hl||HOV>=0&&HOV!==SEL&&(p.g||0)===HOV||mat(p.L.color,'').transparent};      // see-through parts keep their lines, or they'd change look while the camera moves
+  const applyReal=()=>{const r=real();EDGE.value=r?1:0;gl.shadowMap.enabled=r;key.castShadow=r;catcher.visible=r;scene.environment=r?studio():null;
+    LS.forEach(l=>{l.intensity=l.userData.k*(r?(l===key?.95:l.isHemisphereLight?.2:.25):1);if(l.isHemisphereLight)l.groundColor.set(r?0x25282d:0x9aa0a6)});      // a darker ground bounce makes undersides and crevices read as shaded
+    for(const k in memo)if(k[0]==='m'&&memo[k].isMeshStandardMaterial){gloss(memo[k],r);memo[k].needsUpdate=true}
+    P.forEach(p=>{p.b.castShadow=p.b.receiveShadow=r});floor();paint()};
+  if(saved.hl===undefined)saved.hl=true;opt('fade',paint);opt('hl',paint);opt('real',applyReal);      // outlines start on
+  opt('wire',applyReal);opt('auto',()=>{if($('auto').checked)follow()});
   const bv=()=>{if(document.activeElement!==$('boomv'))$('boomv').value=boom?Math.round(boom*100)+'%':'Off';fill($('boom'))};
-  const bin=$('boomv'),setBoom=v=>{boom=Math.max(0,Math.min(100,v))/100;BM[A]=boom;$('boom').value=Math.round(boom*100);saved.boom=boom;save();bv();floor();if(cur)mode==='step'?follow(false,true):wholeView('keep',false)};
+  const bin=$('boomv'),setBoom=v=>{boom=Math.max(0,Math.min(100,v))/100;BM[A]=boom;$('boom').value=Math.round(boom*100);saved.boom=boom;save();bv();floor();if(cur)refit(false)};
   bin.onfocus=()=>{bin.value=Math.round(boom*100);bin.select()};bin.oninput=()=>{bin.value=bin.value.replace(/[^\d.]/g,'').slice(0,5)};
   bin.onkeydown=e=>{if(e.key==='Enter'){const v=parseFloat(bin.value);if(isFinite(v))setBoom(v);bin.blur()}else if(e.key==='Escape'){e.stopPropagation();bin.blur()}};bin.onblur=bv;
   $('boom').value=Math.round((saved.boom||0)*100);boom=$('boom').value/100;BM.fill(boom);bv();
   $('boom').oninput=e=>{boom=e.target.value/100;BM[A]=boom;saved.boom=boom;save();bv();floor()};
-  $('boom').onchange=()=>{if(!cur)return;mode==='step'?follow(false,true):wholeView('keep',false)};      // re-frame once the slider is let go
+  $('boom').onchange=()=>{if(!cur)return;refit(false)};      // re-frame once the slider is let go
   $('boom').onchange=()=>$('auto').checked&&cur<=NA?follow(false,true):wholeView('keep');
   const pop=open=>{if(open&&!$('spop').hidden)spop(false);$('pop').hidden=!open;$('disp').setAttribute('aria-expanded',open)};
   $('disp').onclick=e=>{e.stopPropagation();pop($('pop').hidden)};
   addEventListener('pointerdown',e=>{if(!$('pop').hidden&&!e.target.closest('#pop,#disp'))pop(false)});
-  $('views').onclick=e=>{const v=e.target.dataset.v;if(v)wholeView(v)};window.__floor=floor;window.__paint=paint;floor();
+  $('views').onclick=e=>{const v=e.target.dataset.v;if(v)wholeView(v)};window.__floor=floor;window.__paint=paint;applyReal();
   addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.altKey&&(e.key==='\\'||e.code==='Backslash')){e.preventDefault();clean();return}if(e.key==='Escape'&&!$('pop').hidden){pop(false);$('disp').focus();return}
     if(!(kb||SEL>=0)||moveG>=0||pov||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input[type=text]'))return;if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
     e.preventDefault();const d=e.key==='ArrowRight'?1:-1;if(kb==='pull')setBoom(Math.round(boom*100)+d*(e.shiftKey?10:4));else go(cur+d*(e.shiftKey?5:1))});      // ← → change the step (Shift: five) once the Steps bar has been clicked, or the pull-apart once its box has; otherwise the arrows fly the camera
@@ -512,11 +563,11 @@ const main=async()=>{
     picked=hit?hit.object.userData.i:-1;
     if(hit){const p=P[picked];$('pick').innerHTML=`<b>${esc(p.L.name)}</b>${esc(D.colors[p.L.color].name)}, part ${esc(p.L.bl)}. Added in step ${p.ls+1}.`}$('pick').hidden=!hit;lift();paint()});
   let hv=null;const unhover=()=>{hv=null;hover(-1)};
-  const busy=()=>rec||!!pov&&pov.phase!=='walk';      // filming, or flying in or out of character view
-  const hoverAt=e=>{if(busy())return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(!pov&&figHit())return hover(-1);
+  const tied=()=>rec||!!pov&&pov.phase!=='walk';      // making a PDF, or flying in or out of character view
+  const hoverAt=e=>{if(tied())return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(!pov&&figHit())return hover(-1);
     const hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!faded(p)).map(p=>p.b))[0];hover(hit?P[hit.object.userData.i].g||0:-1)};
   let ptr=null;      // where the mouse rests on the canvas
-  $('c').addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;ptr=e.buttons?null:e;if(e.buttons||busy())return unhover();
+  $('c').addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;ptr=e.buttons?null:e;if(e.buttons||tied())return unhover();
     if(!hv)requestAnimationFrame(()=>{const e=hv;hv=null;if(e)hoverAt(e)});      // at most one look per frame
     hv=e});
   $('c').addEventListener('pointerleave',()=>{ptr=null});
@@ -582,7 +633,7 @@ const main=async()=>{
   const bake=(g,D4)=>{const R=new THREE.Matrix3().setFromMatrix4(D4);for(const p of gp(g)){swing(p,R);const m=p.m,M=new THREE.Matrix4().set(m[3],m[4],m[5],m[0],m[6],m[7],m[8],m[1],m[9],m[10],m[11],m[2],0,0,0,1).premultiply(D4),e=M.elements;
       p.m=[e[12],e[13],e[14],e[0],e[4],e[8],e[1],e[5],e[9],e[2],e[6],e[10]];for(const o of[p.b,p.ln,p.lk,p.sk,p.fat])o&&o.matrix.copy(M);
       const G=geo[p.L.part],A=G.g.attributes.position,st=Math.max(1,Math.floor(A.count/PTS));p.box=G.g.boundingBox.clone().applyMatrix4(M);p.mid=p.box.getCenter(new V());p.pts=[];for(let j=0;j<A.count;j+=st)p.pts.push(new V().fromBufferAttribute(A,j).applyMatrix4(M))}
-    figBoxes=null;floor();draw()};
+    for(const d of DOORS)if((d.p.g||0)===g)hinge(d);figBoxes=null;sun();floor();draw()};
   const CELL=20,ck=(x,z)=>(x+5000)*10000+z+5000,cells=(b,f)=>{for(let x=Math.floor(b.min.x/CELL);x<=Math.floor((b.max.x-.01)/CELL);x++)for(let z=Math.floor(b.min.z/CELL);z<=Math.floor((b.max.z-.01)/CELL);z++)f(ck(x,z))};
   const lowest=ps=>{const b=ps.map(p=>p.box.max.y).sort((a,c)=>c-a),K=Math.max(3,Math.ceil(b.length*.005));for(let i=0;i+K-1<b.length;i++)if(b[i]-b[i+K-1]<=12)return b[i];return b[0]};
   // lower (or lift) a model until its lowest parts rest on what is under them; with nothing under it, sit it on the same ground as the rest of the canvas
@@ -639,7 +690,7 @@ const main=async()=>{
   const mvNote=()=>hint2(`<b>Moving ${esc(GR[moveG].title)}</b>Drag it along the floor. <kbd>Esc</kbd> when you're done.`);
   const pick=g=>{commit();if(g>=0)selectG(g);moveG=g;hotZ='';cursorAs('');mark();if(g>=0)mvNote();else $('pick').hidden=true;slist()};
   let drag=null;
-  $('stage').addEventListener('pointerdown',e=>{if(moveG<0||e.button!==0||busy()||e.target!==$('c'))return;
+  $('stage').addEventListener('pointerdown',e=>{if(moveG<0||e.button!==0||tied()||e.target!==$('c'))return;
     const lock=zone(e),first=lock||keyMode(e),pt=first?null:onIt(e);if(!first&&!pt)return;      // off the model with no key held: the camera turns
     e.preventDefault();e.stopPropagation();dn=null;fly=null;commit();begin(moveG);
     const H=$('c').getBoundingClientRect().height,mid0=T.b0.getCenter(new V()),ppx=2*cam.position.distanceTo(pov&&pt||mid0)*Math.tan(cam.fov*Math.PI/360)/H,floorAt=(ev,y)=>aim(ev.clientX,ev.clientY).intersectPlane(new THREE.Plane(new V(0,1,0),-y),new V());
@@ -659,12 +710,12 @@ const main=async()=>{
     const end=undo=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);drag=null;hotZ='';commit(undo===true)},up=()=>end();
     drag={cancel:()=>end(true)};anchor(first||'move',e);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
   // the cursor and the lit handle say what a press would do
-  let mz=null;const peek=e=>{if(moveG<0||drag||busy())return;const z=zone(e),m=z||keyMode(e)||(onIt(e)?'move':'');cursorAs(m);const h=m==='move'?'':m;if(h!==hotZ){hotZ=h;draw()}};
+  let mz=null;const peek=e=>{if(moveG<0||drag||tied())return;const z=zone(e),m=z||keyMode(e)||(onIt(e)?'move':'');cursorAs(m);const h=m==='move'?'':m;if(h!==hotZ){hotZ=h;draw()}};
   $('c').addEventListener('pointermove',e=>{if(moveG<0||drag||e.buttons||e.pointerType==='touch')return;if(!mz)requestAnimationFrame(()=>{const q=mz;mz=null;peek(q)});mz=e;peek.at=e});
   for(const k of['keydown','keyup'])addEventListener(k,e=>{if(moveG>=0&&peek.at&&['Shift','Meta','Control'].includes(e.key))peek({clientX:peek.at.clientX,clientY:peek.at.clientY,shiftKey:e.shiftKey,metaKey:e.metaKey,ctrlKey:e.ctrlKey})});
   // the same three moves from the keyboard: arrows slide a stud at a time (as seen on screen), Shift+↑ ↓ lift a plate, Command+← → turn 15 degrees; [ ] turn too.
   // In character view the plain and Shift arrows walk and run instead, so only the turning keys get here
-  addEventListener('keydown',e=>{if(moveG<0||busy()||e.altKey||e.target.matches('input,textarea'))return;
+  addEventListener('keydown',e=>{if(moveG<0||tied()||e.altKey||e.target.matches('input,textarea'))return;
     if(e.key==='Escape'){e.preventDefault();drag?drag.cancel():pick(-1);return}
     if(e.key.startsWith('Arrow')){e.preventDefault();if(drag)return;const v=e.key==='ArrowUp'||e.key==='ArrowDown',k=e.key==='ArrowUp'||e.key==='ArrowRight'?1:-1,cmd=e.metaKey||e.ctrlKey;if((e.shiftKey&&!v)||(cmd&&v&&!e.shiftKey)||(pov&&!cmd))return;
       begin(moveG);if(e.shiftKey)liftTo(T.dy-8*k);else if(cmd)T.a-=15*k;
@@ -678,7 +729,7 @@ const main=async()=>{
     if(pov){if(pov.phase!=='walk')return;const c=b.getCenter(new V()),z=b.getSize(new V()),d=new V(FIG.pos.x-c.x,0,FIG.pos.z-c.z);if(d.lengthSq()<1)d.set(0,0,1);d.normalize();
       const r=Math.hypot(z.x,z.z)/2+RAD*3+60;FIG.pos.set(c.x+d.x*r,floorY(),c.z+d.z*r);FIG.baseY=FIG.pos.y;FIG.vy=0;FIG.yaw=Math.atan2(c.x-FIG.pos.x,c.z-FIG.pos.z);figBoxes=null;pose1()}
     else fit([b],camDir(),false,{zoom:1.1})};
-  const spop=open=>{$('spop').hidden=!open;$('scn').setAttribute('aria-expanded',open);if(open){pop(false);vpop(false);slist()}};
+  const spop=open=>{$('spop').hidden=!open;$('scn').setAttribute('aria-expanded',open);if(open){pop(false);panel(null);slist()}};
   let adding=false,catalog=null;
   const slist=()=>{if($('spop').hidden)return;const rows=GR,many=true;
     $('spop').innerHTML=rows.map((g,i)=>`<div class="srow${i===moveG?' on':''}${i===SEL?' sel':''}"><button class="sname" data-a="sel" data-i="${i}" aria-pressed="${i===SEL}" title="Select ${esc(g.title)}: show its steps and go to it">${esc(g.title)}</button><button data-a="rm" data-i="${i}" title="Take off the canvas" aria-label="Remove ${esc(g.title)}">✕</button></div>`).join('')+
@@ -735,7 +786,7 @@ const main=async()=>{
   // ---- character view: a figure to scale (1 unit = 1 LDraw unit, same as the model) stands on the build.
   // Click it and the camera swoops down behind its head and into its eyes; then the arrow keys walk it around.
   var pov=null;      // var: move() and tick() check it before this section has run
-  const FIG={drop:null,g:new THREE.Group(),hide:[],on:false,ready:false,pos:new V(),yaw:0,pitch:0,vy:0,ground:true,h:100,eye:80,front:10,baseY:0},UP=new V(0,1,0),STEP=10,RAD=16;
+  const FIG={drop:null,g:new THREE.Group(),hide:[],on:false,ready:false,pos:new V(),yaw:0,pitch:0,vy:0,ground:true,h:100,eye:80,front:10,baseY:0},UP=new V(0,1,0),STEP=10,MAXSTEP=52,RAD=16;      // MAXSTEP: the tallest step he walks up without jumping (two bricks), so stairs, ledges and ramps are all walkable
   const fwdOf=(yaw,pitch=0)=>new V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
   // First-person body. Looking out of its eyes you see what a real person would: the chest below, its arms reaching out in front
   // with the hands, and the toes of its shoes. So the real body stays (without its head, cap and arms), and the arms are drawn
@@ -758,6 +809,22 @@ const main=async()=>{
     FIG.g.visible=false;scene.add(FIG.g);FIG.ready=true;if($('fig').checked)figOn(true,true)}).catch(()=>{});
   // the parts that are standing right now, with their boxes in the scene
   let figBoxes=null;const solid=()=>figBoxes||(figBoxes=P.filter(p=>p.h.visible).map(p=>({p,m:p.b,b:wbox(p)})));
+  // Doors: a part named "Door …" (not a frame) that is wider than it is thick and hinged at its origin. It swings open, away from him, when he comes
+  // within reach, and closes again behind him; they all close when he leaves character view.
+  const hinge=d=>{const M=d.p.b.matrix,u=new V(1,0,0).transformDirection(M);u.y=0;u.normalize();d.piv=new V().setFromMatrixPosition(M);d.u=u;d.w=new V(u.z,0,-u.x);d.a=d.t=0};      // where a door hangs: worked out again when its model is moved or turned
+  const DOORS=P.filter(p=>/^door\b(?!,)/i.test(p.L.name||'')&&!/frame/i.test(p.L.name)).map(p=>{const bb=geo[p.L.part].g.boundingBox,M=p.b.matrix,wd=bb.max.x-bb.min.x;
+    if(wd<40||bb.min.x<-10||wd<=bb.max.z-bb.min.z)return null;const u=new V(1,0,0).transformDirection(M);u.y=0;if(u.lengthSq()<.5)return null;u.normalize();
+    const d={p,wd,sg:1};hinge(d);p.door=p.dr=d;return d}).filter(Boolean);
+  // knobs, handles and anything small that sits on a door (or on one of those) swings with it
+  for(const d of DOORS){const i=P.indexOf(d.p),bx=d.p.box.clone().expandByScalar(8),sz=new V();let grew=true;const on=new Set([i]);
+    while(grew){grew=false;P.forEach((q,j)=>{if(on.has(j)||q.dr||!(q.u||[]).some(k=>on.has(k)))return;q.box.getSize(sz);
+      if(Math.max(sz.x,sz.y,sz.z)>45||!bx.containsPoint(q.box.getCenter(new V())))return;on.add(j);q.dr=d;grew=true})}}
+  const doorTick=dt=>{if(!DOORS.length)return;const lp=FIG.pos.clone().applyMatrix4(root.matrixWorld.clone().invert());let ch=false;
+    for(const d of DOORS){const p=d.p;if(!p.h.visible)continue;
+      const dx=lp.x-d.piv.x,dz=lp.z-d.piv.z,t=Math.max(0,Math.min(d.wd,dx*d.u.x+dz*d.u.z)),dist=Math.hypot(d.piv.x+d.u.x*t-lp.x,d.piv.z+d.u.z*t-lp.z),lvl=lp.y>p.box.min.y&&lp.y-FIG.h<p.box.max.y;
+      if(d.t===0&&lvl&&dist<90){d.sg=-(Math.sign(dx*d.w.x+dz*d.w.z)||1);d.t=1.75}else if(d.t!==0&&(dist>150||!lvl))d.t=0;
+      if(d.a!==d.t){const st=2.8*dt;d.a+=Math.max(-st,Math.min(st,d.t-d.a));ch=true}}
+    if(ch){figBoxes=null;draw()}};
   const near=(pos,r)=>{const q=new THREE.Box3(pos.clone().add(new V(-r,-r,-r)),pos.clone().add(new V(r,FIG.h+r,r)));return solid().filter(o=>o.b.intersectsBox(q))};
   // Rays against the parts. Big parts (baseplates have tens of thousands of triangles) get a grid of cells, so a ray only
   // tests the triangles in the cells it passes through; small parts are tested whole.
@@ -790,7 +857,7 @@ const main=async()=>{
     return hit};
   const floorY=()=>grid.position.y+1,under=(all,x,z)=>all.filter(o=>o.b.min.x<=x&&x<=o.b.max.x&&o.b.min.z<=z&&z<=o.b.max.z);
   // the highest surface under the figure that it can stand on (no higher than a step up from y)
-  const groundAt=(x,z,y,objs)=>{let g=floorY();for(const[a,b]of[[0,0],[9,0],[-9,0],[0,7],[0,-7]]){const h=ray(new V(x+a,y+STEP+1,z+b),new V(0,-1,0),y+STEP+1-g+1,objs);if(h)g=Math.max(g,h.point.y)}return g};
+  const groundAt=(x,z,y,objs)=>{let g=floorY();for(const[a,b]of[[0,0],[9,0],[-9,0],[0,7],[0,-7]]){const h=ray(new V(x+a,y+MAXSTEP+1,z+b),new V(0,-1,0),y+MAXSTEP+1-g+1,objs);if(h)g=Math.max(g,h.point.y)}return g};
   // where it stands: the lowest open, level spot on the build (its base), as near the front as possible; else the floor in front
   const place=()=>{root.updateMatrixWorld(true);figBoxes=null;const all=solid(),W=all.reduce((a,o)=>a.union(o.b),new THREE.Box3()),C=W.getCenter(new V()),Z=W.getSize(new V());
     const st=Math.max(20,Math.ceil(Math.max(Z.x,Z.z)/48/20)*20),spots=[];
@@ -854,7 +921,7 @@ const main=async()=>{
     for(let i=0;i<24;i++){const a=i/24*Math.PI*2;let d=0,lo=1e9;for(const pt of[-.15,0,.15]){const h=ray(eye,fwdOf(a+pt,-.06),800,objs),x=h?h.distance:1e9;lo=Math.min(lo,x);d+=h?Math.min(x,450):220}const sc=d/3+110*Math.cos(a-toC)-(lo<140?500:0);if(sc>bs){bs=sc;best=a}}return best};
   if(!/Mac|iPhone|iPad/.test(navigator.platform))$('mod').textContent='Ctrl';
   const keys={},walkUI=on=>{$('hidehint').hidden=!on;$('walk').hidden=$('pad').hidden=!on;document.querySelector('.app').classList.toggle('pov',on)};
-  const enter=()=>{if(pov||!FIG.on)return;if(moveG>=0)pick(-1);selectG(-1);pop(false);vpop(false);unhover();picked=-1;sel.clear();$('pick').hidden=true;paint();fly=null;ctl.enabled=false;$('c').style.cursor='';
+  const enter=()=>{if(pov||!FIG.on)return;if(moveG>=0)pick(-1);selectG(-1);pop(false);panel(null);unhover();picked=-1;sel.clear();$('pick').hidden=true;paint();fly=null;ctl.enabled=false;$('c').style.cursor='';
     const yaw=openWay();
     const from={pos:cam.position.clone(),tgt:ctl.target.clone(),fov:cam.fov,near:cam.near};cam.near=1;cam.updateProjectionMatrix();
     pov={from,pos0:FIG.pos.clone(),phase:'in',t:performance.now(),dur:calm?1:2200,yaw0:FIG.yaw,yaw1:yaw,path:flight(from,yaw),last:0,bob:0};walkUI(true);$('leave').focus({preventScroll:true})};
@@ -862,12 +929,12 @@ const main=async()=>{
   const carry=()=>{const d=FIG.pos.clone().sub(pov.pos0).setY(0);pov.from.pos.add(d);pov.from.tgt.add(d);pov.pos0.copy(FIG.pos)};
   const leave=now=>{if(!pov)return;if(moveG>=0)pick(-1);unhover();if(now===true||calm){carry();land();return}if(pov.phase!=='walk')return;carry();const{e,f}=eyeAt(FIG.pos,FIG.yaw,FIG.pitch);
     pov.phase='out';pov.t=performance.now();pov.dur=1400;pov.path=flight({pos:pov.from.pos,tgt:pov.from.tgt,fov:pov.from.fov},FIG.yaw);pov.look=e.clone().add(f.multiplyScalar(600));for(const k in keys)delete keys[k]};
-  const land=()=>{const fr=pov.from;cam.position.copy(fr.pos);ctl.target.copy(fr.tgt);cam.fov=fr.fov;cam.near=fr.near;cam.updateProjectionMatrix();ctl.enabled=true;ctl.update();FIG.pitch=0;FIG.g.visible=FIG.on;VM.g.visible=false;for(const o of FIG.hide)o.visible=true;pov=null;walkUI(false);draw()};
+  const land=()=>{for(const d of DOORS){d.a=d.t=0}figBoxes=null;const fr=pov.from;cam.position.copy(fr.pos);ctl.target.copy(fr.tgt);cam.fov=fr.fov;cam.near=fr.near;cam.updateProjectionMatrix();ctl.enabled=true;ctl.update();FIG.pitch=0;FIG.g.visible=FIG.on;VM.g.visible=false;for(const o of FIG.hide)o.visible=true;pov=null;walkUI(false);draw()};
   $('leave').onclick=()=>leave();
   const look=(p,t,fov)=>{cam.position.copy(p);cam.lookAt(t);if(fov&&cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}};
   // try to move the figure by d: blocked by anything in the way above a step's height, sliding along walls
   const free=(pos,d,objs)=>{const L=d.length();if(L<1e-6)return true;const dir=d.clone().divideScalar(L),side=new V(dir.z,0,-dir.x);
-    for(const hh of[STEP+1,FIG.h*.35,FIG.h*.6,FIG.h*.85])for(const o of[-13,0,13])if(ray(pos.clone().addScaledVector(UP,hh).addScaledVector(side,o),dir,RAD+L,objs))return false;return true};
+    for(const hh of[MAXSTEP+1,Math.max(FIG.h*.6,MAXSTEP+10),Math.max(FIG.h*.85,MAXSTEP+30)])for(const o of[-13,0,13])if(ray(pos.clone().addScaledVector(UP,hh).addScaledVector(side,o),dir,RAD+L,objs))return false;return true};
   // a model set down right on top of the figure would hold it fast: stand it on the model instead
   const unstick=g=>{const o=near(FIG.pos,RAD+60);for(let i=0;i<8;i++)if(free(FIG.pos,fwdOf(i*Math.PI/4).multiplyScalar(4),o))return;FIG.pos.y=gbox(g).max.y+1;FIG.vy=0;FIG.ground=false};
   const povTick=now=>{const u=Math.min(1,(now-pov.t)/pov.dur);
@@ -876,19 +943,24 @@ const main=async()=>{
     if(pov.phase==='out'){const k=pov.path(io(1-u));look(k.p,u<.45?pov.look.clone().lerp(k.t,io(sm(0,.45,u))):k.t,k.fov);inside(cam.position.distanceTo(FIG.pos.clone().addScaledVector(UP,FIG.eye))<=FIG.h*.45);if(u>=1)land();return true}
     const dt=Math.min(.05,(now-pov.last)/1000);pov.last=now;
     const turn=(keys.ArrowLeft||keys.a?1:0)-(keys.ArrowRight||keys.d?1:0),go1=(keys.ArrowUp||keys.w?1:0)-(keys.ArrowDown||keys.s?1:0),run=keys.Shift?2.2:1;
-    FIG.yaw+=turn*1.9*dt;const objs=near(FIG.pos,RAD+60);let moved=false;
+    FIG.yaw+=turn*1.9*dt;const objs=near(FIG.pos,RAD+60),prev=FIG.pos.clone();let moved=false;
     if(go1){const d=fwdOf(FIG.yaw).multiplyScalar(go1*170*run*dt);
       for(const t of[d,new V(d.x,0,0),new V(0,0,d.z)])if(free(FIG.pos,t,objs)){FIG.pos.add(t);moved=true;break}
       const C0=whole.clone().applyMatrix4(root.matrixWorld).getCenter(new V()),lim=WORLD,o=FIG.pos.clone().sub(C0).setY(0);if(o.length()>lim){o.setLength(lim);FIG.pos.x=C0.x+o.x;FIG.pos.z=C0.z+o.z}}      // stay over the floor
     if(keys[' ']&&FIG.ground){FIG.vy=430;FIG.ground=false}
-    FIG.vy-=2400*dt;FIG.pos.y+=FIG.vy*dt;const g=groundAt(FIG.pos.x,FIG.pos.z,FIG.pos.y,objs);
-    if(FIG.pos.y<=g){FIG.pos.y=FIG.ground||g-FIG.pos.y<=STEP?g:FIG.pos.y;FIG.vy=0;FIG.ground=true}else if(FIG.pos.y-g>1)FIG.ground=false;
+    doorTick(dt);
+    FIG.vy-=2400*dt;FIG.pos.y+=FIG.vy*dt;let g=groundAt(FIG.pos.x,FIG.pos.z,FIG.pos.y,objs);
+    if(moved&&FIG.ground&&g-prev.y>STEP&&ray(new V(FIG.pos.x,g+2,FIG.pos.z),UP,FIG.h*.7,objs)){FIG.pos.x=prev.x;FIG.pos.z=prev.z;FIG.pos.y=prev.y;g=groundAt(FIG.pos.x,FIG.pos.z,FIG.pos.y,objs)}      // a step with no headroom above it is a wall
+    const dg=g-FIG.pos.y;
+    if(FIG.vy<=0&&FIG.ground&&Math.abs(dg)<=MAXSTEP){FIG.pos.y+=Math.sign(dg)*Math.min(Math.abs(dg),Math.max(520*dt,Math.abs(dg)*16*dt));FIG.vy=0}      // up and down stairs smoothly, not in jumps
+    else if(FIG.pos.y<=g){FIG.pos.y=g;FIG.vy=0;FIG.ground=true}else if(FIG.pos.y-g>1)FIG.ground=false;
     pov.bob=moved&&FIG.ground?pov.bob+dt*run*11:0;pose1();
     const{e,f}=eyeAt(FIG.pos,FIG.yaw,FIG.pitch,Math.sin(pov.bob)*1.2);look(e,e.clone().add(f));pose2(pov.bob);
     if(ptr&&!dl&&!drag&&(moved||turn||!FIG.ground)&&now-(pov.seen||0)>150){pov.seen=now;cam.updateMatrixWorld();hoverAt(ptr);peek(ptr)}      // walking brings other things under a still mouse
     return true};
   // keys: while in character view they walk instead of changing steps
   addEventListener('keydown',e=>{if(pov&&(e.metaKey||e.ctrlKey))for(const k in keys)delete keys[k];if(!pov||e.metaKey||e.ctrlKey||e.altKey)return;if(e.target&&e.target.type==='text')return;
+    if(e.key==='Escape'&&PANELS.some(([p])=>!$(p).hidden))return;      // closes the screenshot panel first
     if(e.key==='Escape'&&moveG>=0){e.preventDefault();e.stopPropagation();drag?drag.cancel():pick(-1);return}
     if(e.key==='Escape'){e.preventDefault();e.stopPropagation();leave();return}
     const k=e.key.length===1?e.key.toLowerCase():e.key;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','a','s','d',' ','Shift'].includes(k)){e.preventDefault();e.stopPropagation();if(pov.phase==='walk')keys[k]=true}},true);
@@ -899,118 +971,191 @@ const main=async()=>{
   addEventListener('pointerup',()=>{dl=null});
   for(const b of $('pad').children){const k=b.dataset.k,on=v=>e=>{e.preventDefault();if(pov&&pov.phase==='walk'){if(v)keys[k]=true;else delete keys[k]}};b.addEventListener('pointerdown',on(true));for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,on(false))}
 
-  // ---- video export: build-up or turntable clips, made frame by frame (so big models still play smoothly) and saved as MP4
-  const VO={style:'build',shape:'square',secs:'15',bg:'dark',q:'hd',cam:'hero'},SHAPES={square:[1080,1080],tall:[1080,1920],wide:[1920,1080]};
-  for(const g of document.querySelectorAll('#vpop .vs'))g.onclick=e=>{const b=e.target.closest('button');if(!b)return;VO[g.dataset.k]=b.dataset.v;for(const x of g.children)x.setAttribute('aria-selected',x===b);vsync()};
-  // Follow plays every step the way the viewer does with Follow new parts on: the camera flies to each step's parts (0.7 s),
-  // they drop in one after another, then a short pause. Times are in milliseconds of the viewer's clock, from 1000.
-  const fplan=()=>{const n=new Array(N).fill(0);for(const p of P)n[p.s]++;const T=[];let t=1000;for(let s=0;s<N;s++){T.push(t);t+=Math.max(700,(n[s]-1)*Math.min(160,1500/n[s])+TIME)+450}return{T,end:t,total:t+2800}};
-  const mins=sec=>sec<60?`${sec} s`:`${Math.floor(sec/60)} min${sec%60?` ${sec%60} s`:''}`;
-  const eff=()=>VO.cam==='follow'&&VO.style==='build'?'follow':VO.style;      // Follow is the build-up with the camera flying to each step's parts
-  const vsync=()=>{if(VO.style!=='build'&&(VO.cam==='follow'||VO.cam==='spin')){VO.cam='hero';for(const x of document.querySelector('#vpop .vs[data-k="cam"]').children)x.setAttribute('aria-selected',x.dataset.v==='hero')}
-    const f=eff()==='follow';$('vfollow').hidden=$('vspinc').hidden=VO.style!=='build';$('vlenrow').hidden=f};
-  vsync();
-  const vpop=open=>{$('vpop').hidden=!open;$('vid').setAttribute('aria-expanded',open);if(open){pop(false);spop(false)}};
-  $('vid').onclick=e=>{e.stopPropagation();vpop($('vpop').hidden)};$('disp').addEventListener('click',()=>vpop(false));
-  addEventListener('pointerdown',e=>{if(!$('vpop').hidden&&!e.target.closest('#vpop,#vid'))vpop(false)});
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('vpop').hidden){vpop(false);$('vid').focus()}});
-  const MUX='https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.2/build/mp4-muxer.js',MUXI='sha384-wr0AQH9RBAKio/g7bHM5245MBCU5B/b0Y9u42cTxRYQQJXKEijZvWEJKL9JG26hs';
-  const muxer=()=>window.Mp4Muxer?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src=MUX;t.integrity=MUXI;t.crossOrigin='anonymous';t.onload=ok;t.onerror=()=>no(Error('The video library could not load. Check your connection.'));document.head.appendChild(t)});
-  const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-  // where every part is at time t (0..1) of each style: [visible, pull-apart amount, drop offset], and the camera's turn
-  const VS={
-    spin:{turn:t=>2*Math.PI*t,k:()=>0,show:()=>[true,0]},
-    build:{turn:t=>Math.PI/2*ease(t),k:()=>0,show:(p,t,sec)=>{const b=Math.min(1,t/.85),a=N>1?p.s/N:0,w=Math.min(.25,.45/(sec*.85));return b<a?[false,0]:[true,DROP*(1-ease((b-a)/w))**2]},cam:'grow',el:.45,tau:.5},
-    follow:{turn:()=>0,k:()=>0,show:()=>[true,0],viewer:true}};
-  const frame=(st,t,sec)=>{const k=st.k(t);for(const p of P){const[v,drop]=st.show(p,t,sec);p.h.visible=v&&!p.del;if(p.h.visible)p.h.position.copy(burst(p,k)).addScaledVector(p.dir,drop)}};
-  // Framing: the parts' outline points in world space, ordered by step, so the parts built so far are always the first `n`.
-  // fitAt() finds the distance that keeps them in frame from one camera angle, then moves the aim so they sit in the
-  // middle of the picture as seen (not the middle of their bounding box, which for a tall, uneven model is mostly air).
-  const framer=asp=>{root.updateMatrixWorld(true);const ord=P.map((p,i)=>i).sort((a,b)=>P[a].s-P[b].s),n=P.reduce((a,p)=>a+p.pts.length,0);
-    const W=new Float32Array(n*3),OWN=new Int32Array(n),UPTO=new Int32Array(N),OFF=new Float32Array(P.length*3),w=new V();let j=0;
-    for(const i of ord){for(const v of P[i].pts){w.copy(v).applyMatrix4(root.matrixWorld);W[j*3]=w.x;W[j*3+1]=w.y;W[j*3+2]=w.z;OWN[j++]=i}UPTO[P[i].s]=j}
-    for(let s=1;s<N;s++)UPTO[s]=Math.max(UPTO[s],UPTO[s-1]);
-    const LIN=new THREE.Matrix3().setFromMatrix4(root.matrixWorld);let kNow=-1;const spread=k=>{if(k===kNow)return;kNow=k;for(let i=0;i<P.length;i++){const o=burst(P[i],k).applyMatrix3(LIN);OFF[i*3]=o.x;OFF[i*3+1]=o.y;OFF[i*3+2]=o.z}};
-    const tv=Math.tan(cam.fov*Math.PI/360)*.9,th=tv*asp;
-    const fitAt=(cnt,a,el,k,dFix)=>{spread(k);const f=new V(Math.cos(el)*Math.sin(a),Math.sin(el),Math.cos(el)*Math.cos(a)),rt=new V(0,1,0).cross(f).normalize(),up=f.clone().cross(rt);
-      const X=new Float32Array(cnt),Y=new Float32Array(cnt),Z=new Float32Array(cnt);let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
-      for(let i=0;i<cnt;i++){const o=OWN[i]*3,x=W[i*3]+OFF[o],y=W[i*3+1]+OFF[o+1],z=W[i*3+2]+OFF[o+2];X[i]=x*rt.x+y*rt.y+z*rt.z;Y[i]=x*up.x+y*up.y+z*up.z;Z[i]=x*f.x+y*f.y+z*f.z}
-      // work in the camera's own axes: (cx, cy, cz) is the aim point
-      let cx=0,cy=0,cz=0;{let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9,c0=1e9,c1=-1e9;for(let i=0;i<cnt;i++){a0=Math.min(a0,X[i]);a1=Math.max(a1,X[i]);b0=Math.min(b0,Y[i]);b1=Math.max(b1,Y[i]);c0=Math.min(c0,Z[i]);c1=Math.max(c1,Z[i])}cx=(a0+a1)/2;cy=(b0+b1)/2;cz=(c0+c1)/2}
-      let d=dFix||0;
-      for(let it=0;it<6;it++){if(!dFix){d=0;for(let i=0;i<cnt;i++){const z=Z[i]-cz;d=Math.max(d,z+Math.max(Math.abs(X[i]-cx)/th,Math.abs(Y[i]-cy)/tv))}}
-        let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(let i=0;i<cnt;i++){const z=d-(Z[i]-cz),x=(X[i]-cx)/z,y=(Y[i]-cy)/z;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
-        cx+=(x0+x1)/2*d;cy+=(y0+y1)/2*d}      // nudge the aim until the picture is balanced
-      return{c:rt.multiplyScalar(cx).add(up.multiplyScalar(cy)).add(f.multiplyScalar(cz)),d}};
-    return{fitAt,count:s=>s<0?0:UPTO[Math.min(N-1,s)],all:n}};
-  let stop=false;$('vrx').onclick=()=>{if(rec)stop=true;else{$('vrec').hidden=true;const v=$('vrv');v.pause();v.removeAttribute('src');v.load()}};
-  $('vrec').addEventListener('keydown',e=>{if(e.key==='Escape')$('vrx').click()});
-  const record=async()=>{
-    if(pov)leave(true);const figWas=FIG.g.visible;FIG.g.visible=false;
-    const camV=camDir();vpop(false);const k4=VO.q==='4k',[Wd,Ht]=SHAPES[VO.shape].map(v=>k4?v*2:v),st=(()=>{const b=VS[eff()];if(b.viewer||VO.style==='spin')return b;const o={...b};if(VO.cam==='spin')o.turn=t=>2*Math.PI*t;else o.turn=()=>0;return o})(),FO=st.viewer?fplan():null,speed=2,FPS=30,light=VO.bg==='light',withTitle=$('vtitle').checked;
-    const sec=FO?Math.ceil((FO.total-1000)/speed/1000):+VO.secs,F=sec*FPS,bitrate=Math.round(Wd*Ht*FPS*(FO?(k4?.06:.08):(k4?.1:.12)));
-    // a long video is written straight to a file (where the browser allows it), so it doesn't fill the memory
-    let file=null;const big=bitrate*sec/8>4e8;
-    if(big&&window.showSaveFilePicker){try{file=await showSaveFilePicker({suggestedName:`${(meta.title||'model').replace(/[^\w\- ]+/g,'').trim()||'model'} ${({build:'build',follow:'follow',spin:'turntable'})[eff()]}${k4?' 4K':''}.mp4`,types:[{description:'MP4 video',accept:{'video/mp4':['.mp4']}}]})}catch(e){return}}
-    else if(bitrate*sec/8>1.5e9){$('vrec').hidden=false;$('vrv').hidden=$('vrd').hidden=true;$('vrh').textContent='This video would be too big to make here';$('vrp').textContent='Choose HD or a shorter length, or use Chrome or Edge, which can save it straight to a file.';$('vrx').textContent='Close';return}
-    const ui=(h,pc)=>{$('vrh').textContent=h;$('vrp').textContent=pc;},bar=f=>$('vrf').style.width=f*100+'%';
-    $('vrec').hidden=false;$('vrv').hidden=true;$('vrd').hidden=true;$('vrx').textContent='Cancel';$('vrx').focus();ui('Making your video…','Getting ready');bar(0);
-    // set the scene up for filming: every part plain, no outlines or fading, the chosen background
-    const keep={cur,boom,mode:document.documentElement.dataset.mode,hl:$('hl').checked,fade:$('fade').checked,wire:$('wire').checked,pos:cam.position.clone(),tgt:ctl.target.clone(),asp:cam.aspect,fov:cam.fov};
-    if(moveG>=0)pick(-1);rec=true;stop=false;fly=null;unhover();picked=-1;$('pick').hidden=true;if(!FO)$('hl').checked=$('fade').checked=$('wire').checked=false;document.documentElement.dataset.mode=light?'light':'dark';cur=N+1;paint();
-    
-    let A0=Math.atan2(.4,1),EL=st.el||.42;if(!st.viewer){const v=VO.cam==='view'?camV:new V(...VIEW.hero).normalize();EL=Math.max(-1.45,Math.min(1.45,Math.asin(v.y)));A0=Math.atan2(v.x,v.z)}      // a chosen camera angle: its direction from the model
-    const asp=Wd/Ht,title=meta.title||'Model',fr=FO?null:framer(asp);
-    // which parts are in the picture at time t, and how far apart they are
-    const shown=t=>st.cam==='grow'?fr.count(Math.floor(Math.min(1,t/.85)*N)):fr.all;
-    // spin and pull apart keep one distance (the widest they need) so the model doesn't breathe in and out; build-up grows,
-    // but never closer than 40% of the finished model's distance, so the first plates aren't filmed from an inch away
-    let dFix=0,dMin=0;if(fr){for(let j=0;j<=24;j++){const t=j/24,a=A0+st.turn(t);if(st.cam==='grow')dMin=Math.max(dMin,fr.fitAt(fr.all,a,EL,0).d*.4);else dFix=Math.max(dFix,fr.fitAt(fr.all,a,EL,st.k(t)).d)}}
-    const tau=st.cam==='grow'?.5:.25;
-    let sc=null,sd=0,last=-1,fs=-1;
-    const viewerFrame=i=>{const vt=1000+i*1000/FPS*speed;let s=fs<0?0:fs;while(s<N&&FO.T[s+1]!==undefined&&FO.T[s+1]<=vt)s++;if(vt>=FO.end)s=N;
-      if(s!==fs){fs=s;picked=-1;if(s<N){cur=s+1;paint();t0=FO.T[s];follow(s===0);if(fly)fly.t=FO.T[s]}else{cur=N+1;t0=0;paint();wholeView('hero');if(fly)fly.t=FO.end}}
-      flyAt(vt);pose(vt);root.updateMatrixWorld(true);cam.updateMatrixWorld()};
-    const STATIC=!FO&&VO.style==='build'&&VO.cam==='view';      // Current: the camera exactly as it is on screen, held still while it builds
-    gl.setPixelRatio(1);gl.setSize(Wd,Ht,false);for(const m of Object.values(FAT))m.resolution.set(Wd,Ht);cam.aspect=Wd/Ht;
-    if(STATIC){const tv=Math.tan(keep.fov*Math.PI/360),tvv=asp>=keep.asp?tv:tv*keep.asp/asp;cam.fov=2*Math.atan(tvv)*180/Math.PI}      // a narrower video keeps the screen's width, a wider one its height
-    cam.updateProjectionMatrix();
-    const out=document.createElement('canvas');out.width=Wd;out.height=Ht;const x=out.getContext('2d');
-    const bg=x.createRadialGradient(Wd/2,Ht*.3,0,Wd/2,Ht*.3,Math.hypot(Wd,Ht)*.65);bg.addColorStop(0,light?'#ffffff':'#3a3a3c');bg.addColorStop(1,light?'#e8e8ed':'#161618');
-    const draw1=i=>{if(FO)viewerFrame(i);else{const t=F>1?i/(F-1):1;frame(st,t,sec);root.updateMatrixWorld(true);const a=A0+st.turn(t);let c,d,el;
-      if(STATIC){cam.position.copy(keep.pos);cam.lookAt(keep.tgt);cam.updateMatrixWorld()}else{const g=fr.fitAt(Math.max(1,shown(t)),a,EL,st.k(t),dFix);g.d=Math.max(g.d,dMin);const k=sc?1-Math.exp(-(i-last)/FPS/tau):1;sc=sc?sc.lerp(g.c,k):g.c;sd=sd?sd+(g.d-sd)*k:g.d;last=i;c=sc;d=sd;el=EL}      // ease toward each frame's aim, so the camera glides
-      if(!STATIC){cam.position.set(c.x+d*Math.cos(el)*Math.sin(a),c.y+d*Math.sin(el),c.z+d*Math.cos(el)*Math.cos(a));cam.lookAt(c);cam.updateMatrixWorld()}}
-      grid.visible=cam.position.y>grid.position.y+2;shadow.visible=grid.visible&&!$('wire').checked;gl.render(scene,cam);
-      x.fillStyle=bg;x.fillRect(0,0,Wd,Ht);x.drawImage(gl.domElement,0,0);
-      if(withTitle){const s=Math.min(Wd,Ht)/1080,pad=56*s;x.textBaseline='alphabetic';x.shadowColor=light?'rgba(255,255,255,.9)':'rgba(0,0,0,.75)';x.shadowBlur=14*s;x.fillStyle=light?'#1d1d1f':'#f5f5f7';x.font=`700 ${46*s}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;x.fillText(title,pad,Ht-pad-(meta.subtitle?40*s:0),Wd-pad*2);
-        if(meta.subtitle){x.fillStyle=light?'#6e6e73':'#98989d';x.font=`500 ${28*s}px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif`;x.fillText(meta.subtitle,pad,Ht-pad,Wd-pad*2)}x.shadowBlur=0;x.shadowColor='transparent'}};
-    let url='',ext='mp4',err=null;
-    try{
-      const cfg={width:Wd,height:Ht,bitrate,framerate:FPS},codec=window.VideoEncoder&&(await(async()=>{for(const c of k4?['avc1.640033','avc1.640034','avc1.4d0033']:['avc1.640028','avc1.4d0028','avc1.42e028','avc1.640033']){try{if((await VideoEncoder.isConfigSupported({...cfg,codec:c})).supported)return c}catch(e){}}})());
-      if(codec){      // exact frames: encode each one as it is drawn, however long drawing takes
-        await muxer();const ws=file&&await file.createWritable(),tgt=ws?new Mp4Muxer.FileSystemWritableFileStreamTarget(ws):new Mp4Muxer.ArrayBufferTarget(),mx=new Mp4Muxer.Muxer({target:tgt,video:{codec:'avc',width:Wd,height:Ht,frameRate:FPS},fastStart:ws?false:'in-memory'});
-        const enc=new VideoEncoder({output:(c,m)=>mx.addVideoChunk(c,m),error:e=>{err=e}});enc.configure({...cfg,codec});
-        for(let i=0;i<F&&!stop&&!err;i++){draw1(i);const vf=new VideoFrame(out,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(vf,{keyFrame:i%(FPS*2)===0});vf.close();
-          while(enc.encodeQueueSize>6)await sleep(4);if(i%2===0){bar(i/F);ui('Making your video…',`${Math.round(i/F*100)}%${F>FPS*90?` of ${mins(sec)}`:''}`);await sleep(0)}}
-        if(!stop&&!err){ui('Making your video…','Finishing');await enc.flush();mx.finalize();if(ws){await ws.close();url=URL.createObjectURL(await file.getFile())}else url=URL.createObjectURL(new Blob([tgt.buffer],{type:'video/mp4'}))}
-        else if(ws)await ws.abort().catch(()=>{});enc.close();
-      }else if(k4){err=Error('This browser can’t make 4K videos. Choose HD, or try Chrome or Edge.')
-      }else if(window.MediaRecorder&&out.captureStream){      // older browsers: film in real time instead
-        const types=['video/mp4','video/webm;codecs=vp9','video/webm'],type=types.find(t=>MediaRecorder.isTypeSupported(t))||'';ext=type.includes('mp4')?'mp4':'webm';
-        const strm=out.captureStream(FPS),mr=new MediaRecorder(strm,type?{mimeType:type,videoBitsPerSecond:cfg.bitrate}:{}),bits=[];mr.ondataavailable=e=>e.data.size&&bits.push(e.data);
-        const done=new Promise(r=>mr.onstop=r);mr.start();const t0=performance.now();
-        for(;;){const i=Math.floor((performance.now()-t0)/1000*FPS);if(i>=F||stop)break;draw1(i);bar(i/F);ui('Making your video…',Math.round(i/F*100)+'%');await new Promise(r=>requestAnimationFrame(r))}
-        mr.stop();await done;if(!stop)url=URL.createObjectURL(new Blob(bits,{type:type||'video/webm'}));
-      }else err=Error('This browser can’t make videos. Try a recent Chrome, Edge, Safari or Firefox.');
+  // ---- pictures: what the screenshot tool and the PDF instructions share
+  const GO={shape:'screen',q:'hd',bg:'scene',paper:'a4',per:'2',cam:'auto',...(saved.out||{})},MV=()=>Object.keys(prog.views).filter(k=>k.startsWith(vpre())).length;
+  const gsync=()=>{for(const g of document.querySelectorAll('.pop .vs'))for(const b of g.children)b.setAttribute('aria-selected',b.dataset.v===GO[g.dataset.k]);$('pmine').textContent=MV()?`My views (${MV()})`:'My views'};
+  for(const g of document.querySelectorAll('.pop .vs'))g.onclick=e=>{const b=e.target.closest('button');if(!b)return;GO[g.dataset.k]=b.dataset.v;saved.out=GO;save();gsync()};
+  window.__views=()=>{if(MV())GO.cam='mine';else GO.cam='auto';saved.out=GO;save();gsync()};gsync();
+  const PANELS=[['shpop','shot'],['pdpop','pdf']],panel=id=>{for(const[p,b]of PANELS){$(p).hidden=p!==id;$(b).setAttribute('aria-expanded',p===id)}if(id){pop(false);spop(false)}};
+  for(const[p,b]of PANELS)$(b).onclick=e=>{e.stopPropagation();panel($(p).hidden?p:null);$(b).blur()};$('disp').addEventListener('click',()=>panel(null));
+  addEventListener('pointerdown',e=>{if(!e.target.closest('#shpop,#shot,#pdpop,#pdf'))panel(null)});
+  const fname=(end,t=meta.title)=>`${(t||'Model').replace(/[^\p{L}\p{N}_\- ]+/gu,'').trim()||'Model'} ${end}`;
+  // the progress and result box. While it is open the page behind it can't be used
+  let stop=false,busy=false,url='';const box=(h,p)=>{if($('vrec').hidden){for(const k in keys)delete keys[k];document.querySelector('.app').inert=true;$('vrec').hidden=false}$('vrh').textContent=h;$('vrp').textContent=p},
+    unbox=()=>{$('vrec').hidden=true;document.querySelector('.app').inert=false;$('vrv').removeAttribute('src');if(url)URL.revokeObjectURL(url);url=''},
+    parts=o=>{$('vrv').hidden=!o.img;$('vrbar').hidden=!o.bar;$('vrd').hidden=!o.save;$('vrc').hidden=!o.copy;$('vrx').textContent=o.bar?'Cancel':'Close'};
+  $('vrx').onclick=()=>{if(busy)stop=true;else unbox()};
+  const ready=(blob,name)=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('vrd').href=url;$('vrd').download=name};
+  // draw the scene at any size. Nothing that was on a src-shaped screen is cut off: a narrower picture keeps its width, a wider one its height
+  const shootAt=(W,H,fov,src,k)=>{const tv=Math.tan(fov*Math.PI/360),a=W/H;if(gl.getPixelRatio()!==1)gl.setPixelRatio(1);gl.setSize(W,H,false);for(const m of Object.values(FAT))m.resolution.set(W/k,H/k);
+    cam.aspect=a;cam.fov=2*Math.atan(a>=src?tv:tv*src/a)*180/Math.PI;cam.updateProjectionMatrix();cam.updateMatrixWorld()};
+  const unshoot=fov=>{cam.fov=fov;gl.setPixelRatio(Math.min(devicePixelRatio,2));size();draw()};
+
+  // ---- screenshots: exactly what is on screen (orbiting, or through the figure's eyes), without the controls
+  const SHAPES={square:[1,1],tall:[9,16],wide:[16,9]};
+  const screenshot=async()=>{if(rec||busy)return;panel(null);const b=$('stage').getBoundingClientRect(),asp=cam.aspect,fov=cam.fov,clear=GO.bg==='clear',dk=isDark(),max=Math.min(gl.capabilities.maxTextureSize,gl.getContext().getParameter(gl.getContext().MAX_RENDERBUFFER_SIZE));
+    const r=SHAPES[GO.shape]?SHAPES[GO.shape][0]/SHAPES[GO.shape][1]:asp,short=GO.q==='4k'?2160:1080,f=Math.min(1,max/(short*Math.max(r,1/r))),W=Math.round(short*Math.max(1,r)*f),H=Math.round(short*Math.max(1,1/r)*f);
+    unhover();const hot=[picked,sel],R=real(),bh=BH.visible;BH.visible=GZ.visible=false;picked=-1;sel=new Set();paint();syncInst(R);lines(R);      // a part you had clicked isn't outlined in the picture
+    shootAt(W,H,fov,asp,Math.min(W/b.width,H/b.height));
+    const up=cam.position.y>grid.position.y+2&&!clear,cw=catcher.visible;grid.visible=up;shadow.visible=up&&!$('wire').checked;catcher.visible=cw&&!clear;gl.shadowMap.needsUpdate=true;gl.render(scene,cam);
+    const out=document.createElement('canvas');out.width=W;out.height=H;const x=out.getContext('2d');
+    if(!clear){const g=x.createRadialGradient(W/2,H*.3,0,W/2,H*.3,Math.hypot(W,H)*.65);g.addColorStop(0,dk?'#3a3a3c':'#ffffff');g.addColorStop(1,dk?'#161618':'#e8e8ed');x.fillStyle=g;x.fillRect(0,0,W,H)}
+    x.drawImage(gl.domElement,0,0);catcher.visible=cw;[picked,sel]=hot;BH.visible=bh;paint();unshoot(fov);
+    const blob=await new Promise(ok=>out.toBlob(ok,'image/png'));if(!blob){box('The screenshot couldn’t be made','Try HD.');parts({});return}
+    ready(blob,fname((GR.length>1?'scene':cur>NA?'finished':'step '+cur)+'.png'));$('vrv').src=url;$('vrd').textContent='Download';$('vrc').textContent='Copy';box('Your screenshot',`${W} × ${H}`);parts({img:true,save:true,copy:!!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write)});$('vrd').focus();
+    $('vrc').onclick=()=>navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(()=>{$('vrc').textContent='Copied'},()=>{$('vrc').textContent='Couldn’t copy'})};
+  $('shgo').onclick=screenshot;
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&PANELS.some(([p])=>!$(p).hidden)){panel(null);e.preventDefault();e.stopImmediatePropagation()}
+    else if(e.key.toLowerCase()==='p'&&!e.repeat&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!e.target.matches('input[type=text],textarea')){e.preventDefault();screenshot()}},true);
+
+  // ---- PDF instructions: a cover, every step with its parts and a picture, then the parts list. Made in the browser.
+  // Pictures are taken the way Follow new parts frames each step, or from the view saved for that step (see "PDF view" in the step panel).
+  const PDFLIB='https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js',PDFI='sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3';
+  const pdflib=()=>window.jspdf?Promise.resolve():new Promise((ok,no)=>{const t=document.createElement('script');t.src=PDFLIB;t.integrity=PDFI;t.crossOrigin='anonymous';t.onload=ok;t.onerror=()=>{t.remove();no(Error('The PDF library could not load. Check your connection.'))};document.head.appendChild(t)});
+  const breathe=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});      // lets the page redraw; unlike a timer it isn't slowed down in a background tab
+  const makePDF=async()=>{if(rec||busy||!P.length)return;panel(null);if(pov)leave(true);if(moveG>=0)pick(-1);gizmo();unhover();busy=true;stop=false;
+    const bar=(f,t)=>{$('vrf').style.width=f*100+'%';box('Making your instructions…',t)};bar(0,'Getting ready');parts({bar:true});$('vrx').focus();
+    const keep={cur,boom,picked,sel,mode,dark:document.documentElement.dataset.mode,pos:cam.position.clone(),tgt:ctl.target.clone(),fov:cam.fov,fig:FIG.g.visible,on:FIG.on,ln:[LN.lite.color.getHex(),LN.lite.opacity],o:['hl','fade','wire','real'].map(i=>$(i).checked)};
+    let blob=null,err=null,info='',RT=null,LG=null,OUT=null,MASK=null,SHEET=null,BUILT=null,auto=false;
+    // the PDF covers the selected model only: from here to the end of the try, P, N, C0 and diag are that model's, and SITS has its parts' attachments by
+    // their place in this P. A model that has been moved or turned on the canvas goes back to its own place while the PDF is made (home()), so it prints the
+    // same as it would alone
+    const spot={...GR[A]},home=on=>{const m=seat(A),i=root.matrixWorld.clone().invert(),L=i.clone().multiply(m).multiply(root.matrixWorld);if(on)L.invert();return L};
+    const moved=!!(spot.x||spot.y||spot.z||spot.yaw);if(moved){bake(A,home(true));Object.assign(GR[A],{x:0,y:0,z:0,yaw:0})}
+    const mine=P.filter(inA),at0=new Map(mine.map((p,i)=>[p,i])),SITS=mine.map(p=>(p.u||[]).map(j=>at0.get(P[j])).filter(j=>j!==undefined)),WB=mine.reduce((a,p)=>a.union(p.box),new THREE.Box3()).applyMatrix4(root.matrixWorld),name=GR.length>1||SID?GR[A].title:meta.title;
+    try{const P=mine,N=NA,C0=WB.getCenter(new V()),diag=WB.getSize(new V()).length();await pdflib();
+      // plain pictures on white: no floor, fading or wireframe, one line drawn around this step's parts
+      rec=true;fly=null;t0=0;boom=0;picked=-1;sel=new Set();FIG.on=FIG.g.visible=false;document.documentElement.dataset.mode='light';$('hl').checked=$('fade').checked=$('wire').checked=$('real').checked=false;applyReal();syncInst(false);LN.lite.color.setHex(0);LN.lite.opacity=1;
+      P.forEach(p=>{p.h.position.set(0,0,0);p.h.quaternion.identity()});
+      const doc=new jspdf.jsPDF({unit:'mm',format:GO.paper,orientation:'landscape',compress:false}),PW=doc.internal.pageSize.getWidth(),PH=doc.internal.pageSize.getHeight(),M=8,FOOT=5,TINT=[234,243,251];
+      const per=+GO.per,cols=per>1?2:1,rows=per>2?2:1,GX=8,CW=(PW-2*M-(cols-1)*GX)/cols,CH=(PH-2*M-FOOT-(rows-1)*GX)/rows,DPM=per===1?5.5:per===2?6.5:7.5;      // edge lines are always 1 pixel, so a finer picture would print them too thin to see
+      const pic=document.createElement('canvas'),px=pic.getContext('2d');
+      const jpg=(c,q)=>{const u=c.toDataURL('image/jpeg',q);if(u.length<100)throw Error('A picture couldn’t be made.');return Uint8Array.from(atob(u.slice(u.indexOf(',')+1)),b=>b.charCodeAt(0))};      // not toBlob or decode(): browsers hold those back in a background tab
+      // a picture of step c (N+1: the finished model), w x h mm. The camera takes in the whole build, a small test picture finds where the model
+      // really is, then only that area is drawn: centred and as large as fits. When the new parts would be tiny, it moves in on them instead.
+      // the line around this step's parts, as in LEGO's booklets: around the outside only, not along every edge. The parts are drawn once more in flat
+      // red with everything else in black, and the line goes where the red stops: yellow with a thin dark edge, so it shows on any colour
+      const flat=(r,g=0)=>new THREE.MeshBasicMaterial({color:new THREE.Color(r/255,g/255,0),side:THREE.DoubleSide,toneMapped:false}),BLACK=flat(0),NEW=flat(255),SUP=flat(0,255),IDS=[...Array(40)].map((_,i)=>flat(i*6+6));
+      OUT=new THREE.Scene();root.updateMatrixWorld(true);const twin=P.map(p=>{const m=new THREE.Mesh(p.b.geometry,BLACK);m.matrixAutoUpdate=false;m.matrix.copy(p.b.matrixWorld);m.frustumCulled=m.visible=false;OUT.add(m);return m});
+      // everything already built, as one shape in step order, so any step's model is a single quick draw. See-through parts are left out: new parts show through them
+      const solidP=P.filter(p=>!p.del&&D.colors[p.L.color].rgba[3]>250).sort((a,b)=>a.ls-b.ls),ends=[];let nv=0,ni=0;for(const p of solidP){const g=p.b.geometry;nv+=g.attributes.position.count;ni+=g.index.count;ends[p.ls]=ni}for(let i=0,e=0;i<N;i++)e=ends[i]=ends[i]||e;
+      {const pos=new Float32Array(nv*3),idx=new Uint32Array(ni),v=new V();let a=0,b=0;for(const p of solidP){const g=p.b.geometry,q=g.attributes.position,x=g.index.array;for(let i=0;i<x.length;i++)idx[b++]=x[i]+a;for(let i=0;i<q.count;i++,a++){v.fromBufferAttribute(q,i).applyMatrix4(p.b.matrixWorld);pos[a*3]=v.x;pos[a*3+1]=v.y;pos[a*3+2]=v.z}}
+        BUILT=new THREE.BufferGeometry();BUILT.setAttribute('position',new THREE.BufferAttribute(pos,3));BUILT.setIndex(new THREE.BufferAttribute(idx,1));const m=new THREE.Mesh(BUILT,BLACK);m.frustumCulled=false;OUT.add(m)}
+      // how much height a picture shows. All of the model (full), unless the new parts (size) would print small: then closer, until they are
+      // about a third of the picture, keeping every new part (w x h together) in view. ar is the picture's width / height
+      const closeUp=(full,size,w,h,ar,least=.34)=>{const q=Math.min(1,ar);if(size>=full*q*.24)return full;const z=Math.max(full*least,size/q/.32,Math.max(h,w/ar)*1.16);return z<full*.88?z:full};
+      const sizeOf=a=>Math.sqrt(Math.max(...a)*Math.min(...a));      // between the largest and the smallest new part
+      const flatDraw=(target,camera)=>{const cc=gl.getClearColor(new THREE.Color()),ca=gl.getClearAlpha();gl.setClearColor(0,1);gl.setRenderTarget(target);gl.render(OUT,camera);gl.setRenderTarget(null);gl.setClearColor(cc,ca)};
+      // the camera angle for a step: try many, draw each small and framed as it would print, and count how much of every new part is really seen.
+      // The view from the step before stays unless another is clearly better, so the model doesn't keep turning
+      const box=P.map(p=>{const b=wbox(p);return{c:b.getCenter(new V()),h:b.getSize(new V()).multiplyScalar(.5)}}),ANG=[];for(const el of[-35,15,28,42,58])for(const az of[30,60,120,150,210,240,300,330]){const e=el*Math.PI/180,a=az*Math.PI/180;ANG.push(new V(Math.cos(e)*Math.sin(a),Math.sin(e),Math.cos(e)*Math.cos(a)))}
+      const eye=new THREE.OrthographicCamera(),pickDir=(c,ar,was)=>{const now=[],see=[];P.forEach((p,i)=>{if(p.del)return;if(p.ls===c-1)now.push(i);if(p.ls<c)see.push(i)});const on=new Set(now),list=was?[was,...ANG]:ANG,tw=Math.round(Math.max(90,Math.min(170,130*Math.sqrt(ar)))),th=Math.round(tw/ar),nc=7,nr=6,far=diag*3+C0.length();
+        const step=Math.ceil(now.length/40),sup=new Set();now.forEach(i=>{for(const j of SITS[i])if(!on.has(j)&&!P[j].del&&P[j].ls<c)sup.add(j)});twin.forEach(m=>{m.visible=false});BUILT.setDrawRange(0,c>1?ends[c-2]:0);now.forEach((i,k)=>{twin[i].visible=true;twin[i].material=IDS[Math.floor(k/step)]});sup.forEach(i=>{twin[i].visible=true;twin[i].material=SUP});
+        if(!SHEET||SHEET.width!==tw*nc||SHEET.height!==th*nr){if(SHEET)SHEET.dispose();SHEET=new THREE.WebGLRenderTarget(tw*nc,th*nr);SHEET.scissorTest=true}
+        const rt=new V(),up=new V(),Y=new V(0,1,0);list.forEach((d,k)=>{rt.crossVectors(Y,d).normalize();up.crossVectors(d,rt);let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9,u0=1e9,u1=-1e9,w0=1e9,w1=-1e9;const sz=[];
+          for(const i of see){const{c:o,h}=box[i],x=o.dot(rt),y=o.dot(up),ex=Math.abs(h.x*rt.x)+Math.abs(h.y*rt.y)+Math.abs(h.z*rt.z),ey=Math.abs(h.x*up.x)+Math.abs(h.y*up.y)+Math.abs(h.z*up.z);a0=Math.min(a0,x-ex);a1=Math.max(a1,x+ex);b0=Math.min(b0,y-ey);b1=Math.max(b1,y+ey);
+            if(on.has(i)){sz.push(2*Math.max(ex,ey));u0=Math.min(u0,x-ex);u1=Math.max(u1,x+ex);w0=Math.min(w0,y-ey);w1=Math.max(w1,y+ey)}}
+          const full=Math.max(b1-b0,(a1-a0)/ar)*1.04,vh=closeUp(full,sizeOf(sz),u1-u0,w1-w0,ar),vw=vh*ar,mid=(lo,hi,n,at)=>hi-lo<=n?(lo+hi)/2:Math.max(lo+n/2,Math.min(hi-n/2,at)),cx=mid(a0,a1,vw,(u0+u1)/2),cy=mid(b0,b1,vh,(w0+w1)/2);
+          eye.left=cx-vw/2;eye.right=cx+vw/2;eye.top=cy+vh/2;eye.bottom=cy-vh/2;eye.near=0;eye.far=far*2;eye.updateProjectionMatrix();eye.position.copy(d).multiplyScalar(far);eye.lookAt(0,0,0);eye.updateMatrixWorld();
+          SHEET.viewport.set(k%nc*tw,Math.floor(k/nc)*th,tw,th);SHEET.scissor.copy(SHEET.viewport);flatDraw(SHEET,eye)});
+        const W=tw*nc,H=th*nr,buf=new Uint8Array(W*H*4);gl.readRenderTargetPixels(SHEET,0,0,W,H,buf);const m=Math.ceil(now.length/step),px=list.map(()=>new Float64Array(m+1));
+        list.forEach((d,k)=>{const X=k%nc*tw,Y=Math.floor(k/nc)*th,n=px[k];for(let y=Y;y<Y+th;y++)for(let x=X;x<X+tw;x++){const o=(y*W+x)*4;if(buf[o])n[Math.round(buf[o]/6)-1]++;else if(buf[o+1])n[m]++}});
+        const top=[...Array(m+1)].map((_,i)=>Math.max(...px.map(n=>n[i]))),come=now.reduce((a,i)=>a.add(new V(P[i].dir.x,-P[i].dir.y,-P[i].dir.z)),new V()).normalize();let best=list[0],win=-1e9;
+        list.forEach((d,k)=>{let sum=0,low=1,cnt=0;for(let i=0;i<m;i++)if(top[i]){const v=Math.sqrt(px[k][i]/top[i]);sum+=v;cnt++;low=Math.min(low,v)}
+          const sc=(cnt?.7*sum/cnt+.8*low:0)+(top[m]?.15*Math.sqrt(px[k][m]/top[m]):0)+.2*Math.max(0,d.dot(come))+(was?.15*d.dot(was):0)+(was&&!k?.1:0)+(d.y<0?-.5:0);if(sc>win){win=sc;best=d}});return best.clone()};
+      const EDGE=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{t:{value:null},r:{value:new THREE.Vector2()}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+          fragmentShader:'uniform sampler2D t;uniform vec2 r;varying vec2 u;void main(){float s=0.;for(int i=0;i<40;i++){float a=float(i)*2.39996,d=sqrt((float(i)+.5)/40.);s+=texture2D(t,u+r*d*vec2(cos(a),sin(a))).r;}s/=40.;float k=min(s,1.-s);gl_FragColor=vec4(mix(vec3(.12),vec3(1.,.72,0.),smoothstep(.1,.17,k)),smoothstep(.02,.08,k));}'}),
+        quad=new THREE.Scene(),flatCam=new THREE.Camera();{const m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),EDGE);m.frustumCulled=false;quad.add(m)}
+      const outline=(c,W,H)=>{if(c>N)return;P.forEach((p,i)=>{twin[i].visible=p.ls===c-1&&!p.del;twin[i].material=NEW});BUILT.setDrawRange(0,c>1?ends[c-2]:0);
+        if(!MASK||MASK.width!==W*2||MASK.height!==H*2){if(MASK)MASK.dispose();MASK=new THREE.WebGLRenderTarget(W*2,H*2,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter})}
+        const ac=gl.autoClear;flatDraw(MASK,cam);
+        EDGE.uniforms.t.value=MASK.texture;EDGE.uniforms.r.value.set(.6*DPM/W,.6*DPM/H);gl.autoClear=false;gl.render(quad,flatCam);gl.autoClear=ac};
+      const S=512,still=async(c,w,h,lift=.5,grp)=>{const W=Math.round(w*DPM),H=Math.round(h*DPM),ar=w/h,sv=GO.cam==='mine'&&viewOf(c),now=grp||(c>N?[]:P.filter(p=>p.ls===c-1&&!p.del));cur=c;paint();lines(false);root.updateMatrixWorld(true);
+        const bx=P.filter(p=>p.h.visible).reduce((a,p)=>a.union(wbox(p)),new THREE.Box3()),mid=bx.getCenter(new V());
+        if(sv){cam.position.copy(sv.p);ctl.target.copy(sv.t)}else{const far=Math.max(60,bx.getSize(new V()).length()/2/Math.sin(keep.fov*Math.PI/360)),look=f=>{ctl.target.copy(mid);cam.position.copy(mid).addScaledVector(f,far);cam.lookAt(mid);cam.updateMatrixWorld()},hero=new V(...VIEW.hero).normalize();
+          if(c>N){      // cover: the main view, turned up to 25 degrees if that lets the model print larger while centred on its middle
+            const q=new V(),bs=P.filter(p=>p.h.visible).map(wbox);let top=-1,best=hero;for(let a=-25;a<=25;a+=5){const f=hero.clone().applyAxisAngle(new V(0,1,0),a*Math.PI/180);if(f.x<.25)continue;look(f);const e=cam.matrixWorldInverse;let X=0,y0=1e9,y1=-1e9;
+              for(const b of bs)for(let i=0;i<8;i++){q.set(i&1?b.min.x:b.max.x,i&2?b.min.y:b.max.y,i&4?b.min.z:b.max.z).applyMatrix4(e);X=Math.max(X,Math.abs(q.x/q.z));y0=Math.min(y0,-q.y/q.z);y1=Math.max(y1,-q.y/q.z)}
+              const sc=Math.min(ar/(2*X),1/(y1-y0))*(1-Math.abs(a)*.002);if(sc>top){top=sc;best=f}}look(best)}
+          else look(grp?camDir():pickDir(c,ar,auto?camDir():null));auto=c<=N}if(sv)auto=false;
+        const FW=Math.round(S*(sv?sv.a:1));cam.fov=keep.fov;cam.clearViewOffset();cam.aspect=FW/S;cam.updateProjectionMatrix();cam.lookAt(ctl.target);cam.updateMatrixWorld();grid.visible=shadow.visible=catcher.visible=false;
+        if(!RT||RT.width!==FW){if(RT)RT.dispose();RT=new THREE.WebGLRenderTarget(FW,S)}const buf=new Uint8Array(FW*S*4);gl.setRenderTarget(RT);gl.clear();gl.render(scene,cam);gl.readRenderTargetPixels(RT,0,0,FW,S,buf);gl.setRenderTarget(null);
+        let x0=FW,x1=0,y0=S,y1=0;for(let y=0;y<S;y++)for(let x=0;x<FW;x++)if(buf[(y*FW+x)*4+3]){const v=S-1-y;if(x<x0)x0=x;if(x>=x1)x1=x+1;if(v<y0)y0=v;if(v>=y1)y1=v+1}
+        if(x1<=x0){x0=y0=0;x1=FW;y1=S}
+        const scr=b=>{const q=new V(),o=[1e9,-1e9,1e9,-1e9];for(let i=0;i<8;i++){q.set(i&1?b.min.x:b.max.x,i&2?b.min.y:b.max.y,i&4?b.min.z:b.max.z).project(cam);const x=(q.x+1)/2*FW,y=(1-q.y)/2*S;o[0]=Math.min(o[0],x);o[1]=Math.max(o[1],x);o[2]=Math.min(o[2],y);o[3]=Math.max(o[3],y)}return o};
+        // the cover centres halfway between the middle of its outline and its visual middle (the average of everything drawn), so a long wing on one side doesn't push it over
+        if(c>N&&!sv){let n=0,t=0;for(let y=0;y<S;y++)for(let x=0;x<FW;x++)if(buf[(y*FW+x)*4+3]){n++;t+=x}if(n){const m=(t/n+(x0+x1)/2)/2,e=Math.max(m-x0,x1-m);x0=m-e;x1=m+e}}
+        const full=Math.max(y1-y0,(x1-x0)/ar)*1.04;let vh=full,cx=(x0+x1)/2,at=null;
+        // small new parts: move in until they are about a third of the picture, keeping every new part in view
+        if(!sv&&now.length){const bs=now.map(p=>scr(wbox(p))),a0=Math.min(...bs.map(b=>b[0])),a1=Math.max(...bs.map(b=>b[1])),b0=Math.min(...bs.map(b=>b[2])),b1=Math.max(...bs.map(b=>b[3])),size=sizeOf(bs.map(b=>Math.max(b[1]-b[0],b[3]-b[2])));
+          vh=closeUp(full,size,a1-a0,b1-b0,ar,grp?.16:.34);still.mm=size/vh*h;if(vh<full){at=(b0+b1)/2;const n=vh*ar,pad=vh*.02;cx=x1-x0+2*pad<=n?(x0+x1)/2:Math.max(x0-pad+n/2,Math.min(x1+pad-n/2,(a0+a1)/2));
+            const l=Math.max(0,Math.floor(cx-n/2)),r=Math.min(FW,Math.ceil(cx+n/2));let t=S,u=0;for(let y=0;y<S;y++)for(let x=l;x<r;x++)if(buf[(y*FW+x)*4+3]){const v=S-1-y;if(v<t)t=v;if(v>=u)u=v+1;break}if(u>t){y0=t;y1=u}}}      // only what is left in the picture counts below
+        // up and down: spare space goes mostly below when the parts sit above the model; a cropped picture never runs past the model's edge
+        const pad=vh*.02,spare=vh-(y1-y0)-2*pad,cy=spare>=0?y0-pad-spare*lift+vh/2:Math.max(y0-pad+vh/2,Math.min(y1+pad-vh/2,at===null?(y0+y1)/2:at));
+        gl.setPixelRatio(1);gl.setSize(W,H,false);const k=W/H>1?H/620:W/620;for(const m of Object.values(FAT))m.resolution.set(W/k,H/k);
+        still.at=[cx-vh*ar/2,cy-vh/2,vh*ar,vh];still.where=g=>{const b=scr(g.map(wbox).reduce((a,x)=>a.union(x),new THREE.Box3()));return b};cam.setViewOffset(FW,S,...still.at);gl.render(scene,cam);outline(c,W,H);cam.clearViewOffset();
+        pic.width=W;pic.height=H;px.fillStyle='#fff';px.fillRect(0,0,W,H);px.drawImage(gl.domElement,0,0);return jpg(pic,.74)};
+      // the two places a step's new parts go, when they are in two groups well apart
+      const apart=c=>{const g=[];for(const p of P)if(p.ls===c-1&&!p.del){const b=wbox(p).expandByScalar(diag*.06),hit=g.filter(x=>x.b.some(o=>o.intersectsBox(b))),n={p:[p],b:[b]};for(const x of hit){n.p.push(...x.p);n.b.push(...x.b);g.splice(g.indexOf(x),1)}g.push(n)}return g.length===2?g.map(x=>x.p):null};
+      // part pictures, once each, on the same pale blue as the box they sit in
+      LG=shooter(320,240);const LP={},lotPic=async i=>LP[i]||(LP[i]=await(async()=>{const m=new Image();await new Promise((ok,no)=>{m.onload=ok;m.onerror=()=>no(Error('A part picture couldn’t be made.'));m.src=LG.go(D.lots[i])});const c=document.createElement('canvas');c.width=m.width;c.height=m.height;const x=c.getContext('2d');x.fillStyle=`rgb(${TINT})`;x.fillRect(0,0,c.width,c.height);x.drawImage(m,0,0);return jpg(c,.92)})());
+      const ink=(g=29)=>doc.setTextColor(g,g,g),tint=()=>doc.setFillColor(...TINT);
+      // the PDF's built-in font only has Latin letters, so other text goes in as a picture
+      const say=(t,x,y,pt,bold,max)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(pt);t=String(t).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-');
+        if(/^[\x20-\x7e\xa0-\xff]*$/.test(t)){if(max&&doc.getTextWidth(t)>max){while(t&&doc.getTextWidth(t+'...')>max)t=t.slice(0,-1);t+='...'}doc.text(t,x,y);return}
+        const c=document.createElement('canvas'),q=c.getContext('2d'),s=8,f=`${bold?700:400} ${pt*s}px system-ui,sans-serif`;q.font=f;c.width=Math.ceil(q.measureText(t).width)+4;c.height=Math.ceil(pt*s*1.4);q.font=f;q.fillStyle=doc.getTextColor();q.fillText(t,0,pt*s);const u=25.4/72/s,z=Math.min(1,max?max/(c.width*u):1);doc.addImage(c,'PNG',x,y-pt*s*u*z,c.width*u*z,c.height*u*z)};
+      // a white arrow that grows out of a close-up's frame: one line of one thickness around both. q: right-angled points from the frame to the tip
+      const LINE=.35,arrow=q=>{const hw=.55,L=3.2,B=1.45,n=q.length,dir=q.slice(1).map((v,i)=>[Math.sign(v[0]-q[i][0]),Math.sign(v[1]-q[i][1])]),[ex,ey]=dir[n-2],[tx,ty]=q[n-1],neck=[tx-ex*L,ty-ey*L];
+        const wall=k=>q.map((v,i)=>{const[x,y]=i===n-1?neck:v,a=dir[Math.max(0,i-1)],b=dir[Math.min(n-2,i)],X=-a[1]-(a===b?0:b[1]),Y=a[0]+(a===b?0:b[0]);return[x+X*hw*k,y+Y*hw*k]}),one=wall(1),two=wall(-1);
+        const pts=[...one,[neck[0]-ey*B,neck[1]+ex*B],[tx,ty],[neck[0]+ey*B,neck[1]-ex*B],...two.reverse()],path=(p,st,cl)=>doc.lines(p.slice(1).map((v,i)=>[v[0]-p[i][0],v[1]-p[i][1]]),p[0][0],p[0][1],[1,1],st,cl);
+        const[sx,sy]=dir[0],back=pts.map((v,i)=>i===0||i===pts.length-1?[v[0]-sx*LINE/2,v[1]-sy*LINE/2]:v);doc.setFillColor(255);path(back,'F',true);doc.setDrawColor(35);doc.setLineWidth(LINE);doc.setLineCap('butt');doc.setLineJoin('miter');path(pts,'S',false)};
+      const count=s=>{const c={};P.forEach(p=>{if((s===null||p.ls===s)&&!p.del)c[p.l]=(c[p.l]||0)+1});return Object.entries(c).map(([i,q])=>[+i,q])};
+      const steps=[];for(let s=0;s<N;s++){const c=count(s);if(c.length)steps.push([s,c])}if(!steps.length)throw Error('There are no parts to show.');
+      const all=count(null),pcs=all.reduce((a,x)=>a+x[1],0),title=name||'Model',sub=SID||/^\d+ pieces$/.test(meta.subtitle||'')?'':meta.subtitle||'';
+
+      cam.position.copy(new V(...VIEW.hero).normalize().multiplyScalar(diag*2).add(C0));ctl.target.copy(C0);
+      ink();say(title,M+4,M+14,30,true,PW-2*M-8);ink(110);say([sub,`${pcs.toLocaleString('en-US')} pieces`,`${steps.length} steps`].filter(Boolean).join('   ·   '),M+4,M+23,12,false,PW-2*M-8);
+      {const h=PH-2*M-30;doc.addImage(await still(N+1,PW-2*M,h),'JPEG',M,M+30,PW-2*M,h)}
+
+      for(let k=0;k<steps.length&&!stop;k++){const[s,need]=steps[k],at=k%per,x=M+(at%cols)*(CW+GX),y=M+Math.floor(at/cols)*(CH+GX);if(!at){doc.addPage();
+          doc.setDrawColor(215);doc.setLineWidth(.25);if(cols>1)doc.line(PW/2,M,PW/2,PH-M-FOOT);if(rows>1)doc.line(M,M+CH+GX/2,PW-M,M+CH+GX/2)}
+        // two a page: tall spaces, so the parts go in a strip above the model. One or four: wide spaces, so they go in a column beside it.
+        // Part pictures are as large as they can be without taking more than about a third of the space
+        const big=per===1?40:per===2?32:26,nh=big*.27,side=per!==2,TOP=per===1?36:per===2?30:20,n=need.length,cap=5.5;ink();say(k+1,x,y+nh,big,true);
+        const nw=doc.setFont('helvetica','bold').setFontSize(big).getTextWidth(String(k+1))+5,bx=side?x:x+nw,by=side?y+nh+4:y,mw=side?CW*(n>(per===1?4:3)?.32:.24):CW-nw,mh=side?CH-nh-4:CH*.34;
+        let cw=side?TOP:Math.min(TOP,Math.max(20,(mw-3)/n)),nc=1,nr=n;for(;;cw-=.5){const fit=Math.max(1,Math.floor((mw-3)/cw));if(side){nr=Math.min(n,Math.max(1,Math.floor((mh-3)/(cw*.75+cap))));nc=Math.ceil(n/nr);nr=Math.ceil(n/nc)}else{nc=Math.min(n,fit);nr=Math.ceil(n/nc)}if(nc<=fit&&nr*(cw*.75+cap)+3<=mh||cw<=6)break}
+        const ih=cw*.75,bw=nc*cw+3,bh=nr*(ih+cap)+3;tint();doc.roundedRect(bx,by,bw,bh,2,2,'F');
+        for(let j=0;j<n;j++){const[i,q]=need[j],a=bx+1.5+(j%nc)*cw,b=by+1.5+Math.floor(j/nc)*(ih+cap);doc.addImage(await lotPic(i),'JPEG',a+.5,b,cw-1,(cw-1)*.75,'lot'+i);ink();say(q+'x',a+1.5,b+ih+3.6,cw<12?9:cw<22?11:13,true)}
+        const ix=side?bw+4:0,iy=side?0:Math.max(bh,nh)+4,w=CW-ix,h=CH-iy;still.mm=99;let im=await still(s+1,w,h,side?.5:.2),mw2=w,mh2=h;
+        // new parts still tiny, as they are on opposite ends of the model: a close-up of each end, below the model or beside it
+        const two=still.mm<(per>2?10:13)&&!(GO.cam==='mine'&&prog.views[vkey(s+1)])&&apart(s+1);
+        const X=x+ix,Y=y+iy;if(two){const g=7,e=side?Math.min((h-4)/2,w*.34):(w-4)/2;if(side)mw2=w-e-g;else mh2=h-e-g;const small=await still(s+1,mw2,mh2,.5);const m=still.at,f=mh2/m[3],spots=two.map(g=>{const q=still.where(g);return{g,l:X+(q[0]-m[0])*f,r:X+(q[1]-m[0])*f,t:Y+(q[2]-m[1]+(q[3]-q[2])*.15)*f,b:Y+(q[3]-m[1]-(q[3]-q[2])*.15)*f}}).sort((a,b)=>side?a.t+a.b-b.t-b.b:a.l+a.r-b.l-b.r),near=[];let gain=9;for(const o of spots){near.push(await still(s+1,e,e,.5,o.g));gain=Math.min(gain,e/still.at[3]/f)}
+          if(gain<1.5)doc.addImage(im,'JPEG',X,Y,w,h);      // close-ups that are hardly closer aren't worth the space
+          else{doc.addImage(small,'JPEG',X,Y,mw2,mh2);
+          for(let i=0;i<2;i++){const o=spots[i],a=X+(side?mw2+g:i*(e+4)),b=Y+(side?(h-2*e-4)/2+i*(e+4):mh2+g);doc.addImage(near[i],'JPEG',a,b,e,e);doc.setDrawColor(35);doc.setLineWidth(LINE);doc.setLineJoin('miter');doc.rect(a,b,e,e);
+            // an arrow from the close-up to where it is on the model: straight up, or along and then down (or up) when the close-up is beside the model
+            const cx=Math.max(X+2,Math.min(X+mw2-2,(o.l+o.r)/2));if(side){const up=i===1,y0=up?Math.max(b+e-4,o.b+7):Math.min(b+4,o.t-7),y1=Math.max(b+2,Math.min(b+e-2,y0));arrow([[a,y1],[cx,y1],[cx,up?o.b+.5:o.t-.5]])}
+            else{const x1=Math.max(a+3,Math.min(a+e-3,cx)),my=mh2+Y+g/2;arrow(Math.abs(x1-cx)<1?[[cx,b],[cx,o.b+.5]]:[[x1,b],[x1,my],[cx,my],[cx,o.b+.5]])}}}}
+        else doc.addImage(im,'JPEG',X,Y,mw2,mh2);
+        bar((k+1)/(steps.length+1),`Step ${k+1} of ${steps.length}`);await breathe()}
+
+      if(!stop){      // the parts list, by colour then name
+        const L=all.sort(([a],[b])=>D.colors[D.lots[a].color].name.localeCompare(D.colors[D.lots[b].color].name)||D.lots[a].name.localeCompare(D.lots[b].name)),nc=4,tw=(PW-2*M-(nc-1)*4)/nc,th=20,y0=M+14,nr=Math.floor((PH-y0-M-FOOT+3)/(th+3));
+        for(let j=0;j<L.length;j++){const[i,q]=L[j],at=j%(nc*nr),x=M+(at%nc)*(tw+4),y=y0+Math.floor(at/nc)*(th+3),l=D.lots[i];if(!at){doc.addPage();ink();say('Parts',M,M+7,20,true);ink(110);say(`${pcs.toLocaleString('en-US')} pieces in ${L.length} kinds`,M+26,M+7,11)}
+          tint();doc.roundedRect(x,y,tw,th,2,2,'F');doc.addImage(await lotPic(i),'JPEG',x+1,y+2,21,15.75,'lot'+i);ink();say(q+'x',x+24,y+5.5,11,true);
+          doc.setFont('helvetica','normal');doc.setFontSize(7.5);const n=doc.splitTextToSize(l.name,tw-26);say(n[0],x+24,y+9.5,7.5);if(n[1])say(n.slice(1).join(' '),x+24,y+12.7,7.5,false,tw-26);
+          ink(110);say(`${D.colors[l.color].name} · ${l.bl}`,x+24,y+17,7,false,tw-26)}
+        const np=doc.getNumberOfPages();for(let p=2;p<=np;p++){doc.setPage(p);ink(130);const t=String(p);doc.setFont('helvetica','normal');doc.setFontSize(9);say(t,PW-M-doc.getTextWidth(t),PH-M+2,9)}
+        doc.setProperties({title:title+' instructions'});bar(1,'Saving');await breathe();blob=doc.output('blob');info=`${steps.length} steps, ${np} pages, ${(blob.size/1e6).toFixed(1)} MB`}
     }catch(e){err=e}
     // put the viewer back as it was
-    FIG.g.visible=figWas;rec=false;cur=keep.cur;boom=keep.boom;document.documentElement.dataset.mode=keep.mode;$('hl').checked=keep.hl;$('fade').checked=keep.fade;$('wire').checked=keep.wire;
-    fly=null;t0=0;cam.fov=keep.fov;gl.setPixelRatio(Math.min(devicePixelRatio,2));cam.position.copy(keep.pos);ctl.target.copy(keep.tgt);size();ctl.update();P.forEach(p=>p.h.position.copy(burst(p)));paint();floor();draw();
-    if(err){console.error(err);ui('The video couldn’t be made',String(err.message||err));$('vrx').textContent='Close';return}
-    if(stop||!url){$('vrec').hidden=true;return}
-    const v=$('vrv');v.src=url;v.hidden=false;v.play().catch(()=>{});bar(1);ui('Your video is ready',`${k4?'4K, ':''}${Wd} × ${Ht}, ${mins(sec)}${file?`, saved as ${file.name}`:''}`);
-    const a=$('vrd');a.href=url;a.download=`${title.replace(/[^\w\- ]+/g,'').trim()||'model'} ${({build:'build',follow:'follow',spin:'turntable'})[eff()]}${VO.style==='build'&&VO.cam==='spin'?' spin':''}${k4?' 4K':''}.${ext}`;a.hidden=!!file;$('vrx').textContent='Close';(file?$('vrx'):a).focus()};
-  $('vmake').onclick=()=>{record().catch(e=>{console.error(e);rec=false})};
+    if(RT)RT.dispose();if(MASK)MASK.dispose();if(SHEET)SHEET.dispose();if(BUILT)BUILT.dispose();if(LG)LG.end();cam.clearViewOffset();if(moved){Object.assign(GR[A],{x:spot.x,y:spot.y,z:spot.z,yaw:spot.yaw});bake(A,home())}
+    if(rec){rec=false;cur=keep.cur;boom=keep.boom;picked=keep.picked;sel=keep.sel;FIG.on=keep.on;FIG.g.visible=keep.fig;document.documentElement.dataset.mode=keep.dark;['hl','fade','wire','real'].forEach((i,n)=>{$(i).checked=keep.o[n]});LN.lite.color.setHex(keep.ln[0]);LN.lite.opacity=keep.ln[1];
+      fly=null;t0=0;cam.position.copy(keep.pos);ctl.target.copy(keep.tgt);P.forEach(p=>p.h.position.copy(burst(p)));applyReal();unshoot(keep.fov);ctl.update();mode=keep.mode}
+    busy=false;if(err){console.error(err);box('The PDF couldn’t be made',String(err.message||err));parts({});return}
+    if(stop||!blob){unbox();return}
+    ready(blob,fname('instructions.pdf',name));$('vrd').textContent='Download';box('Your instructions are ready',info);parts({save:true});$('vrd').focus()};
+  $('pdgo').onclick=makePDF;
 
   // a model that was just added has no height yet: rest it on the ground (or on what's under it) and save that
   {let fresh=false;GR.forEach((g,i)=>{if(g.y==null){g.y=0;settle(i);fresh=true}});if(fresh)saveLayout()}

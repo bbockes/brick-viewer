@@ -4,13 +4,18 @@ The plan for turning the build viewer into something designers pay for. It cover
 in what order, and what to check first. It is not a marketplace: designers keep selling wherever
 they already do, and this tool makes and protects their instructions.
 
+## Current direction (December 2026)
+
+Lead with **automatic PDF instructions**. Designers already make and sell PDFs, and making them is the
+slow part. Protected online instructions with licence keys (below) come later, if designers ask for them.
+
 ## The product in one paragraph
 
 A MOC designer uploads their model (a Studio `.io`, or an LDraw `.ldr` / `.mpd` file), tidies the
 automatic steps in a step editor, and publishes interactive 3D instructions. Buyers purchase the
 instructions wherever the designer sells (Gumroad, their own shop, and so on), get a licence key,
 and use it to open the instructions on our site. The designer's model file is never handed to
-buyers. Designers can also export build videos to promote their models. Designers pay us; buyers
+buyers. Designers can also save pictures to promote their models. Designers pay us; buyers
 pay the designer.
 
 ## Who it's for, and why they'd pay
@@ -21,8 +26,7 @@ pay the designer.
    We start them from automatic steps they only need to tidy.
 2. **Piracy.** Selling the `.io` means it gets shared freely, and PDFs get forwarded. We keep the
    model on our server and show it only to buyers with a valid key.
-3. **Marketing content.** Build videos, turntables and pull-apart clips for Instagram, TikTok,
-   YouTube and listings are tedious to make by hand. We make them in one click.
+3. **Marketing content.** Clean pictures of a model for listings and social media. We make them in one click.
 
 Hobbyists viewing their own builds are a weak market (Studio is free and shows steps already).
 They are welcome as free users, but they are not who we build for.
@@ -35,7 +39,7 @@ away from competing on page layout and focus on what it doesn't do:
 - Protected, per-buyer access to instructions, without handing over the file.
 - Selling through any shop the designer already uses, with licence keys.
 - Interactive 3D instructions on any device: turn, zoom, pull apart, tap a part to see what it is.
-- One-click marketing videos.
+- One-click pictures for listings and posts.
 - Fast instructions from automatic steps, for designers who don't want to lay out pages.
 - Support for LDraw files too, so we aren't tied to Studio alone.
 
@@ -51,7 +55,7 @@ away from competing on page layout and focus on what it doesn't do:
 3. Tidy the steps in the step editor (Phase 3), add a title, cover image and notes.
 4. Publish. They get a page like `oursite.com/build/manor`, locked to key holders.
 5. Choose how buyers get keys (see "Buyer keys"), then list it for sale in their own shop.
-6. Optional: export build videos for marketing.
+6. Optional: save screenshots for marketing.
 
 ### Buyer flow
 1. Buys the instructions in the designer's shop. Payment goes to the designer; we are not involved.
@@ -95,30 +99,26 @@ That is already better than what designers have today (a forwardable PDF, or the
 Do these in order. Each phase is useful on its own.
 
 ### Phase 0: check demand (before building more)
-- [x] Add **video export** to the viewer (Phase 1 below). It's small, and it's the demo.
-- [ ] Make a 20-second clip of the Manor or clock tower building up and pulling apart.
+- [x] Add **PDF instructions** to the viewer (Phase 1 below).
+- [ ] Make a sample PDF and a few screenshots to show people.
 - [ ] Message 10 designers who sell instructions on Rebrickable; post in Rebrickable's forums,
       Eurobricks, r/legomoc. Ask: would you use this, would you pay, and what would it need?
 - [ ] Ask specifically: where do you sell, how do you deliver instructions now, how worried are
       you about piracy, how long do instructions take you?
 - [ ] Decide whether to continue based on what designers say, not on what hobbyists say.
 
-### Phase 1: marketing videos (free, the way in)
-- [x] Make videos in the browser, frame by frame, as MP4 (the browser's video encoder plus the
-      mp4-muxer library; older browsers fall back to recording in real time). Done: the video
-      button in the viewer. A 15-second tall video of a 5,000-part model takes about 9 seconds.
-- [x] Three styles: **build up** (steps playing in order, parts dropping in, the camera growing
-      with the model), **spin** (finished model turning a full circle), **pull apart** (layers separating and closing).
-- [x] Shapes: square (Instagram), tall (TikTok, Reels, Shorts), wide (YouTube, listings), in HD
-      (1080) or 4K (2160). Lengths 15, 30, 60, 90 or 120 seconds. The camera keeps the model in
-      the middle of every frame, going by what is actually on screen. 4K needs a browser with a 4K
-      video encoder (Chrome, Edge, Safari on recent Macs).
-- [x] Options: dark or light background, the model's title in the corner.
-- [ ] **Follow** style (taken out for now): every step played as the viewer shows it with Follow
-      new parts on. The code is still in the viewer; long videos are saved straight to a file.
-- [ ] Later: any background colour, music, a "made with" mark that paid plans can remove
-      (needs a product name first), a custom camera path, choosing which steps a video covers.
-- Videos show the finished model, not where each part goes, so they give nothing away.
+### Phase 1: PDF instructions and screenshots
+The way in: designers already sell PDFs, so this does a job they already have, faster, without changing
+how they sell.
+- [x] **PDF instructions**, made in the browser: cover, steps with their parts, parts list. Automatic
+      camera or a saved view per step. 1, 2 or 4 steps a page, A4 or Letter. A 432-step model takes
+      about 20 seconds.
+- [x] **Screenshots** in HD or 4K, from the camera or the figure's eyes, with an optional transparent background.
+- Video export was removed: people who saw a clip on Reddit said they'd rather have had a picture. The
+  code is in git history (`viewer/index.html` at `6b78812`).
+- [ ] Run the survey in [SURVEY.md](SURVEY.md) before adding more.
+- [ ] Later, if designers ask: reuse one view for many steps, a designer name or logo on the cover,
+      callouts for sub-assemblies, smaller files, saved views kept on the server.
 
 ### Phase 2: more file formats
 - [ ] Accept `.ldr` and `.mpd` uploads (LDraw: LDCad, LeoCAD, MLCad, Bricksmith). The converter
@@ -170,7 +170,7 @@ The current server (`app/server.py`) is a local prototype. For a hosted product:
 ### Phase 7: charging designers
 - [ ] Pick a pricing model after Phase 0 conversations. Options: monthly plans (by number of
       published models), a one-off fee per published model, or a small cut per key used.
-      Video export free, with a "made with" mark removed on paid plans.
+      For example, PDFs free with a "made with" mark that paid plans remove.
 - [ ] Billing with Stripe.
 
 ---
@@ -188,7 +188,7 @@ The current server (`app/server.py`) is a local prototype. For a hosted product:
   building on them.
 - **Rebrickable's rules** for what designers may include with instructions sold there.
 - **Platform risk.** BrickLink could add interactive or protected instructions to Studio, or change
-  the `.io` format. Supporting LDraw files and focusing on selling, keys and videos keeps us
+  the `.io` format. Supporting LDraw files and focusing on selling, keys and quick PDFs keeps us
   useful even then.
 - **The figure.** Character view's figure is built from library parts (head, cap, torso, arms,
   hands, hips, legs); rebuild it from the LDraw library when switching. Call it a figure or
@@ -202,9 +202,9 @@ The current server (`app/server.py`) is a local prototype. For a hosted product:
   (any step over 15 parts, into steps of up to 10, lowest layer first).
 - `app/server.py`: local upload server, cached conversions, demo models.
 - `viewer/index.html`: 3D viewer with steps, pull-apart, part callouts, parts checklist,
-  phone layout, and MP4 video export (build up, spin, pull apart; HD or 4K). Handles models of 5,000+ parts.
+  phone layout, PDF instructions and screenshots (HD or 4K). Handles models of 5,000+ parts.
 - Character view: a figure to scale stands on the build (the most open level spot, or the floor
   for models with no base); click it to fly into its eyes and walk around with the arrow keys.
   Walls block it, it steps up a plate and falls off edges. It could be a selling point for
-  designers ("walk through my MOC"), and a way to show scale in videos later.
+  designers ("walk through my MOC"), and a way to show scale in pictures.
 - `demos/`: the Starfighter and Twin-Boom Pulse, for showing people.
