@@ -76,9 +76,9 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 @starting-style{.brand,.dock,.pull,#dicebox{opacity:0}.dock,.pull{translate:0 14px}.brand,#dicebox{translate:0 -8px}}
 /* its toolbar buttons open and close their own space, so the buttons beside them slide instead of jumping. Shut, a button is its two borders wide and the margin takes those and the gap back */
 #views,#vbtn{width:44px;min-width:0}#vbtn{padding:0;justify-content:center;flex:1 1 0}#mmove svg,#pdf svg,#vbtn svg{flex:none}
-#mmove,#pdf,#views{--t:.42s cubic-bezier(.32,.72,0,1);transition:width var(--t),margin-left var(--t),scale var(--t),opacity .28s ease,display .42s allow-discrete}
-.app.nosel :is(#mmove,#pdf,#views){width:2px;margin-left:-10px;scale:.8}.app.nosel #views .vmenu{display:none}
-@starting-style{#mmove,#pdf,#views{width:2px;margin-left:-10px;scale:.8;opacity:0}}
+#mmove,#pdf,#views{--t:.42s cubic-bezier(.32,.72,0,1);transition:width var(--t),margin-right var(--t),scale var(--t),opacity .28s ease,display .42s allow-discrete}
+.app.nosel :is(#mmove,#pdf,#views){width:2px;margin-right:-10px;scale:.8}.app.nosel #views .vmenu{display:none}
+@starting-style{#mmove,#pdf,#views{width:2px;margin-right:-10px;scale:.8;opacity:0}}
 .glass{background:linear-gradient(160deg,var(--sheen),transparent 55%),var(--glass);-webkit-backdrop-filter:saturate(190%) blur(26px);backdrop-filter:saturate(190%) blur(26px);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--rim2),0 1px 2px rgba(0,0,0,.06),0 12px 32px light-dark(rgba(0,0,0,.12),rgba(0,0,0,.4))}
 .glass .glass{box-shadow:inset 0 1px 0 var(--rim)}
 .top{position:absolute;top:16px;left:20px;right:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
@@ -87,7 +87,7 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 .brand h1{font-size:22px;font-weight:700;letter-spacing:-.022em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand p{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}      /* in order: what is on the canvas, how it looks, the instructions */
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}      /* Models and Panel come last, so they never move when the selected model's buttons come and go */
 @container (min-width:600px){.tools{flex-wrap:nowrap;flex:none}.brand{min-width:0}}      /* one row of buttons; a long title is cut short instead */
 .seg{display:inline-flex;padding:3px;gap:2px;border-radius:12px}
 .seg button{border:0;background:none;border-radius:9px;min-height:38px;padding:0 14px;font-size:14px;font-weight:500}
@@ -236,12 +236,12 @@ h3 span{color:var(--soft);font-weight:500}
   <div class="top">
     <div class="brand"><h1 id="mtitle">Build guide</h1><p id="msub"></p></div>
     <div class="tools">
-      <button class="pill glass" id="scn" title="Models on this canvas" aria-label="Models on this canvas" aria-expanded="false" aria-controls="spop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></button>
       <button class="pill glass" id="mmove" title="Move" aria-label="Move this model" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
       <div class="vdrop" id="views"><button class="pill glass" id="vbtn" title="Camera views" aria-label="Camera views" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><div class="vmenu glass" role="menu"><button role="menuitem" data-v="hero">Main</button><button role="menuitem" data-v="top">Top</button><button role="menuitem" data-v="rear">Rear</button><button role="menuitem" data-v="under">Under</button></div></div>
       <button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>
       <button class="pill glass" id="shot" title="Screenshot" aria-label="Screenshot" aria-expanded="false" aria-controls="shpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.5h3L9 5h6l1.5 2.5h3A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9a1.5 1.5 0 0 1 1.5-1.5z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
       <button class="pill glass" id="pdf" title="PDF instructions" aria-label="PDF instructions" aria-expanded="false" aria-controls="pdpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h4.5"/></svg></button>
+      <button class="pill glass" id="scn" title="Models on this canvas" aria-label="Models on this canvas" aria-expanded="false" aria-controls="spop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></button>
       <button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
       <button class="pill glass" id="leave"><span>Exit<span class="long"> character view</span></span><kbd>Esc</kbd></button>
     </div>
