@@ -47,7 +47,6 @@ h1,h2,h3,p{margin:0}
 .app.pov .dock,.app.pov .pull{box-sizing:border-box;width:300px}.app.pov .dock{padding:10px 12px;gap:10px}.app.pov .pull{padding:10px 16px}
 .app.pov .dock.live,.app.pov .pull.live{box-shadow:0 0 0 2px var(--accent,#0a84ff),0 8px 28px rgba(0,0,0,.28)}
 .app.pov .dock,.app.pov .pull{cursor:pointer}
-.app.pov .dock:not(.live)>*,.app.pov .pull:not(.live)>*{pointer-events:none}      /* first click only selects the bar; the next click adjusts it */
 @container (max-width:1290px){.app.pov .dock,.app.pov .pull{bottom:84px}}
 @container (max-width:900px){.walk .extra{display:none}}
 @container (max-width:780px){.app.pov .dock{width:calc(100% - 40px);bottom:84px}.app.pov .pull{bottom:162px;right:20px;left:20px;width:auto}}
@@ -382,21 +381,13 @@ const main=async()=>{
 
   // pick the side the new parts are easiest to see from: unblocked by earlier parts, near where they come in, close to the current view
   const rc=new THREE.Raycaster(),CAND=[];for(const el of[-35,20,40,62])for(const az of[0,35,90,145,180,215,270,325]){const e=el*Math.PI/180,a=az*Math.PI/180;const d=new V(Math.cos(e)*Math.sin(a),Math.sin(e),Math.cos(e)*Math.cos(a));d.q=az%90?.1:0;CAND.push(d)}
-  // PDF: how much height a picture shows. All of the model (full), unless the largest new part (size) would print small: then closer, until it is
-  // about a quarter of the picture, keeping every new part (w x h together) in view. ar is the picture's width / height
-  const closeUp=(full,size,w,h,ar,least=.38)=>{const q=Math.min(1,ar);if(size>=full*q*.2)return full;const z=Math.max(full*least,size/q/.26,Math.max(h,w/ar)*1.2);return z<full*.85?z:full};
-  const bestDir=(s,now,page)=>{P.forEach(p=>p.h.position.copy(burst(p,boom)));root.updateMatrixWorld(true);draw();
+  const bestDir=(s,now)=>{P.forEach(p=>p.h.position.copy(burst(p,boom)));root.updateMatrixWorld(true);draw();
     const occ=P.filter(p=>p.s===s||(p.s<s&&!$('fade').checked)).map(p=>({p,m:p.b,b:wbox(p)})),mine=new Set(now.map(p=>p.b));let pts=[];
     for(const p of now){const b=wbox(p),c=b.getCenter(new V()),h=b.getSize(new V()).multiplyScalar(.3);pts.push(c);for(let i=0;i<8;i++)pts.push(new V(i&1?-1:1,i&2?-1:1,i&4?-1:1).multiply(h).add(c))}
     if(pts.length>18)pts=pts.filter((_,i)=>i%Math.ceil(pts.length/18)===0);
     const come=now.reduce((a,p)=>a.add(new V(p.dir.x,-p.dir.y,-p.dir.z)),new V()).normalize(),was=camDir(),R=diag*3,back=new V();let best=CAND[0],top=-1e9;
-    // on paper (page: the picture's width / height) also prefer angles that let the model print large, and turn it less between steps
-    let big=null;if(page){const c=new V(),h=new V(),mine=new Set(now),sc=CAND.map(f=>{const rt=new V(0,1,0).cross(f).normalize(),up=f.clone().cross(rt),A=[1e9,-1e9,1e9,-1e9],U=[1e9,-1e9,1e9,-1e9];let size=0;
-        for(const o of occ){o.b.getCenter(c);o.b.getSize(h).multiplyScalar(.5);const x=c.dot(rt),y=c.dot(up),ex=Math.abs(h.x*rt.x)+Math.abs(h.y*rt.y)+Math.abs(h.z*rt.z),ey=Math.abs(h.x*up.x)+Math.abs(h.y*up.y)+Math.abs(h.z*up.z),m=mine.has(o.p);
-          if(m)size=Math.max(size,2*ex,2*ey);for(const u of m?[A,U]:[A]){u[0]=Math.min(u[0],x-ex);u[1]=Math.max(u[1],x+ex);u[2]=Math.min(u[2],y-ey);u[3]=Math.max(u[3],y+ey)}}
-        return 1/closeUp(Math.max(A[3]-A[2],(A[1]-A[0])/page)*1.04,size,U[1]-U[0],U[3]-U[2],page)}),m=Math.max(...sc);big=new Map(CAND.map((f,i)=>[f,sc[i]/m]))}
     for(const d of CAND){let v=0;back.copy(d).negate();for(const pt of pts){const h=ray(pt.clone().addScaledVector(d,R),back,1e9,occ);if(h&&mine.has(h.object))v++}
-      const sc=v/pts.length+.3*Math.max(0,d.dot(come))+.14*d.dot(was)+(d.y<0&&come.y>-.5?-.3:0)+(d.y>.25&&d.y<.75?.06:0)+d.q+(page?.35*big.get(d)+.12*d.dot(was)+d.q:0);if(sc>top){top=sc;best=d}}
+      const sc=v/pts.length+.3*Math.max(0,d.dot(come))+.14*d.dot(was)+(d.y<0&&come.y>-.5?-.3:0)+(d.y>.25&&d.y<.75?.06:0)+d.q;if(sc>top){top=sc;best=d}}
     return best};
   const follow=(snap,keep)=>{const s=cur-1,now=P.filter(p=>p.s===s);if(cur>N||!now.length)return wholeView(keep?'keep':'hero',snap);mode='step';
     const u=now.map(wbox).reduce((a,x)=>a.union(x),new THREE.Box3()),sz=u.getSize(new V()),m=diag*.32;
@@ -788,11 +779,11 @@ const main=async()=>{
   const breathe=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});      // lets the page redraw; unlike a timer it isn't slowed down in a background tab
   const makePDF=async()=>{if(rec||busy)return;panel(null);if(pov)leave(true);busy=true;stop=false;
     const bar=(f,t)=>{$('vrf').style.width=f*100+'%';box('Making your instructions…',t)};bar(0,'Getting ready');parts({bar:true});$('vrx').focus();
-    const keep={cur,boom,picked,sel,mode,dark:document.documentElement.dataset.mode,pos:cam.position.clone(),tgt:ctl.target.clone(),fov:cam.fov,fig:FIG.g.visible,on:FIG.on,lw:FAT.l.linewidth,ln:[LN.lite.color.getHex(),LN.lite.opacity],o:['hl','fade','wire','real'].map(i=>$(i).checked)};
-    let blob=null,err=null,info='',RT=null,LG=null;
+    const keep={cur,boom,picked,sel,mode,dark:document.documentElement.dataset.mode,pos:cam.position.clone(),tgt:ctl.target.clone(),fov:cam.fov,fig:FIG.g.visible,on:FIG.on,ln:[LN.lite.color.getHex(),LN.lite.opacity],o:['hl','fade','wire','real'].map(i=>$(i).checked)};
+    let blob=null,err=null,info='',RT=null,LG=null,OUT=null,MASK=null,SHEET=null,BUILT=null,auto=false;
     try{await pdflib();
-      // plain pictures on white: no floor, fading or wireframe, with this step's parts outlined
-      rec=true;fly=null;t0=0;boom=0;picked=-1;sel=new Set();FIG.on=FIG.g.visible=false;document.documentElement.dataset.mode='light';$('hl').checked=true;$('fade').checked=$('wire').checked=$('real').checked=false;applyReal();syncInst(false);FAT.l.linewidth=2;LN.lite.color.setHex(0);LN.lite.opacity=1;
+      // plain pictures on white: no floor, fading or wireframe, one line drawn around this step's parts
+      rec=true;fly=null;t0=0;boom=0;picked=-1;sel=new Set();FIG.on=FIG.g.visible=false;document.documentElement.dataset.mode='light';$('hl').checked=$('fade').checked=$('wire').checked=$('real').checked=false;applyReal();syncInst(false);LN.lite.color.setHex(0);LN.lite.opacity=1;
       P.forEach(p=>{p.h.position.set(0,0,0);p.h.quaternion.identity()});
       const doc=new jspdf.jsPDF({unit:'mm',format:GO.paper,orientation:'landscape',compress:false}),PW=doc.internal.pageSize.getWidth(),PH=doc.internal.pageSize.getHeight(),M=8,FOOT=5,TINT=[234,243,251];
       const per=+GO.per,cols=per>1?2:1,rows=per>2?2:1,GX=8,CW=(PW-2*M-(cols-1)*GX)/cols,CH=(PH-2*M-FOOT-(rows-1)*GX)/rows,DPM=per===1?5.5:per===2?6.5:7.5;      // edge lines are always 1 pixel, so a finer picture would print them too thin to see
@@ -800,6 +791,43 @@ const main=async()=>{
       const jpg=(c,q)=>{const u=c.toDataURL('image/jpeg',q);if(u.length<100)throw Error('A picture couldn’t be made.');return Uint8Array.from(atob(u.slice(u.indexOf(',')+1)),b=>b.charCodeAt(0))};      // not toBlob or decode(): browsers hold those back in a background tab
       // a picture of step c (N+1: the finished model), w x h mm. The camera takes in the whole build, a small test picture finds where the model
       // really is, then only that area is drawn: centred and as large as fits. When the new parts would be tiny, it moves in on them instead.
+      // the line around this step's parts, as in LEGO's booklets: around the outside only, not along every edge. The parts are drawn once more in flat
+      // red with everything else in black, and the line goes where the red stops: yellow with a thin dark edge, so it shows on any colour
+      const flat=(r,g=0)=>new THREE.MeshBasicMaterial({color:new THREE.Color(r/255,g/255,0),side:THREE.DoubleSide,toneMapped:false}),BLACK=flat(0),NEW=flat(255),SUP=flat(0,255),IDS=[...Array(40)].map((_,i)=>flat(i*6+6));
+      OUT=new THREE.Scene();root.updateMatrixWorld(true);const twin=P.map(p=>{const m=new THREE.Mesh(p.b.geometry,BLACK);m.matrixAutoUpdate=false;m.matrix.copy(p.b.matrixWorld);m.frustumCulled=m.visible=false;OUT.add(m);return m});
+      // everything already built, as one shape in step order, so any step's model is a single quick draw. See-through parts are left out: new parts show through them
+      const solidP=P.filter(p=>!p.del&&D.colors[p.L.color].rgba[3]>250).sort((a,b)=>a.s-b.s),ends=[];let nv=0,ni=0;for(const p of solidP){const g=p.b.geometry;nv+=g.attributes.position.count;ni+=g.index.count;ends[p.s]=ni}for(let i=0,e=0;i<N;i++)e=ends[i]=ends[i]||e;
+      {const pos=new Float32Array(nv*3),idx=new Uint32Array(ni),v=new V();let a=0,b=0;for(const p of solidP){const g=p.b.geometry,q=g.attributes.position,x=g.index.array;for(let i=0;i<x.length;i++)idx[b++]=x[i]+a;for(let i=0;i<q.count;i++,a++){v.fromBufferAttribute(q,i).applyMatrix4(p.b.matrixWorld);pos[a*3]=v.x;pos[a*3+1]=v.y;pos[a*3+2]=v.z}}
+        BUILT=new THREE.BufferGeometry();BUILT.setAttribute('position',new THREE.BufferAttribute(pos,3));BUILT.setIndex(new THREE.BufferAttribute(idx,1));const m=new THREE.Mesh(BUILT,BLACK);m.frustumCulled=false;OUT.add(m)}
+      // how much height a picture shows. All of the model (full), unless the new parts (size) would print small: then closer, until they are
+      // about a third of the picture, keeping every new part (w x h together) in view. ar is the picture's width / height
+      const closeUp=(full,size,w,h,ar,least=.34)=>{const q=Math.min(1,ar);if(size>=full*q*.24)return full;const z=Math.max(full*least,size/q/.32,Math.max(h,w/ar)*1.16);return z<full*.88?z:full};
+      const sizeOf=a=>Math.sqrt(Math.max(...a)*Math.min(...a));      // between the largest and the smallest new part
+      const flatDraw=(target,camera)=>{const cc=gl.getClearColor(new THREE.Color()),ca=gl.getClearAlpha();gl.setClearColor(0,1);gl.setRenderTarget(target);gl.render(OUT,camera);gl.setRenderTarget(null);gl.setClearColor(cc,ca)};
+      // the camera angle for a step: try many, draw each small and framed as it would print, and count how much of every new part is really seen.
+      // The view from the step before stays unless another is clearly better, so the model doesn't keep turning
+      const box=P.map(p=>{const b=wbox(p);return{c:b.getCenter(new V()),h:b.getSize(new V()).multiplyScalar(.5)}}),ANG=[];for(const el of[-35,15,28,42,58])for(const az of[30,60,120,150,210,240,300,330]){const e=el*Math.PI/180,a=az*Math.PI/180;ANG.push(new V(Math.cos(e)*Math.sin(a),Math.sin(e),Math.cos(e)*Math.cos(a)))}
+      const eye=new THREE.OrthographicCamera(),pickDir=(c,ar,was)=>{const now=[],see=[];P.forEach((p,i)=>{if(p.del)return;if(p.s===c-1)now.push(i);if(p.s<c)see.push(i)});const on=new Set(now),list=was?[was,...ANG]:ANG,tw=Math.round(Math.max(90,Math.min(170,130*Math.sqrt(ar)))),th=Math.round(tw/ar),nc=7,nr=6,far=diag*3+C0.length();
+        const step=Math.ceil(now.length/40),sup=new Set();now.forEach(i=>{for(const j of P[i].u||[])if(!on.has(j)&&!P[j].del&&P[j].s<c)sup.add(j)});twin.forEach(m=>{m.visible=false});BUILT.setDrawRange(0,c>1?ends[c-2]:0);now.forEach((i,k)=>{twin[i].visible=true;twin[i].material=IDS[Math.floor(k/step)]});sup.forEach(i=>{twin[i].visible=true;twin[i].material=SUP});
+        if(!SHEET||SHEET.width!==tw*nc||SHEET.height!==th*nr){if(SHEET)SHEET.dispose();SHEET=new THREE.WebGLRenderTarget(tw*nc,th*nr);SHEET.scissorTest=true}
+        const rt=new V(),up=new V(),Y=new V(0,1,0);list.forEach((d,k)=>{rt.crossVectors(Y,d).normalize();up.crossVectors(d,rt);let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9,u0=1e9,u1=-1e9,w0=1e9,w1=-1e9;const sz=[];
+          for(const i of see){const{c:o,h}=box[i],x=o.dot(rt),y=o.dot(up),ex=Math.abs(h.x*rt.x)+Math.abs(h.y*rt.y)+Math.abs(h.z*rt.z),ey=Math.abs(h.x*up.x)+Math.abs(h.y*up.y)+Math.abs(h.z*up.z);a0=Math.min(a0,x-ex);a1=Math.max(a1,x+ex);b0=Math.min(b0,y-ey);b1=Math.max(b1,y+ey);
+            if(on.has(i)){sz.push(2*Math.max(ex,ey));u0=Math.min(u0,x-ex);u1=Math.max(u1,x+ex);w0=Math.min(w0,y-ey);w1=Math.max(w1,y+ey)}}
+          const full=Math.max(b1-b0,(a1-a0)/ar)*1.04,vh=closeUp(full,sizeOf(sz),u1-u0,w1-w0,ar),vw=vh*ar,mid=(lo,hi,n,at)=>hi-lo<=n?(lo+hi)/2:Math.max(lo+n/2,Math.min(hi-n/2,at)),cx=mid(a0,a1,vw,(u0+u1)/2),cy=mid(b0,b1,vh,(w0+w1)/2);
+          eye.left=cx-vw/2;eye.right=cx+vw/2;eye.top=cy+vh/2;eye.bottom=cy-vh/2;eye.near=0;eye.far=far*2;eye.updateProjectionMatrix();eye.position.copy(d).multiplyScalar(far);eye.lookAt(0,0,0);eye.updateMatrixWorld();
+          SHEET.viewport.set(k%nc*tw,Math.floor(k/nc)*th,tw,th);SHEET.scissor.copy(SHEET.viewport);flatDraw(SHEET,eye)});
+        const W=tw*nc,H=th*nr,buf=new Uint8Array(W*H*4);gl.readRenderTargetPixels(SHEET,0,0,W,H,buf);const m=Math.ceil(now.length/step),px=list.map(()=>new Float64Array(m+1));
+        list.forEach((d,k)=>{const X=k%nc*tw,Y=Math.floor(k/nc)*th,n=px[k];for(let y=Y;y<Y+th;y++)for(let x=X;x<X+tw;x++){const o=(y*W+x)*4;if(buf[o])n[Math.round(buf[o]/6)-1]++;else if(buf[o+1])n[m]++}});
+        const top=[...Array(m+1)].map((_,i)=>Math.max(...px.map(n=>n[i]))),come=now.reduce((a,i)=>a.add(new V(P[i].dir.x,-P[i].dir.y,-P[i].dir.z)),new V()).normalize();let best=list[0],win=-1e9;
+        list.forEach((d,k)=>{let sum=0,low=1,cnt=0;for(let i=0;i<m;i++)if(top[i]){const v=Math.sqrt(px[k][i]/top[i]);sum+=v;cnt++;low=Math.min(low,v)}
+          const sc=(cnt?.7*sum/cnt+.8*low:0)+(top[m]?.15*Math.sqrt(px[k][m]/top[m]):0)+.2*Math.max(0,d.dot(come))+(was?.15*d.dot(was):0)+(was&&!k?.1:0)+(d.y<0?-.5:0);if(sc>win){win=sc;best=d}});return best.clone()};
+      const EDGE=new THREE.ShaderMaterial({transparent:true,depthTest:false,depthWrite:false,uniforms:{t:{value:null},r:{value:new THREE.Vector2()}},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
+          fragmentShader:'uniform sampler2D t;uniform vec2 r;varying vec2 u;void main(){float s=0.;for(int i=0;i<40;i++){float a=float(i)*2.39996,d=sqrt((float(i)+.5)/40.);s+=texture2D(t,u+r*d*vec2(cos(a),sin(a))).r;}s/=40.;float k=min(s,1.-s);gl_FragColor=vec4(mix(vec3(.12),vec3(1.,.72,0.),smoothstep(.1,.17,k)),smoothstep(.02,.08,k));}'}),
+        quad=new THREE.Scene(),flatCam=new THREE.Camera();{const m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),EDGE);m.frustumCulled=false;quad.add(m)}
+      const outline=(c,W,H)=>{if(c>N)return;P.forEach((p,i)=>{twin[i].visible=p.s===c-1&&!p.del;twin[i].material=NEW});BUILT.setDrawRange(0,c>1?ends[c-2]:0);
+        if(!MASK||MASK.width!==W*2||MASK.height!==H*2){if(MASK)MASK.dispose();MASK=new THREE.WebGLRenderTarget(W*2,H*2,{minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter})}
+        const ac=gl.autoClear;flatDraw(MASK,cam);
+        EDGE.uniforms.t.value=MASK.texture;EDGE.uniforms.r.value.set(.6*DPM/W,.6*DPM/H);gl.autoClear=false;gl.render(quad,flatCam);gl.autoClear=ac};
       const S=512,still=async(c,w,h,lift=.5,grp)=>{const W=Math.round(w*DPM),H=Math.round(h*DPM),ar=w/h,sv=GO.cam==='mine'&&prog.views[vkey(c)],now=grp||(c>N?[]:P.filter(p=>p.s===c-1&&!p.del));cur=c;paint();lines(false);root.updateMatrixWorld(true);
         const bx=P.filter(p=>p.h.visible).reduce((a,p)=>a.union(wbox(p)),new THREE.Box3()),mid=bx.getCenter(new V());
         if(sv){cam.position.fromArray(sv.p);ctl.target.fromArray(sv.t)}else{const far=Math.max(60,bx.getSize(new V()).length()/2/Math.sin(keep.fov*Math.PI/360)),look=f=>{ctl.target.copy(mid);cam.position.copy(mid).addScaledVector(f,far);cam.lookAt(mid);cam.updateMatrixWorld()},hero=new V(...VIEW.hero).normalize();
@@ -807,23 +835,23 @@ const main=async()=>{
             const q=new V(),bs=P.filter(p=>p.h.visible).map(wbox);let top=-1,best=hero;for(let a=-25;a<=25;a+=5){const f=hero.clone().applyAxisAngle(new V(0,1,0),a*Math.PI/180);if(f.x<.25)continue;look(f);const e=cam.matrixWorldInverse;let X=0,y0=1e9,y1=-1e9;
               for(const b of bs)for(let i=0;i<8;i++){q.set(i&1?b.min.x:b.max.x,i&2?b.min.y:b.max.y,i&4?b.min.z:b.max.z).applyMatrix4(e);X=Math.max(X,Math.abs(q.x/q.z));y0=Math.min(y0,-q.y/q.z);y1=Math.max(y1,-q.y/q.z)}
               const sc=Math.min(ar/(2*X),1/(y1-y0))*(1-Math.abs(a)*.002);if(sc>top){top=sc;best=f}}look(best)}
-          else{if(c===1&&!grp)look(hero);look(grp?camDir():bestDir(c-1,now,ar))}}      // always the same start, so the PDF doesn't depend on the view on screen
+          else look(grp?camDir():pickDir(c,ar,auto?camDir():null));auto=c<=N}if(sv)auto=false;
         const FW=Math.round(S*(sv?sv.a:1));cam.fov=keep.fov;cam.clearViewOffset();cam.aspect=FW/S;cam.updateProjectionMatrix();cam.lookAt(ctl.target);cam.updateMatrixWorld();grid.visible=shadow.visible=catcher.visible=false;
         if(!RT||RT.width!==FW){if(RT)RT.dispose();RT=new THREE.WebGLRenderTarget(FW,S)}const buf=new Uint8Array(FW*S*4);gl.setRenderTarget(RT);gl.clear();gl.render(scene,cam);gl.readRenderTargetPixels(RT,0,0,FW,S,buf);gl.setRenderTarget(null);
         let x0=FW,x1=0,y0=S,y1=0;for(let y=0;y<S;y++)for(let x=0;x<FW;x++)if(buf[(y*FW+x)*4+3]){const v=S-1-y;if(x<x0)x0=x;if(x>=x1)x1=x+1;if(v<y0)y0=v;if(v>=y1)y1=v+1}
         if(x1<=x0){x0=y0=0;x1=FW;y1=S}
         const scr=b=>{const q=new V(),o=[1e9,-1e9,1e9,-1e9];for(let i=0;i<8;i++){q.set(i&1?b.min.x:b.max.x,i&2?b.min.y:b.max.y,i&4?b.min.z:b.max.z).project(cam);const x=(q.x+1)/2*FW,y=(1-q.y)/2*S;o[0]=Math.min(o[0],x);o[1]=Math.max(o[1],x);o[2]=Math.min(o[2],y);o[3]=Math.max(o[3],y)}return o};
-        // the cover centres on the model's visual middle (the average of everything drawn), so a long wing on one side doesn't push it over
-        if(c>N&&!sv){let n=0,t=0;for(let y=0;y<S;y++)for(let x=0;x<FW;x++)if(buf[(y*FW+x)*4+3]){n++;t+=x}if(n){const e=Math.max(t/n-x0,x1-t/n);x0=t/n-e;x1=t/n+e}}
+        // the cover centres halfway between the middle of its outline and its visual middle (the average of everything drawn), so a long wing on one side doesn't push it over
+        if(c>N&&!sv){let n=0,t=0;for(let y=0;y<S;y++)for(let x=0;x<FW;x++)if(buf[(y*FW+x)*4+3]){n++;t+=x}if(n){const m=(t/n+(x0+x1)/2)/2,e=Math.max(m-x0,x1-m);x0=m-e;x1=m+e}}
         const full=Math.max(y1-y0,(x1-x0)/ar)*1.04;let vh=full,cx=(x0+x1)/2,at=null;
-        // small new parts: move in until the largest of them is about a quarter of the picture, keeping every new part in view
-        if(!sv&&now.length){const bs=now.map(p=>scr(wbox(p))),a0=Math.min(...bs.map(b=>b[0])),a1=Math.max(...bs.map(b=>b[1])),b0=Math.min(...bs.map(b=>b[2])),b1=Math.max(...bs.map(b=>b[3])),size=Math.max(...bs.map(b=>Math.max(b[1]-b[0],b[3]-b[2])));
-          vh=closeUp(full,size,a1-a0,b1-b0,ar,grp?.18:.38);still.mm=size/vh*h;if(vh<full){at=(b0+b1)/2;const n=vh*ar,pad=vh*.02;cx=x1-x0+2*pad<=n?(x0+x1)/2:Math.max(x0-pad+n/2,Math.min(x1+pad-n/2,(a0+a1)/2));
+        // small new parts: move in until they are about a third of the picture, keeping every new part in view
+        if(!sv&&now.length){const bs=now.map(p=>scr(wbox(p))),a0=Math.min(...bs.map(b=>b[0])),a1=Math.max(...bs.map(b=>b[1])),b0=Math.min(...bs.map(b=>b[2])),b1=Math.max(...bs.map(b=>b[3])),size=sizeOf(bs.map(b=>Math.max(b[1]-b[0],b[3]-b[2])));
+          vh=closeUp(full,size,a1-a0,b1-b0,ar,grp?.16:.34);still.mm=size/vh*h;if(vh<full){at=(b0+b1)/2;const n=vh*ar,pad=vh*.02;cx=x1-x0+2*pad<=n?(x0+x1)/2:Math.max(x0-pad+n/2,Math.min(x1+pad-n/2,(a0+a1)/2));
             const l=Math.max(0,Math.floor(cx-n/2)),r=Math.min(FW,Math.ceil(cx+n/2));let t=S,u=0;for(let y=0;y<S;y++)for(let x=l;x<r;x++)if(buf[(y*FW+x)*4+3]){const v=S-1-y;if(v<t)t=v;if(v>=u)u=v+1;break}if(u>t){y0=t;y1=u}}}      // only what is left in the picture counts below
         // up and down: spare space goes mostly below when the parts sit above the model; a cropped picture never runs past the model's edge
         const pad=vh*.02,spare=vh-(y1-y0)-2*pad,cy=spare>=0?y0-pad-spare*lift+vh/2:Math.max(y0-pad+vh/2,Math.min(y1+pad-vh/2,at===null?(y0+y1)/2:at));
         gl.setPixelRatio(1);gl.setSize(W,H,false);const k=W/H>1?H/620:W/620;for(const m of Object.values(FAT))m.resolution.set(W/k,H/k);
-        cam.setViewOffset(FW,S,cx-vh*ar/2,cy-vh/2,vh*ar,vh);gl.render(scene,cam);cam.clearViewOffset();
+        still.at=[cx-vh*ar/2,cy-vh/2,vh*ar,vh];still.where=g=>{const b=scr(g.map(wbox).reduce((a,x)=>a.union(x),new THREE.Box3()));return b};cam.setViewOffset(FW,S,...still.at);gl.render(scene,cam);outline(c,W,H);cam.clearViewOffset();
         pic.width=W;pic.height=H;px.fillStyle='#fff';px.fillRect(0,0,W,H);px.drawImage(gl.domElement,0,0);return jpg(pic,.74)};
       // the two places a step's new parts go, when they are in two groups well apart
       const apart=c=>{const g=[];for(const p of P)if(p.s===c-1&&!p.del){const b=wbox(p).expandByScalar(diag*.06),hit=g.filter(x=>x.b.some(o=>o.intersectsBox(b))),n={p:[p],b:[b]};for(const x of hit){n.p.push(...x.p);n.b.push(...x.b);g.splice(g.indexOf(x),1)}g.push(n)}return g.length===2?g.map(x=>x.p):null};
@@ -834,6 +862,11 @@ const main=async()=>{
       const say=(t,x,y,pt,bold,max)=>{doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(pt);t=String(t).replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/[–—]/g,'-');
         if(/^[\x20-\x7e\xa0-\xff]*$/.test(t)){if(max&&doc.getTextWidth(t)>max){while(t&&doc.getTextWidth(t+'...')>max)t=t.slice(0,-1);t+='...'}doc.text(t,x,y);return}
         const c=document.createElement('canvas'),q=c.getContext('2d'),s=8,f=`${bold?700:400} ${pt*s}px system-ui,sans-serif`;q.font=f;c.width=Math.ceil(q.measureText(t).width)+4;c.height=Math.ceil(pt*s*1.4);q.font=f;q.fillStyle=doc.getTextColor();q.fillText(t,0,pt*s);const u=25.4/72/s,z=Math.min(1,max?max/(c.width*u):1);doc.addImage(c,'PNG',x,y-pt*s*u*z,c.width*u*z,c.height*u*z)};
+      // a white arrow that grows out of a close-up's frame: one line of one thickness around both. q: right-angled points from the frame to the tip
+      const LINE=.35,arrow=q=>{const hw=.55,L=3.2,B=1.45,n=q.length,dir=q.slice(1).map((v,i)=>[Math.sign(v[0]-q[i][0]),Math.sign(v[1]-q[i][1])]),[ex,ey]=dir[n-2],[tx,ty]=q[n-1],neck=[tx-ex*L,ty-ey*L];
+        const wall=k=>q.map((v,i)=>{const[x,y]=i===n-1?neck:v,a=dir[Math.max(0,i-1)],b=dir[Math.min(n-2,i)],X=-a[1]-(a===b?0:b[1]),Y=a[0]+(a===b?0:b[0]);return[x+X*hw*k,y+Y*hw*k]}),one=wall(1),two=wall(-1);
+        const pts=[...one,[neck[0]-ey*B,neck[1]+ex*B],[tx,ty],[neck[0]+ey*B,neck[1]-ex*B],...two.reverse()],path=(p,st,cl)=>doc.lines(p.slice(1).map((v,i)=>[v[0]-p[i][0],v[1]-p[i][1]]),p[0][0],p[0][1],[1,1],st,cl);
+        const[sx,sy]=dir[0],back=pts.map((v,i)=>i===0||i===pts.length-1?[v[0]-sx*LINE/2,v[1]-sy*LINE/2]:v);doc.setFillColor(255);path(back,'F',true);doc.setDrawColor(35);doc.setLineWidth(LINE);doc.setLineCap('butt');doc.setLineJoin('miter');path(pts,'S',false)};
       const count=s=>{const c={};P.forEach(p=>{if((s===null||p.s===s)&&!p.del)c[p.l]=(c[p.l]||0)+1});return Object.entries(c).map(([i,q])=>[+i,q])};
       const steps=[];for(let s=0;s<N;s++){const c=count(s);if(c.length)steps.push([s,c])}if(!steps.length)throw Error('There are no parts to show.');
       const all=count(null),pcs=all.reduce((a,x)=>a+x[1],0),title=meta.title||'Model',sub=/^\d+ pieces$/.test(meta.subtitle||'')?'':meta.subtitle||'';
@@ -846,17 +879,22 @@ const main=async()=>{
           doc.setDrawColor(215);doc.setLineWidth(.25);if(cols>1)doc.line(PW/2,M,PW/2,PH-M-FOOT);if(rows>1)doc.line(M,M+CH+GX/2,PW-M,M+CH+GX/2)}
         // two a page: tall spaces, so the parts go in a strip above the model. One or four: wide spaces, so they go in a column beside it.
         // Part pictures are as large as they can be without taking more than about a third of the space
-        const big=per===1?40:per===2?32:26,nh=big*.27,side=per!==2,TOP=per===1?44:per===2?32:30,n=need.length,cap=5.5;ink();say(k+1,x,y+nh,big,true);
-        const nw=doc.setFont('helvetica','bold').setFontSize(big).getTextWidth(String(k+1))+5,bx=side?x:x+nw,by=side?y+nh+4:y,mw=side?CW*(n>(per===1?3:2)?.36:.3):CW-nw,mh=side?CH-nh-4:CH*.34;
+        const big=per===1?40:per===2?32:26,nh=big*.27,side=per!==2,TOP=per===1?36:per===2?30:20,n=need.length,cap=5.5;ink();say(k+1,x,y+nh,big,true);
+        const nw=doc.setFont('helvetica','bold').setFontSize(big).getTextWidth(String(k+1))+5,bx=side?x:x+nw,by=side?y+nh+4:y,mw=side?CW*(n>(per===1?4:3)?.32:.24):CW-nw,mh=side?CH-nh-4:CH*.34;
         let cw=side?TOP:Math.min(TOP,Math.max(20,(mw-3)/n)),nc=1,nr=n;for(;;cw-=.5){const fit=Math.max(1,Math.floor((mw-3)/cw));if(side){nr=Math.min(n,Math.max(1,Math.floor((mh-3)/(cw*.75+cap))));nc=Math.ceil(n/nr);nr=Math.ceil(n/nc)}else{nc=Math.min(n,fit);nr=Math.ceil(n/nc)}if(nc<=fit&&nr*(cw*.75+cap)+3<=mh||cw<=6)break}
         const ih=cw*.75,bw=nc*cw+3,bh=nr*(ih+cap)+3;tint();doc.roundedRect(bx,by,bw,bh,2,2,'F');
         for(let j=0;j<n;j++){const[i,q]=need[j],a=bx+1.5+(j%nc)*cw,b=by+1.5+Math.floor(j/nc)*(ih+cap);doc.addImage(await lotPic(i),'JPEG',a+.5,b,cw-1,(cw-1)*.75,'lot'+i);ink();say(q+'x',a+1.5,b+ih+3.6,cw<12?9:cw<22?11:13,true)}
         const ix=side?bw+4:0,iy=side?0:Math.max(bh,nh)+4,w=CW-ix,h=CH-iy;still.mm=99;let im=await still(s+1,w,h,side?.5:.2),mw2=w,mh2=h;
         // new parts still tiny, as they are on opposite ends of the model: a close-up of each end, below the model or beside it
-        const two=still.mm<13&&!(GO.cam==='mine'&&prog.views[vkey(s+1)])&&apart(s+1);
-        if(two){const e=side?(h-4)/2:(w-4)/2;if(side)mw2=w-e-4;else mh2=h-e-4;im=await still(s+1,mw2,mh2,.5);const v=new V(),sx=two.map(g=>{g.reduce((a,p)=>a.union(wbox(p)),new THREE.Box3()).getCenter(v).project(cam);return side?-v.y:v.x});if(sx[0]>sx[1])two.reverse();
-          for(let i=0;i<2;i++){const a=x+ix+(side?mw2+4:i*(e+4)),b=y+iy+(side?i*(e+4):mh2+4);doc.addImage(await still(s+1,e,e,.5,two[i]),'JPEG',a,b,e,e);doc.setDrawColor(150,165,180);doc.setLineWidth(.4);doc.rect(a,b,e,e)}}
-        doc.addImage(im,'JPEG',x+ix,y+iy,mw2,mh2);
+        const two=still.mm<(per>2?10:13)&&!(GO.cam==='mine'&&prog.views[vkey(s+1)])&&apart(s+1);
+        const X=x+ix,Y=y+iy;if(two){const g=7,e=side?Math.min((h-4)/2,w*.34):(w-4)/2;if(side)mw2=w-e-g;else mh2=h-e-g;const small=await still(s+1,mw2,mh2,.5);const m=still.at,f=mh2/m[3],spots=two.map(g=>{const q=still.where(g);return{g,l:X+(q[0]-m[0])*f,r:X+(q[1]-m[0])*f,t:Y+(q[2]-m[1]+(q[3]-q[2])*.15)*f,b:Y+(q[3]-m[1]-(q[3]-q[2])*.15)*f}}).sort((a,b)=>side?a.t+a.b-b.t-b.b:a.l+a.r-b.l-b.r),near=[];let gain=9;for(const o of spots){near.push(await still(s+1,e,e,.5,o.g));gain=Math.min(gain,e/still.at[3]/f)}
+          if(gain<1.5)doc.addImage(im,'JPEG',X,Y,w,h);      // close-ups that are hardly closer aren't worth the space
+          else{doc.addImage(small,'JPEG',X,Y,mw2,mh2);
+          for(let i=0;i<2;i++){const o=spots[i],a=X+(side?mw2+g:i*(e+4)),b=Y+(side?(h-2*e-4)/2+i*(e+4):mh2+g);doc.addImage(near[i],'JPEG',a,b,e,e);doc.setDrawColor(35);doc.setLineWidth(LINE);doc.setLineJoin('miter');doc.rect(a,b,e,e);
+            // an arrow from the close-up to where it is on the model: straight up, or along and then down (or up) when the close-up is beside the model
+            const cx=Math.max(X+2,Math.min(X+mw2-2,(o.l+o.r)/2));if(side){const up=i===1,y0=up?Math.max(b+e-4,o.b+7):Math.min(b+4,o.t-7),y1=Math.max(b+2,Math.min(b+e-2,y0));arrow([[a,y1],[cx,y1],[cx,up?o.b+.5:o.t-.5]])}
+            else{const x1=Math.max(a+3,Math.min(a+e-3,cx)),my=mh2+Y+g/2;arrow(Math.abs(x1-cx)<1?[[cx,b],[cx,o.b+.5]]:[[x1,b],[x1,my],[cx,my],[cx,o.b+.5]])}}}}
+        else doc.addImage(im,'JPEG',X,Y,mw2,mh2);
         bar((k+1)/(steps.length+1),`Step ${k+1} of ${steps.length}`);await breathe()}
 
       if(!stop){      // the parts list, by colour then name
@@ -869,8 +907,8 @@ const main=async()=>{
         doc.setProperties({title:title+' instructions'});bar(1,'Saving');await breathe();blob=doc.output('blob');info=`${steps.length} steps, ${np} pages, ${(blob.size/1e6).toFixed(1)} MB`}
     }catch(e){err=e}
     // put the viewer back as it was
-    if(RT)RT.dispose();if(LG)LG.end();cam.clearViewOffset();
-    if(rec){rec=false;cur=keep.cur;boom=keep.boom;picked=keep.picked;sel=keep.sel;FIG.on=keep.on;FIG.g.visible=keep.fig;document.documentElement.dataset.mode=keep.dark;['hl','fade','wire','real'].forEach((i,n)=>{$(i).checked=keep.o[n]});FAT.l.linewidth=keep.lw;LN.lite.color.setHex(keep.ln[0]);LN.lite.opacity=keep.ln[1];
+    if(RT)RT.dispose();if(MASK)MASK.dispose();if(SHEET)SHEET.dispose();if(BUILT)BUILT.dispose();if(LG)LG.end();cam.clearViewOffset();
+    if(rec){rec=false;cur=keep.cur;boom=keep.boom;picked=keep.picked;sel=keep.sel;FIG.on=keep.on;FIG.g.visible=keep.fig;document.documentElement.dataset.mode=keep.dark;['hl','fade','wire','real'].forEach((i,n)=>{$(i).checked=keep.o[n]});LN.lite.color.setHex(keep.ln[0]);LN.lite.opacity=keep.ln[1];
       fly=null;t0=0;cam.position.copy(keep.pos);ctl.target.copy(keep.tgt);P.forEach(p=>p.h.position.copy(burst(p,boom)));applyReal();unshoot(keep.fov);ctl.update();mode=keep.mode}
     busy=false;if(err){console.error(err);box('The PDF couldn’t be made',String(err.message||err));parts({});return}
     if(stop||!blob){unbox();return}

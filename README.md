@@ -6,9 +6,9 @@ a checklist.
 
 **PDF instructions** (the page button) makes a printable booklet in the browser: a cover, every step
 with its parts and a picture, and a parts list. The camera is either automatic, with the model
-centred and as large as fits (moving in when the new parts are small, with two close-ups when they go
-on opposite ends), or your own: press **Use this view in PDF** on any step (or on the finished build, for the cover).
-Steps without a saved view use the automatic one. Saved views are kept in the browser, per model.
+centred and as large as fits (moving in when the new parts are small, with two close-ups and arrows when they
+go on opposite ends), or your own: press **Use this view in PDF** on any step (or on the finished build, for the cover).
+Steps without a saved view use the automatic one. Each step's new parts have one yellow line around them, as in LEGO's booklets. Saved views are kept in the browser, per model.
 
 **Screenshot** (the camera button, or the P key) saves a PNG of what is on screen, including in character
 view, in HD or 4K, in screen, square, tall or wide shapes, with the scene or a transparent background.
