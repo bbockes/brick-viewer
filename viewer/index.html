@@ -57,21 +57,27 @@ h1,h2,h3,p{margin:0}
 @media(hover:none) and (pointer:coarse){.keys{display:none}}
 kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){.app,.side,.app.wide .side,.app.clean .side{transition:none}}
-#panel,#disp,#vid,#scn{width:44px;padding:0;justify-content:center}#panel .pane{transition:opacity .25s}#panel[aria-pressed=true] .pane{opacity:.3}#panel svg,#disp svg{width:20px;height:20px}
+#panel,#disp,#vid,#scn,#mmove{width:44px;padding:0;justify-content:center}#panel .pane{transition:opacity .25s}#panel[aria-pressed=true] .pane{opacity:.3}#panel svg,#disp svg,#mmove svg{width:20px;height:20px}
 .view{position:relative;display:flex;flex-direction:column;min-height:0}
 .stage{position:relative;flex:1;overflow:hidden;background:radial-gradient(130% 100% at 50% 30%,var(--s1),var(--s2))}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 .stage canvas:active{cursor:grabbing}
+.app:not(.moving) .stage canvas.over{cursor:default}      /* an arrow over a model: it can be clicked; a drag drops the class, so the hand comes back */
 .app.pov .stage canvas,.app.pov .stage canvas:active{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23000' stroke-opacity='.55' stroke-width='3'/%3E%3Ccircle cx='14' cy='14' r='7' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3Ccircle cx='14' cy='14' r='1.6' fill='%23fff' stroke='%23000' stroke-opacity='.55'/%3E%3C/svg%3E") 14 14, crosshair}
+.app.moving .stage canvas[data-mv=move]{cursor:move}.app.moving .stage canvas[data-mv=lift]{cursor:ns-resize}.app.moving .stage canvas[data-mv=turn]{cursor:ew-resize}
 .tools{margin-left:auto}
-#mtools button{--c:#1a8cff;display:inline-flex;align-items:center;justify-content:center}#mtools button svg{width:18px;height:18px}
-#mtools #mturn{--c:#e08600;padding:0 12px}#mtools button:hover,#mtools button:focus-visible{color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
-#mtools button:active,#mtools #mmove[aria-pressed=true]{color:#fff;background:var(--c)}
+#mturn{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;padding:0;border-radius:50%;display:none;place-items:center;z-index:2}.app.moving #mturn{display:grid}#mturn svg{width:21px;height:21px}
+#mturn:hover,#mturn:focus-visible{color:#fff;background:#1a8cff}.app.clean #mturn,.app.pov #mturn{display:none}
 
 .vdrop{position:relative;display:inline-flex}.vmenu{position:absolute;top:100%;right:0;margin-top:6px;padding:4px;border-radius:12px;display:none;flex-direction:column;min-width:120px;z-index:6}
 .vdrop::after{content:"";position:absolute;left:0;right:0;top:100%;height:8px}
 .vdrop:hover .vmenu,.vdrop:focus-within .vmenu{display:flex}
-.vmenu button{border:0;background:none;text-align:left;font-size:14px;font-weight:500;padding:9px 12px;border-radius:9px;color:var(--ink)}.vmenu button:hover,.vmenu button:focus-visible{background:color-mix(in srgb,var(--ink) 8%,transparent)}.app.empty #panel,.app.nosel .brand,.app.moving .dock,.app.moving .pull,.app.nosel .dock,.app.nosel .pull,.app.nosel #mtools,.app.nosel #views,.app.nosel #dicebox{display:none!important}
+.vmenu button{border:0;background:none;text-align:left;font-size:14px;font-weight:500;padding:9px 12px;border-radius:9px;color:var(--ink)}.vmenu button:hover,.vmenu button:focus-visible{background:color-mix(in srgb,var(--ink) 8%,transparent)}.app.empty #panel{display:none!important}
+/* the selected model's controls fade and drift into place, and fade out again when it is deselected */
+.brand,.dock,.pull,#mmove,#views,#dicebox{transition:opacity .35s ease,translate .5s cubic-bezier(.32,.72,0,1),display .35s allow-discrete}
+.app.nosel .brand,.app.moving .dock,.app.moving .pull,.app.nosel .dock,.app.nosel .pull,.app.nosel #mmove,.app.nosel #views,.app.nosel #dicebox{display:none!important;opacity:0;pointer-events:none!important}
+.app:is(.nosel,.moving) :is(.dock,.pull){translate:0 14px}.app.nosel :is(.brand,#mmove,#views,#dicebox){translate:0 -8px}
+@starting-style{.brand,.dock,.pull,#mmove,#views,#dicebox{opacity:0}.dock,.pull{translate:0 14px}.brand,#mmove,#views,#dicebox{translate:0 -8px}}
 .glass{background:linear-gradient(160deg,var(--sheen),transparent 55%),var(--glass);-webkit-backdrop-filter:saturate(190%) blur(26px);backdrop-filter:saturate(190%) blur(26px);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--rim2),0 1px 2px rgba(0,0,0,.06),0 12px 32px light-dark(rgba(0,0,0,.12),rgba(0,0,0,.4))}
 .glass .glass{box-shadow:inset 0 1px 0 var(--rim)}
 .top{position:absolute;top:16px;left:20px;right:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
@@ -86,7 +92,7 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 .seg button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .seg button[aria-selected=true]{background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.16));box-shadow:inset 0 1px 0 var(--rim),0 1px 3px rgba(0,0,0,.12)}
 .pill{display:inline-flex;align-items:center;gap:8px;border-radius:12px;min-height:44px;padding:0 14px;font-size:14px;font-weight:500}
-.pill[aria-expanded=true],#scn.has{background:var(--blue);color:#fff;border-color:transparent}
+.pill[aria-expanded=true],#scn.has,#mmove[aria-pressed=true]{background:var(--blue);color:#fff;border-color:transparent}
 .pill svg{width:18px;height:18px}
 a.pill{text-decoration:none;color:inherit}a.pill[hidden]{display:none}
 .pop{position:absolute;top:72px;right:16px;width:min(330px,calc(100% - 32px));border-radius:18px;padding:4px 0;z-index:5}
@@ -219,7 +225,7 @@ h3 span{color:var(--soft);font-weight:500}
 @media(max-width:420px){.pill span{display:none}.pill{padding:0 12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<main class="app">
+<main class="app nosel">
 <div class="view">
 <section class="stage" id="stage" aria-label="3D model">
   <canvas id="c"></canvas>
@@ -227,7 +233,7 @@ h3 span{color:var(--soft);font-weight:500}
   <div class="top">
     <div class="brand"><h1 id="mtitle">Build guide</h1><p id="msub"></p></div>
     <div class="tools">
-            <div class="seg glass" id="mtools" aria-label="Move this model"><button id="mmove" data-a="move" aria-pressed="false">Move</button><button id="mturn" data-a="turn" title="Turn 90°" aria-label="Turn 90 degrees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4.5h-4.5"/></svg></button></div><div class="vdrop" id="views"><button class="pill glass" id="vbtn" title="Camera views" aria-label="Camera views" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><div class="vmenu glass" role="menu"><button role="menuitem" data-v="hero">Main</button><button role="menuitem" data-v="top">Top</button><button role="menuitem" data-v="rear">Rear</button><button role="menuitem" data-v="under">Under</button></div></div><button class="pill glass" id="scn" title="Models on this canvas" aria-label="Models on this canvas" aria-expanded="false" aria-controls="spop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></button><button class="pill glass" id="vid" title="Make a video" aria-label="Make a video" aria-expanded="false" aria-controls="vpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/></svg></button><button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
+            <button class="pill glass" id="mmove" title="Move" aria-label="Move this model" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button><div class="vdrop" id="views"><button class="pill glass" id="vbtn" title="Camera views" aria-label="Camera views" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><div class="vmenu glass" role="menu"><button role="menuitem" data-v="hero">Main</button><button role="menuitem" data-v="top">Top</button><button role="menuitem" data-v="rear">Rear</button><button role="menuitem" data-v="under">Under</button></div></div><button class="pill glass" id="scn" title="Models on this canvas" aria-label="Models on this canvas" aria-expanded="false" aria-controls="spop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></button><button class="pill glass" id="vid" title="Make a video" aria-label="Make a video" aria-expanded="false" aria-controls="vpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"/><path d="m16 10.5 5-3v9l-5-3z"/></svg></button><button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
     </div>
   </div>
   <div class="pop glass" id="pop" hidden role="group" aria-label="Display settings">
@@ -240,6 +246,7 @@ h3 span{color:var(--soft);font-weight:500}
     <div class="keys">Hide all controls<kbd id="kbd">⌘ \</kbd></div>
   </div>
   <div id="dicebox"><canvas id="dice" aria-label="Orientation cube. Drag it to turn the model, or click a face to look from that side." role="img"></canvas><span id="facing">Front</span></div>
+  <button class="glass" id="mturn" title="Turn 90°" aria-label="Turn 90 degrees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4.5h-4.5"/></svg></button>
   <div class="pick glass" id="pick" hidden role="status"></div>
   <div class="hint glass" id="hint" aria-live="polite"></div>
   <div class="walk glass" id="walk" hidden role="group" aria-label="Character view"><span class="keys2"><kbd>↑</kbd><kbd>↓</kbd> walk <i class="dot">·</i> <kbd>←</kbd><kbd>→</kbd> turn <i class="dot">·</i> <span class="extra"><kbd>Shift</kbd> run <i class="dot">·</i> <kbd>Space</kbd> jump <i class="dot">·</i> </span>drag to look</span><button id="leave">Leave <kbd>Esc</kbd></button></div>
@@ -355,7 +362,13 @@ const main=async()=>{
   // and carries whatever attaches to it. Parts on side studs slide sideways in line with those studs.
   const GAP=34;P.forEach(p=>{const d=new V(...DIR[p.d]);let q=null;for(const j of p.u||[])if(!q||P[j].O.dot(d)>q.O.dot(d))q=P[j];
     p.O=p.u?q?q.O.clone().addScaledVector(d,GAP):new V():new V(0,(p.mid.y-mid.y)*2.6,0)});      // older model.json without attachments: spread by height
-  const burst=(p,k)=>CG(p)>NGf(p)||ST(p)===CG(p)-1?p.O.clone().multiplyScalar(k??bm(p)):new V();      // pull apart moves only this step's parts; the finished build pulls everything
+  // S: the same for one step on its own. Only that step's parts move, so they back straight out from what they attach to, and a part sitting on another new part goes a layer further
+  P.forEach(p=>{const d=new V(...DIR[p.d]);let q=null;for(const j of p.u||[])if(P[j].s===p.s&&(!q||P[j].S.dot(d)>q.S.dot(d)))q=P[j];
+    p.S=q?q.S.clone().addScaledVector(d,GAP):p.u&&!p.u.length?new V():d.multiplyScalar(GAP*1.5)});
+  // the ways in (dir) and pull-apart offsets (O, S) are the model's own directions, so they turn with it: here for a model saved turned, and in bake() when it is turned
+  const swing=(p,R)=>{p.O.applyMatrix3(R);p.S.applyMatrix3(R);p.dir.applyMatrix3(R)};
+  (meta.groups||[]).forEach((G,g)=>{if(!G.yaw)return;const R=new THREE.Matrix3().setFromMatrix4(new THREE.Matrix4().makeRotationY(G.yaw*Math.PI/180));for(const p of P)if((p.g||0)===g)swing(p,R)});
+  const burst=(p,k)=>{const all=CG(p)>NGf(p);return all||ST(p)===CG(p)-1?(all?p.O:p.S).clone().multiplyScalar(k??bm(p)):new V()};      // pull apart moves only this step's parts; the finished build pulls everything
   const wbox=p=>p.box.clone().translate(burst(p)).applyMatrix4(root.matrixWorld);
   const camDir=()=>{const v=cam.position.clone().sub(ctl.target);return v.lengthSq()>1e-6&&isFinite(v.x)?v.normalize():new V(...VIEW.hero).normalize()};
   const docked=()=>getComputedStyle(document.querySelector('.dock')).position==='absolute';
@@ -370,7 +383,7 @@ const main=async()=>{
   grid.renderOrder=-2;scene.add(grid);
   // an open world: the grid follows what the camera looks at and fades out far past it, so it never seems to end. Models and the figure can go WORLD units from the middle.
   const WORLD=Math.max(FR*30,30000);
-  const stretch=()=>{BH.material.color.setHex(isDark()?0xffc400:0xb45309);const t=ctl.target,R=Math.max(FR*2,cam.position.distanceTo(t)*3.5),u=grid.material.uniforms;grid.scale.set(R/FR,1,R/FR);grid.position.x=t.x;grid.position.z=t.z;u.ctr.value.set(t.x,t.z);u.R.value=R};
+  const stretch=()=>{if(FAT.box)FAT.box.color.setHex(isDark()?0xffffff:0);const t=ctl.target,R=Math.max(FR*2,cam.position.distanceTo(t)*3.5),u=grid.material.uniforms;grid.scale.set(R/FR,1,R/FR);grid.position.x=t.x;grid.position.z=t.z;u.ctr.value.set(t.x,t.z);u.R.value=R};
   const sc=document.createElement('canvas');sc.width=sc.height=128;{const x=sc.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.55,'rgba(0,0,0,.45)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128)}
   // one soft shadow on the floor under each model on the canvas (see shade(), which places them)
   const shadow=new THREE.Group(),SHG=new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2);shadow.material=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false,color:0});scene.add(shadow);
@@ -431,10 +444,15 @@ const main=async()=>{
       if(w){p.b.material=now||hot?mat(p.L.color,''):wfill(p.L.color,dim?'fade':'');p.ln.material=wline(p.L.color,dim,hot||now&&ol,0);p.lk.material=wline(p.L.color,dim,hot||now&&ol,1)}      // this step's parts get blue outlines in wireframe too
       else{p.b.material=mat(p.L.color,dim?'fade':'');p.ln.material=hot||now&&ol?(isDark()?LN.now:LN.nowL):dim?LN.fade:p.L.color==0?LN.dark:LN.lite}
       if((now||hot&&sel.size<=150)&&!p.fat){p.fat=new THREE.LineSegments2(fatG(p.L.part),FAT.d);p.fat.matrixAutoUpdate=false;p.fat.matrix.copy(p.ln.matrix);p.fat.renderOrder=4;p.h.add(p.fat)}
-      if(p.fat){p.fat.visible=now&&ol||hot&&sel.size<=150;p.fat.material=isDark()?FAT.d:FAT.l}});draw();if(window.__fig)__fig()};
+      if(p.fat){p.fat.visible=now&&ol||hot&&sel.size<=150;p.fat.material=isDark()?FAT.d:FAT.l}
+      p.lm=p.ln.material;p.lkm=p.lk.material});shine();draw();if(window.__fig)__fig()};
+  // the model under the cursor gets blue outlines, like selecting all its parts, to show it can be clicked; the selected model doesn't
+  let HOV=-1;const shine=()=>{const g=HOV===SEL?-1:HOV,w=$('wire').checked,hot=isDark()?LN.now:LN.nowL;
+    for(const p of P){const on=g>=0&&(p.g||0)===g;p.ln.material=on?w?wline(p.L.color,false,true,0):hot:p.lm;p.lk.material=on&&w?wline(p.L.color,false,true,1):p.lkm}};
+  const hover=g=>{if(g===HOV)return;HOV=g;$('c').classList.toggle('over',g>=0);shine();draw()};
   // click a model to bring up its Steps bar and Pull apart box (and show that model's own steps); click empty space to put them away
   const selectG=g=>{if(g>=0&&g!==A){A=g;NA=GN[g];cur=CUR[g];boom=BM[g];$('step').max=NA+1;$('boom').value=Math.round(boom*100);bv();const pk=picked;go(cur,false,true);picked=pk}
-    SEL=g;$('scn').classList.toggle('has',g>=0);document.querySelector('.app').classList.toggle('nosel',g<0);if(g<0)kb=null;lift();if(window.__slist)__slist()};
+    SEL=g;$('scn').classList.toggle('has',g>=0);document.querySelector('.app').classList.toggle('nosel',g<0);if(g<0)kb=null;shine();draw();lift();if(window.__slist)__slist()};
   const card=(i,q)=>{const L=D.lots[i];return`<div class="card"><b>${q}×</b><img src="${shots[i]}" alt=""><span class="n">${esc(L.name)}</span><span>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</span></div>`};
   const dims=(()=>{const z=whole.getSize(new V()),cm=v=>Math.round(v/20*.8);return`About ${Math.round(z.z/20)} studs long, ${Math.round(z.x/20)} wide and ${Math.round(z.y/8)} plates tall: ${cm(z.z)} × ${cm(z.x)} × ${Math.round(z.y/20*.8*10)/10} cm. The grid on the floor is one stud per square.`})();
   const svg=d=>`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,ICON={next:svg('M7.5 4l6 6-6 6'),again:svg('M4 10a6 6 0 1 0 1.8-4.3M4 3.5V6h2.5')};
@@ -449,13 +467,13 @@ const main=async()=>{
     paint();floor();if(first)wholeView('hero',true);if($('auto').checked&&!keep){const k=++ask;requestAnimationFrame(()=>k===ask&&follow(first))}};
   const pose=now=>{let busy=false,k=0;const s=cur-1,n=P.filter(p=>inA(p)&&ST(p)===s&&!p.del).length||1,gap=Math.min(160,1500/n);P.forEach(p=>{if(!p.h.visible)return;const o=p.h.position.copy(burst(p));
       if(inA(p)&&ST(p)===s&&t0){const u=Math.min(1,Math.max(0,(now-t0-k++*gap)/TIME)),e=(1-u)**3;if(u<1)busy=true;o.addScaledVector(p.dir,DROP*e)}});if(!busy)t0=0;return busy};
-  const lift=()=>{const p=$('pick').style;if(docked()){const a=$('stage').getBoundingClientRect(),k=$('pick').getBoundingClientRect(),t=Math.min(...['.dock','.pull'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return r.left<k.right&&r.right>k.left?r.top:a.bottom}));p.bottom=(a.bottom-t+20)+'px'}else p.bottom=''};
+  const lift=()=>{const p=$('pick').style;if(docked()&&document.querySelector('.app').classList.contains('moving'))p.bottom='20px';else if(docked()){const a=$('stage').getBoundingClientRect(),k=$('pick').getBoundingClientRect(),t=Math.min(...['.dock','.pull'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return r.left<k.right&&r.right>k.left?r.top:a.bottom}));p.bottom=(a.bottom-t+20)+'px'}else p.bottom=''};
   const size=()=>{if(rec)return;lift();const b=$('stage').getBoundingClientRect();if(!b.width||!b.height)return;gl.setSize(b.width,b.height,false);for(const m of Object.values(FAT))m.resolution.set(b.width,b.height);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();gl.render(scene,cam);draw()};      // render now: a resize clears the canvas before the next frame
   let sliding=false;const ro=new ResizeObserver(()=>{const a=cam.aspect;size();if(sliding)return;if(cur&&Math.abs(a-cam.aspect)>.15)mode==='step'?follow(true,true):wholeView('keep',true)});size();ro.observe($('stage'));
   const flyAt=now=>{if(!fly)return;const u=Math.min(1,(now-fly.t)/700),e=u*u*(3-2*u),A=fly.A,B=fly.B,m=(a,b)=>a+(b-a)*e;ctl.target.lerpVectors(fly.f,fly.c,e);cam.position.setFromSpherical(new THREE.Spherical(m(A.radius,B.radius),m(A.phi,B.phi),m(A.theta,B.theta))).add(ctl.target);ctl.update();if(u===1)fly=null;dirty=true};
   const tick=now=>{requestAnimationFrame(tick);if(rec)return;
     flyAt(now);if(pov&&povTick(now))dirty=true;
-    if(dirty||t0){dirty=false;stretch();if(pose(now))dirty=true;cam.updateMatrixWorld();const up=cam.position.y>grid.position.y+2;grid.visible=up;shadow.visible=up&&!$('wire').checked;gl.render(scene,cam);bearings()}};
+    if(dirty||t0){dirty=false;stretch();gizmo();if(pose(now))dirty=true;cam.updateMatrixWorld();const up=cam.position.y>grid.position.y+2;grid.visible=up;shadow.visible=up&&!$('wire').checked;gl.render(scene,cam);bearings()}};
   ctl.addEventListener('change',draw);ctl.addEventListener('start',()=>{fly=null});ctl.minDistance=120;ctl.maxDistance=Math.max(3500,diag*3);cam.far=Math.max(9000,diag*8,ctl.maxDistance*5);cam.updateProjectionMatrix();
 
   // controls
@@ -493,9 +511,16 @@ const main=async()=>{
   const tab=a=>{for(const n of[1,2]){$('t'+n).setAttribute('aria-selected',n===a);$('p'+n).hidden=n!==a}};$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
   let dn=null;$('c').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});$('c').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(!pov&&figHit()){enter();return}
     let hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!faded(p)).map(p=>p.b))[0];const hg=hit?(P[hit.object.userData.i].g||0):-1;sel.clear();
-    if(hit&&hg!==SEL){selectG(hg);hit=null}else if(!hit&&moveG<0)selectG(-1);      // while moving a model, an empty click leaves it selected so Move and Turn stay on screen      // the first click picks the model; once it is selected, clicking a part picks the part
+    if(hit&&hg!==SEL){if(moveG>=0){pick(hg);paint();return}selectG(hg);hit=null}else if(!hit&&moveG<0)selectG(-1);      // while moving a model, an empty click leaves it selected so Move and Turn stay on screen      // the first click picks the model; once it is selected, clicking a part picks the part
     picked=hit?hit.object.userData.i:-1;
     if(hit){const p=P[picked];$('pick').innerHTML=`<b>${esc(p.L.name)}</b>${esc(D.colors[p.L.color].name)}, part ${esc(p.L.bl)}. Added in step ${p.ls+1}.`}$('pick').hidden=!hit;lift();paint()});
+  let hv=null;const unhover=()=>{hv=null;hover(-1)};
+  $('c').addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(e.buttons||pov||rec)return unhover();
+    if(!hv)requestAnimationFrame(()=>{const e=hv;hv=null;if(!e||pov||rec)return;const b=$('c').getBoundingClientRect();      // at most one look per frame
+      rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(figHit())return hover(-1);
+      const hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!faded(p)).map(p=>p.b))[0];hover(hit?P[hit.object.userData.i].g||0:-1)});
+    hv=e});
+  $('c').addEventListener('pointerleave',unhover);      // a press keeps the outline until the click selects the model or a drag starts
   const gone=()=>P.reduce((n,p)=>n+(p.del?1:0),0),left=()=>{const q=D.lots.map(()=>0);for(const p of P)if(!p.del)q[p.l]++;return q};
   const tally=()=>{const q=left(),n=Math.max(1,P.length-gone()),g=D.lots.reduce((a,L,i)=>a+(prog.got[L.part+'-'+L.color]?q[i]:0),0);$('tally').textContent=`${g} of ${n} found`;$('tallyp').textContent=Math.round(g/n*100)+'%';$('tallyf').style.width=g/n*100+'%'};
   const lotsUI=()=>{const q=left();$('lotsn').innerHTML=`${P.length-gone()}<span>pieces in ${q.filter(Boolean).length} kinds</span>`;
@@ -544,15 +569,17 @@ const main=async()=>{
   $('lots').onchange=e=>{prog.got[e.target.dataset.k]=e.target.checked;save();tally()};tally();
 
   // ---- scenes: several models on one canvas. Each model is a group (meta.groups). Press Move, then drag a model to slide it along the floor,
-  // [ and ] turn it (Shift: a quarter turn), and it settles onto whatever is under it. Positions are saved to the scene on the server.
+  // and it settles onto whatever is under it. Positions are saved to the scene on the server.
   const GR=(meta.groups||[]).map(g=>({...g})),SID=meta.scene||'',gp=g=>P.filter(p=>(p.g||0)===g);
   if(!GR.length&&P.length){const b=new THREE.Box3();P.forEach(p=>b.union(p.box));GR.push({title:meta.title||MK,x:0,y:0,z:0,yaw:0,c:[(b.min.x+b.max.x)/2,(b.min.z+b.max.z)/2]})}      // a lone model is a one-model canvas, so it can be moved and turned like the rest
-  let moveG=-1;const BH=new THREE.Box3Helper(new THREE.Box3(),0xffc400);BH.visible=false;scene.add(BH);
+  let moveG=-1;FAT.box=new THREE.LineMaterial({linewidth:2});FAT.box.resolution.copy(FAT.d.resolution);
+  const BH=new THREE.LineSegments2(new THREE.LineSegmentsGeometry().setPositions([...new THREE.EdgesGeometry(new THREE.BoxGeometry(2,2,2)).attributes.position.array]),FAT.box);BH.box=new THREE.Box3();BH.frustumCulled=false;BH.visible=false;scene.add(BH);
+  BH.updateMatrixWorld=function(f){if(!this.box.isEmpty()){this.box.getCenter(this.position);this.box.getSize(this.scale).multiplyScalar(.5)}THREE.Object3D.prototype.updateMatrixWorld.call(this,f)};      // fits itself to its box, like Box3Helper (whose lines are always 1px)
   const gbox=g=>gp(g).filter(p=>!p.del).reduce((a,p)=>a.union(wbox(p)),new THREE.Box3());
   const SH=[],shade=()=>{GR.forEach((_,g)=>{const b=gbox(g);if(b.isEmpty())return;const m=SH[g]||(SH[g]=(()=>{const o=new THREE.Mesh(SHG,shadow.material);o.renderOrder=-1;shadow.add(o);return o})()),c=b.getCenter(new V()),z=b.getSize(new V());m.position.set(c.x,0,c.z);m.scale.set(z.x*1.15,1,z.z*1.1)})};
   shade();
-  const mark=()=>{document.querySelector('.app').classList.toggle('moving',moveG>=0);$('mmove').setAttribute('aria-pressed',moveG>=0&&moveG===SEL);shade();BH.visible=moveG>=0;if(BH.visible){BH.box.copy(gbox(moveG));BH.updateMatrixWorld(true)}draw()};
-  const bake=(g,D4)=>{for(const p of gp(g)){const m=p.m,M=new THREE.Matrix4().set(m[3],m[4],m[5],m[0],m[6],m[7],m[8],m[1],m[9],m[10],m[11],m[2],0,0,0,1).premultiply(D4),e=M.elements;
+  const mark=()=>{document.querySelector('.app').classList.toggle('moving',moveG>=0);$('mmove').setAttribute('aria-pressed',moveG>=0&&moveG===SEL);shade();BH.visible=moveG>=0;if(BH.visible){MB=gbox(moveG);BH.box.copy(MB);BH.updateMatrixWorld(true);const G=GR[moveG],x=G.c[0]+G.x,z=G.c[1]+G.z;RR=gp(moveG).reduce((a,p)=>p.del?a:Math.max(a,Math.hypot(p.mid.x-x,p.mid.z-z)),0)+30}draw()};
+  const bake=(g,D4)=>{const R=new THREE.Matrix3().setFromMatrix4(D4);for(const p of gp(g)){swing(p,R);const m=p.m,M=new THREE.Matrix4().set(m[3],m[4],m[5],m[0],m[6],m[7],m[8],m[1],m[9],m[10],m[11],m[2],0,0,0,1).premultiply(D4),e=M.elements;
       p.m=[e[12],e[13],e[14],e[0],e[4],e[8],e[1],e[5],e[9],e[2],e[6],e[10]];for(const o of[p.b,p.ln,p.lk,p.sk,p.fat])o&&o.matrix.copy(M);
       const G=geo[p.L.part],A=G.g.attributes.position,st=Math.max(1,Math.floor(A.count/PTS));p.box=G.g.boundingBox.clone().applyMatrix4(M);p.mid=p.box.getCenter(new V());p.pts=[];for(let j=0;j<A.count;j+=st)p.pts.push(new V().fromBufferAttribute(A,j).applyMatrix4(M))}
     figBoxes=null;floor();draw()};
@@ -566,32 +593,79 @@ const main=async()=>{
     let dy=null;for(const[k,t]of top){const d=t-gb.get(k);if(dy===null||d<dy)dy=d}
     if(dy===null)dy=lowest(rest)-lowest(mine);if(Math.abs(dy)<.5||Math.abs(dy)>800)return;bake(g,new THREE.Matrix4().makeTranslation(0,dy,0));GR[g].y=(GR[g].y||0)+dy};
   const saveLayout=()=>{if(SID)fetch(`/api/scene/${SID}/layout`,{method:'POST',body:JSON.stringify({models:GR.map(g=>({x:g.x,y:g.y,z:g.z,yaw:g.yaw}))})}).catch(()=>{})};
-  const turn=deg=>{if(moveG<0)return;const g=GR[moveG],cx=g.c[0]+g.x,cz=g.c[1]+g.z,T=THREE.Matrix4;
+  const turn=deg=>{if(moveG<0)return;commit();const g=GR[moveG],cx=g.c[0]+g.x,cz=g.c[1]+g.z,T=THREE.Matrix4;
     bake(moveG,new T().makeTranslation(cx,0,cz).multiply(new T().makeRotationY(deg*Math.PI/180)).multiply(new T().makeTranslation(-cx,0,-cz)));g.yaw=((g.yaw+deg)%360+360)%360;settle(moveG);saveLayout();mark()};
   const room=g=>{const mine=gp(g).filter(p=>!p.del);if(!mine.length)return 0;if(GL===null)GL=baseY();return -GL-lowest(mine)};      // how far down (in floor units) a model can go before it would sink below the ground
-  const lim=(g,dy)=>dy>0?Math.min(dy,Math.max(0,room(g))):dy;
-  const liftG=(g,dy)=>{dy=lim(g,dy);if(Math.abs(dy)<.5)return;bake(g,new THREE.Matrix4().makeTranslation(0,dy,0));GR[g].y=(GR[g].y||0)+dy;GR[g].free=true;saveLayout();mark()};      // lifted by hand: it stays where you put it instead of settling back down
+  // ---- Move works like the move tool in a CAD program. Drag the model to slide it along the floor; drag the arrow (or hold Shift and drag
+  // anywhere) to lift it; drag the ring (or hold Command and drag anywhere) to turn it. The camera only gets a drag that starts off the model
+  // with no key held, and a drag stays what it was when it began: the camera never takes over a move, nor a move the camera.
+  // T is the change being made right now: shown by moving the model's group, then baked into its parts by commit().
+  let T=null,MB=new THREE.Box3(),RR=100;
+  const begin=g=>{if(T&&T.g===g)return T;commit();const G=GR[g];return T={g,dx:0,dy:0,dz:0,a:0,cx:G.c[0]+G.x,cz:G.c[1]+G.z,b0:gbox(g),room:Math.max(0,room(g)),yaw:G.yaw||0,t:0}};
+  const showT=()=>{const{g,dx,dy,dz,a,cx,cz,b0}=T,w=GW[g],r=a*Math.PI/180,c=Math.cos(r),s=Math.sin(r);w.rotation.y=r;w.position.set(dx+cx-(cx*c+cz*s),dy,dz+cz-(-cx*s+cz*c));w.updateMatrixWorld(true);
+    const off=new V(dx,-dy,-dz);BH.visible=!a;BH.box.copy(b0).translate(off);BH.updateMatrixWorld(true);if(SH[g]){const m=b0.getCenter(new V());SH[g].position.set(m.x+off.x,0,m.z+off.z)}draw()};
+  const commit=undo=>{if(!T)return;clearTimeout(T.t);const{g,dx,dy,dz,a,cx,cz}=T,w=GW[g],G=GR[g];T=null;w.rotation.y=0;w.position.set(0,0,0);w.updateMatrixWorld(true);
+    if(!undo&&(dx||dy||dz||a)){const M=new THREE.Matrix4();bake(g,new M.constructor().makeTranslation(cx+dx,dy,cz+dz).multiply(M.makeRotationY(a*Math.PI/180)).multiply(new M.constructor().makeTranslation(-cx,0,-cz)));
+      G.x+=dx;G.y=(G.y||0)+dy;G.z+=dz;G.yaw=(((G.yaw||0)+a)%360+360)%360;if(dy)G.free=true;settle(g);saveLayout()}      // lifted by hand: it stays where you put it instead of settling back down
+    mark()};
+  const liftTo=y=>{T.dy=Math.min(T.room,Math.round(y/8)*8)};      // whole plates, and never below the ground
+  const slideTo=(x,z)=>{const c=T.b0.getCenter(new V()),o=new V(c.x+x-C0.x,0,c.z-z-C0.z);if(o.length()>WORLD)o.setLength(WORLD);T.dx=C0.x+o.x-c.x;T.dz=-(C0.z+o.z-c.z)};      // stay over the floor: dragging toward the horizon can't send it out of reach
+  const turnTo=a=>{const y=T.yaw+a,q=Math.round(y/15)*15;T.a=Math.abs(y-q)<=3?q-T.yaw:Math.round(a)};      // catches on every 15 degrees
+
+  // the handles: a ring around the model and an arrow above it, drawn over everything so they are never hidden inside the build
+  const GZ=new THREE.Group(),BLUE=0x1a8cff,gm=new THREE.MeshBasicMaterial({transparent:true,depthTest:false,depthWrite:false}),ringPts=[...Array(97)].map((_,i)=>new V(Math.sin(i/96*2*Math.PI),0,Math.cos(i/96*2*Math.PI)));
+  FAT.ring=new THREE.LineMaterial({linewidth:2.5,transparent:true,depthTest:false,depthWrite:false});FAT.ring.resolution.copy(FAT.d.resolution);
+  const ring=new THREE.LineSegments2(new THREE.LineSegmentsGeometry().setPositions(ringPts.slice(1).flatMap((p,i)=>[...ringPts[i].toArray(),...p.toArray()])),FAT.ring),arrow=new THREE.Group();
+  {const add=(g,y,flip)=>{const m=new THREE.Mesh(g,gm);m.position.y=y;if(flip)m.rotation.x=Math.PI;m.renderOrder=21;arrow.add(m)};add(new THREE.CylinderGeometry(2.5,2.5,36,16),32);add(new THREE.ConeGeometry(9,18,24),59);add(new THREE.ConeGeometry(9,18,24),9,true)}      // sizes in screen pixels
+  ring.renderOrder=20;ring.frustumCulled=false;GZ.add(ring,arrow);GZ.visible=false;scene.add(GZ);
+  let hotZ='';const tint=()=>{for(const[m,k]of[[gm,'lift'],[FAT.ring,'turn']])m.color.setHex(BLUE).convertSRGBToLinear().lerp(new THREE.Color(isDark()?0xffffff:0),hotZ===k?.4:0)};
+  const gizmo=()=>{GZ.visible=moveG>=0;if(!GZ.visible)return;const G=GR[moveG],t=T&&T.g===moveG?T:{dx:0,dy:0,dz:0},x=G.c[0]+G.x+t.dx,z=-(G.c[1]+G.z+t.dz);tint();cam.updateMatrixWorld();
+    ring.position.set(x,MB.min.y-t.dy+2,z);ring.scale.set(RR,1,RR);ring.updateMatrixWorld(true);
+    const H=$('stage').clientHeight||1,at=y=>{arrow.position.set(x,y,z);const s=2*cam.position.distanceTo(arrow.position)*Math.tan(cam.fov*Math.PI/360)/H;arrow.scale.setScalar(s);arrow.position.y+=10*s;return new V(x,arrow.position.y+68*s,z).project(cam)};
+    if(Math.abs(at(MB.max.y-t.dy).y)>.8)at((MB.max.y+MB.min.y)/2-t.dy);arrow.updateMatrixWorld(true);
+    const W=$('stage').clientWidth||1,v=new V().setFromMatrixColumn(cam.matrixWorld,0).setY(0).normalize().multiplyScalar(RR).add(ring.position).project(cam),keep=(n,a,b)=>Math.max(a,Math.min(b,n));      // the quarter-turn button rides the ring's right side, and stays in reach when that is off screen
+    $('mturn').style.transform=`translate(${keep((v.x+1)/2*W,36,W-36)}px,${keep((1-v.y)/2*H,170,H-46)}px)`};      // when the model's top is off screen the arrow sits at its middle
+  const zone=e=>{if(!GZ.visible)return'';const b=$('c').getBoundingClientRect(),q=v=>{v.project(cam);return v.z>1?null:[(v.x+1)/2*b.width+b.left,(1-v.y)/2*b.height+b.top]},
+      near=(pts,r)=>pts.some((p,i)=>{const o=pts[i-1];if(!i||!p||!o)return false;const ux=p[0]-o[0],uy=p[1]-o[1],k=Math.max(0,Math.min(1,((e.clientX-o[0])*ux+(e.clientY-o[1])*uy)/(ux*ux+uy*uy||1)));return Math.hypot(e.clientX-o[0]-k*ux,e.clientY-o[1]-k*uy)<=r});
+    return near([0,68].map(y=>q(new V(0,y,0).applyMatrix4(arrow.matrixWorld))),13)?'lift':near(ringPts.map(p=>q(p.clone().applyMatrix4(ring.matrixWorld))),9)?'turn':''};
+  const aim=(x,y)=>{const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((x-b.left)/b.width*2-1,1-(y-b.top)/b.height*2),cam);return rc.ray};
+  // where the pointer is on the model being moved; looking a few pixels around too, so a gap between parts still counts as the model
+  const onIt=e=>{const os=P.filter(p=>p.h.visible&&!p.del).map(p=>p.b);for(const[x,y]of[[0,0],[-7,0],[7,0],[0,-7],[0,7]]){aim(e.clientX+x,e.clientY+y);const h=rc.intersectObjects(os)[0];if(h&&(P[h.object.userData.i].g||0)===moveG)return h.point}return null};
+  const keyMode=e=>e.metaKey||e.ctrlKey?'turn':e.shiftKey?'lift':'',FAST={lift:2,turn:3,move:1},speed=(m,e)=>e.shiftKey?FAST[m]:1;      // how many times faster Shift lifts and turns, on the handles too
+  const cursorAs=m=>{$('c').dataset.mv=m};
+
   const hint2=h=>{$('pick').innerHTML=h;$('pick').hidden=false;lift()};
   const mvNote=()=>hint2(`<b>Moving ${esc(GR[moveG].title)}</b>Drag it along the floor. <kbd>Esc</kbd> when you're done.`);
-  const pick=g=>{if(g>=0)selectG(g);moveG=g;if(g>=0)mvNote();else $('pick').hidden=true;mark();slist()};
+  const pick=g=>{commit();if(g>=0)selectG(g);moveG=g;hotZ='';cursorAs('');mark();if(g>=0)mvNote();else $('pick').hidden=true;slist()};
+  let drag=null;
   $('stage').addEventListener('pointerdown',e=>{if(moveG<0||e.button!==0||pov||rec||e.target!==$('c'))return;
-    const b=$('c').getBoundingClientRect(),ray=ev=>{rc.setFromCamera(new THREE.Vector2((ev.clientX-b.left)/b.width*2-1,1-(ev.clientY-b.top)/b.height*2),cam);return rc.ray},
-      hit=(ray(e),rc.intersectObjects(P.filter(p=>p.h.visible&&!p.del).map(p=>p.b))[0]);if(!hit)return;      // empty space still turns the camera
-    const g=P[hit.object.userData.i].g||0;if(g!==moveG)pick(g);e.preventDefault();e.stopPropagation();dn=null;
-    const pl=new THREE.Plane(new V(0,1,0),-hit.point.y),p0=ray(e).intersectPlane(pl,new V()),w=GW[g],b0=gbox(g);if(!p0)return;let d=null,amt=0;
-    const mode=e.shiftKey?'lift':(e.metaKey||e.ctrlKey)?'turn':'move',x0=e.clientX,y0=e.clientY,G=GR[g],cx=G.c[0]+G.x,cz=G.c[1]+G.z,ppx=2*cam.position.distanceTo(b0.getCenter(new V()))*Math.tan(cam.fov*Math.PI/360)/b.height;      // ppx: floor units under one pixel of screen
-    const move=ev=>{if(mode==='turn'){amt=-Math.round((ev.clientX-x0)*.4);const a=amt*Math.PI/180,c=Math.cos(a),sn=Math.sin(a);w.rotation.y=a;w.position.set(cx-(cx*c+cz*sn),0,cz-(-cx*sn+cz*c));BH.visible=false;w.updateMatrixWorld(true);draw();return}
-      if(mode==='lift'){amt=lim(g,Math.round((ev.clientY-y0)*ppx/8)*8);w.position.set(0,amt,0);BH.box.copy(b0).translate(new V(0,-amt,0));BH.updateMatrixWorld(true);draw();return}
-      const p1=ray(ev).intersectPlane(pl,new V());if(!p1)return;d=p1.sub(p0);{const c0=b0.getCenter(new V()),o=c0.clone().add(new V(d.x,0,d.z)).sub(C0).setY(0),R=WORLD;if(o.length()>R){o.setLength(R);d.x=C0.x+o.x-c0.x;d.z=C0.z+o.z-c0.z}}      // keep the model over the floor: dragging toward the horizon can't send it out of reach
-      w.position.set(d.x,0,-d.z);if(SH[g]){const c0=b0.getCenter(new V());SH[g].position.set(c0.x+d.x,0,c0.z+d.z)}BH.box.copy(b0).translate(new V(d.x,0,d.z));BH.updateMatrixWorld(true);draw()},
-      up=()=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);if(mode==='turn'){w.rotation.y=0;w.position.set(0,0,0);if(amt)turn(amt);else mark();return}
-        if(mode==='lift'){w.position.set(0,0,0);liftG(g,amt);return}
-        if(!d)return;
-        const dx=w.position.x,dz=w.position.z;w.position.set(0,0,0);bake(g,new THREE.Matrix4().makeTranslation(dx,0,dz));GR[g].x+=dx;GR[g].z+=dz;settle(g);saveLayout();mark()};
-    addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
-  addEventListener('keydown',e=>{if(moveG<0||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,textarea'))return;
-    if(e.shiftKey&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();liftG(moveG,e.key==='ArrowUp'?-8:8);return}      // one plate up or down
-    if(e.key==='Escape'){pick(-1)}else if(e.code==='BracketLeft'||e.code==='BracketRight'){e.preventDefault();turn((e.code==='BracketLeft'?-1:1)*(e.shiftKey?90:15))}});
+    const lock=zone(e),first=lock||keyMode(e),pt=first?null:onIt(e);if(!first&&!pt)return;      // off the model with no key held: the camera turns
+    e.preventDefault();e.stopPropagation();dn=null;fly=null;commit();begin(moveG);
+    const H=$('c').getBoundingClientRect().height,mid0=T.b0.getCenter(new V()),ppx=2*cam.position.distanceTo(mid0)*Math.tan(cam.fov*Math.PI/360)/H,floorAt=(ev,y)=>aim(ev.clientX,ev.clientY).intersectPlane(new THREE.Plane(new V(0,1,0),-y),new V());
+    let mode='',sp=1,from=null;const py=pt?pt.y:mid0.y;
+    // pressing or letting go of a key part way through carries on from where the model is now
+    const angle=ev=>{const p=floorAt(ev,ring.position.y);return p&&Math.atan2(p.x-ring.position.x,p.z-ring.position.z)*180/Math.PI};
+    const anchor=(m,ev)=>{mode=m;sp=speed(m,ev);from={x:ev.clientX,y:ev.clientY,dx:T.dx,dy:T.dy,dz:T.dz,a:T.a,p:m==='move'?floorAt(ev,py-T.dy):null,last:lock==='turn'?angle(ev):null,sum:0};hotZ=m==='move'?'':m;cursorAs(m);draw()};
+    const move=ev=>{const m=lock||keyMode(ev)||'move';if(m!==mode||speed(m,ev)!==sp)return anchor(m,ev);
+      if(m==='lift')liftTo(from.dy+(ev.clientY-from.y)*ppx*sp);
+      else if(m==='turn'){if(lock){const n=angle(ev);if(n===null)return;if(from.last!==null)from.sum+=((n-from.last+540)%360)-180;from.last=n;turnTo(from.a-from.sum*sp)}else turnTo(from.a-(ev.clientX-from.x)*.4*sp)}
+      else{const p=floorAt(ev,py-T.dy);if(!p)return;if(!from.p){from.p=p;return}slideTo(from.dx+p.x-from.p.x,from.dz-(p.z-from.p.z))}
+      showT()};
+    const end=undo=>{removeEventListener('pointermove',move);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);drag=null;hotZ='';commit(undo===true)},up=()=>end();
+    drag={cancel:()=>end(true)};anchor(first||'move',e);addEventListener('pointermove',move);addEventListener('pointerup',up);addEventListener('pointercancel',up)},true);
+  // the cursor and the lit handle say what a press would do
+  let mz=null;const peek=e=>{if(moveG<0||drag||pov||rec)return;const z=zone(e),m=z||keyMode(e)||(onIt(e)?'move':'');cursorAs(m);const h=m==='move'?'':m;if(h!==hotZ){hotZ=h;draw()}};
+  $('c').addEventListener('pointermove',e=>{if(moveG<0||drag||e.buttons||e.pointerType==='touch')return;if(!mz)requestAnimationFrame(()=>{const q=mz;mz=null;peek(q)});mz=e;peek.at=e});
+  for(const k of['keydown','keyup'])addEventListener(k,e=>{if(moveG>=0&&peek.at&&['Shift','Meta','Control'].includes(e.key))peek({clientX:peek.at.clientX,clientY:peek.at.clientY,shiftKey:e.shiftKey,metaKey:e.metaKey,ctrlKey:e.ctrlKey})});
+  // the same three moves from the keyboard: arrows slide a stud at a time (as seen on screen), Shift+↑ ↓ lift a plate, Command+← → turn 15 degrees; [ ] turn too
+  addEventListener('keydown',e=>{if(moveG<0||pov||rec||e.altKey||e.target.matches('input,textarea'))return;
+    if(e.key==='Escape'){e.preventDefault();drag?drag.cancel():pick(-1);return}
+    if(e.key.startsWith('Arrow')){e.preventDefault();if(drag)return;const v=e.key==='ArrowUp'||e.key==='ArrowDown',k=e.key==='ArrowUp'||e.key==='ArrowRight'?1:-1,cmd=e.metaKey||e.ctrlKey;if((e.shiftKey&&!v)||(cmd&&v&&!e.shiftKey))return;
+      begin(moveG);if(e.shiftKey)liftTo(T.dy-8*k);else if(cmd)T.a-=15*k;
+      else{const f=camDir().negate().setY(0);if(Math.abs(f.x)>Math.abs(f.z))f.set(Math.sign(f.x),0,0);else f.set(0,0,Math.sign(f.z)||-1);const d=(v?f:f.clone().cross(new V(0,1,0))).multiplyScalar(20*k);slideTo(T.dx+d.x,T.dz-d.z)}
+      showT();clearTimeout(T.t);T.t=setTimeout(()=>{if(!drag)commit()},300);return}      // several taps are kept as one change
+    if(e.metaKey||e.ctrlKey||drag)return;
+    if(e.code==='BracketLeft'||e.code==='BracketRight'){e.preventDefault();turn((e.code==='BracketLeft'?-1:1)*(e.shiftKey?90:15))}});
   // the Models panel
   // go to a model: the camera frames it; in character view the figure walks over to stand in front of it
   const jump=g=>{const b=gbox(g);if(b.isEmpty())return;
@@ -628,16 +702,14 @@ const main=async()=>{
     if(SID)await post(`/api/scene/${SID}/remove`,{index:i}).catch(()=>0);
     else{const r=await post('/api/scene',{title:meta.title||'New scene',models:[]}).catch(()=>null);if(r)return location.href='/view?m='+r.id}      // a lone model is a one-model canvas: make it a saved canvas, now empty
     location.reload()};
-  // Move and turn act on the selected model and sit on the toolbar, so they are there as soon as a model is selected
-  $('mtools').onclick=async e=>{const t=e.target.closest('button'),i=SEL;if(!t||i<0)return;
-    if(t.dataset.a==='move')pick(moveG===i?-1:i);
-    else if(t.dataset.a==='turn'){const m=moveG;moveG=i;turn(90);moveG=m;mark()}
-};
+  // Move acts on the selected model, so it is on the toolbar as soon as one is selected; its quarter-turn button sits on the ring
+  $('mmove').onclick=()=>{if(SEL>=0)pick(moveG===SEL?-1:SEL)};
+  $('mturn').onclick=()=>turn(90);
 
 
   // ---- fly the camera with the arrow keys: ↑ ↓ forward and back, ← → left and right, Option+↑ ↓ up and down; hold Shift to go faster.
   // The camera and what it looks at move together, so the view direction stays put. This works anywhere on the canvas, whether or not the figure is there.
-  // (← → change steps instead once the Steps bar has been clicked; Shift+↑ ↓ lift the model that is being moved.)
+  // (← → change steps instead once the Steps bar has been clicked; With Move on they move the model, and only Option+arrows move the camera.)
   const ARR=['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'],flying=new Map();let flyT=0,flyFast=false;
   const flyVec=(k,alt)=>k==='ArrowUp'?(alt?[0,0,1]:[0,1,0]):k==='ArrowDown'?(alt?[0,0,-1]:[0,-1,0]):k==='ArrowLeft'?[-1,0,0]:[1,0,0];      // [right, forward, up]
   const flyLoop=now=>{if(!flying.size||pov||rec){flying.clear();flyT=0;return}
@@ -647,8 +719,8 @@ const main=async()=>{
       cam.position.add(o);ctl.target.add(o);ctl.update();draw()}
     requestAnimationFrame(flyLoop)};
   addEventListener('keydown',e=>{if(pov||rec||kb||e.metaKey||e.ctrlKey||!ARR.includes(e.key)||e.target.matches('input,textarea'))return;
-    if(e.shiftKey&&moveG>=0&&(e.key==='ArrowUp'||e.key==='ArrowDown'))return;
-    if(SEL>=0&&moveG<0&&!e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;      // with a model selected, ← → change its steps; Option+← → slide the camera      // that's lifting the model being moved
+    if(moveG>=0&&!e.altKey)return;      // the arrows move the model instead; Option+arrows still slide the camera
+    if(SEL>=0&&moveG<0&&!e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;      // with a model selected, ← → change its steps; Option+← → slide the camera
     e.preventDefault();flyFast=e.shiftKey;if(!flying.size){flyT=performance.now()-30;requestAnimationFrame(flyLoop)}if(!flying.has(e.key))flying.set(e.key,flyVec(e.key,e.altKey)),flyDown[e.key]=performance.now()});
   const flyDown={};
   addEventListener('keyup',e=>{const k=e.key;flyFast=e.shiftKey;if(ARR.includes(k))setTimeout(()=>flying.delete(k),Math.max(0,90-(performance.now()-(flyDown[k]||0))))});      // a quick tap still moves a little
@@ -782,7 +854,7 @@ const main=async()=>{
   for(const[sel,m]of[['.dock','steps'],['.pull','pull']])document.querySelector(sel).addEventListener('pointerdown',()=>{if(pov)ufSet(m)});
   $('walk').addEventListener('pointerdown',()=>{if(uf)ufSet(null)});
   const keys={},walkUI=on=>{$('hidehint').hidden=!on;if(!on&&uf)ufSet(null);$('walk').hidden=$('pad').hidden=!on;document.querySelector('.app').classList.toggle('pov',on)};
-  const enter=()=>{if(pov||!FIG.on)return;pop(false);vpop(false);picked=-1;$('pick').hidden=true;paint();fly=null;ctl.enabled=false;$('c').style.cursor='';
+  const enter=()=>{if(pov||!FIG.on)return;if(moveG>=0)pick(-1);pop(false);vpop(false);unhover();picked=-1;$('pick').hidden=true;paint();fly=null;ctl.enabled=false;$('c').style.cursor='';
     const yaw=openWay();
     const from={pos:cam.position.clone(),tgt:ctl.target.clone(),fov:cam.fov,near:cam.near};cam.near=1;cam.updateProjectionMatrix();
     pov={from,pos0:FIG.pos.clone(),phase:'in',t:performance.now(),dur:calm?1:2200,yaw0:FIG.yaw,yaw1:yaw,path:flight(from,yaw),last:0,bob:0};walkUI(true);$('leave').focus({preventScroll:true})};
@@ -883,7 +955,7 @@ const main=async()=>{
     $('vrec').hidden=false;$('vrv').hidden=true;$('vrd').hidden=true;$('vrx').textContent='Cancel';$('vrx').focus();ui('Making your video…','Getting ready');bar(0);
     // set the scene up for filming: every part plain, no outlines or fading, the chosen background
     const keep={cur,boom,mode:document.documentElement.dataset.mode,hl:$('hl').checked,fade:$('fade').checked,wire:$('wire').checked,pos:cam.position.clone(),tgt:ctl.target.clone(),asp:cam.aspect,fov:cam.fov};
-    rec=true;stop=false;fly=null;picked=-1;$('pick').hidden=true;if(!FO)$('hl').checked=$('fade').checked=$('wire').checked=false;document.documentElement.dataset.mode=light?'light':'dark';cur=N+1;paint();
+    if(moveG>=0)pick(-1);rec=true;stop=false;fly=null;unhover();picked=-1;$('pick').hidden=true;if(!FO)$('hl').checked=$('fade').checked=$('wire').checked=false;document.documentElement.dataset.mode=light?'light':'dark';cur=N+1;paint();
     
     let A0=Math.atan2(.4,1),EL=st.el||.42;if(!st.viewer){const v=VO.cam==='view'?camV:new V(...VIEW.hero).normalize();EL=Math.max(-1.45,Math.min(1.45,Math.asin(v.y)));A0=Math.atan2(v.x,v.z)}      // a chosen camera angle: its direction from the model
     const asp=Wd/Ht,title=meta.title||'Model',fr=FO?null:framer(asp);
