@@ -29,27 +29,26 @@ h1,h2,h3,p{margin:0}
 .app.clean{grid-template-columns:minmax(0,1fr) 0}
 .app.clean .side{opacity:0;transform:translateX(24px);visibility:hidden;pointer-events:none;transition:opacity .3s ease,transform .6s cubic-bezier(.32,.72,0,1),visibility 0s .6s}
 .top,#dicebox,.dock,.pull{transition:opacity .3s ease}
-.app.clean :is(.top,#dicebox,.dock,.pull,.pick,.pop,.walk,.pad,.hidehint){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
+.app.clean :is(.top,#dicebox,.dock,.pull,.pick,.pop,.walk,.pad){opacity:0;visibility:hidden;pointer-events:none;transition:opacity .3s ease,visibility 0s .3s}
 .hint{position:absolute;left:50%;bottom:24px;transform:translate(-50%,8px);border-radius:999px;padding:9px 16px;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
 .hint.on{opacity:1;transform:translate(-50%,0)}
-.walk{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;border-radius:999px;padding:7px 7px 7px 18px;font-size:13px;white-space:nowrap;z-index:5}
-.hidehint{position:absolute;top:20px;right:20px;z-index:5;display:flex;align-items:center;gap:4px;border-radius:999px;padding:8px 14px;font-size:13px;white-space:nowrap}
-.hidehint kbd{font:600 11px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;padding:3px 6px;border-radius:6px;background:rgba(127,127,127,.22)}
-.hidehint kbd:last-of-type{margin-right:4px}.hidehint[hidden]{display:none}@media (pointer:coarse){.hidehint{display:none}}
+.walk{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;border-radius:999px;padding:11px 18px;font-size:13px;white-space:nowrap;z-index:5}
 .walk .dot{font-style:normal;opacity:.45;margin:0 4px;font-weight:700}
-.walk kbd,.walk button kbd{font:600 11px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;padding:3px 6px;border-radius:6px;background:rgba(127,127,127,.22);margin:0 1px}
-.walk button{margin-left:8px;border:0;border-radius:999px;padding:8px 12px;font:600 13px -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;background:var(--accent,#0a84ff);color:#fff;cursor:pointer}
+.walk kbd,#leave kbd{font:600 11px/1 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;padding:3px 6px;border-radius:6px;background:rgba(127,127,127,.22);margin:0 1px}
+#leave{display:none}.app.pov #leave{display:flex}#leave>span{display:inline}
 .pad{position:absolute;right:20px;bottom:84px;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px;z-index:5;touch-action:none}
 .pad button{border:0;border-radius:14px;font-size:22px;background:rgba(30,30,32,.62);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .pad [data-k=ArrowUp]{grid-column:2}.pad [data-k=" "]{grid-column:3;grid-row:1}
-@media (pointer:fine){.pad{display:none}}@media (pointer:coarse){.walk .keys2,.walk button kbd{display:none}.walk{padding:7px}}
+@media (pointer:fine){.pad{display:none}}@media (pointer:coarse){.walk,#leave kbd{display:none}}
 .walk[hidden],.pad[hidden]{display:none}
 .app.pov .dock,.app.pov .pull{box-sizing:border-box;width:300px}.app.pov .dock{padding:10px 12px;gap:10px}.app.pov .pull{padding:10px 16px}
 @container (max-width:1290px){.app.pov .dock,.app.pov .pull{bottom:84px}}
 @container (max-width:900px){.walk .extra{display:none}}
+@container (max-width:760px){#leave .long{display:none}}
+@container (max-width:520px){.walk .hidekey{display:none}}
 @container (max-width:780px){.app.pov .dock{width:calc(100% - 40px);bottom:84px}.app.pov .pull{bottom:190px;right:20px;left:20px;width:auto}}
 @media(max-width:860px){.app.pov .dock,.app.pov .pull{display:none}}
-.app.pov #dicebox,.app.pov .tools>:not(#scn,#mmove,#shot){display:none!important}@media (pointer:fine){.app.pov .tools{margin-right:184px}}      /* Models, Move and Screenshot stay: a model can be picked and moved from character view too */
+.app.pov #dicebox,.app.pov .tools>:not(#scn,#mmove,#shot,#leave){display:none!important}      /* Models, Move and Screenshot stay: a model can be picked and moved from character view too */
 .keys{display:flex;justify-content:space-between;align-items:center;padding:10px 16px 8px;font-size:13px;color:var(--soft);border-top:1px solid var(--line)}
 @media(hover:none) and (pointer:coarse){.keys{display:none}}
 kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink)}
@@ -71,10 +70,15 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 .vdrop:hover .vmenu,.vdrop:focus-within .vmenu{display:flex}
 .vmenu button{border:0;background:none;text-align:left;font-size:14px;font-weight:500;padding:9px 12px;border-radius:9px;color:var(--ink)}.vmenu button:hover,.vmenu button:focus-visible{background:color-mix(in srgb,var(--ink) 8%,transparent)}.app.empty #panel{display:none!important}
 /* the selected model's controls fade and drift into place, and fade out again when it is deselected */
-.brand,.dock,.pull,#mmove,#pdf,#views,#dicebox{transition:opacity .35s ease,translate .5s cubic-bezier(.32,.72,0,1),display .35s allow-discrete}
+.brand,.dock,.pull,#dicebox{transition:opacity .35s ease,translate .5s cubic-bezier(.32,.72,0,1),display .35s allow-discrete}
 .app.nosel .brand,.app.moving .dock,.app.moving .pull,.app.nosel .dock,.app.nosel .pull,.app.nosel #mmove,.app.nosel #pdf,.app.nosel #views,.app.nosel #dicebox{display:none!important;opacity:0;pointer-events:none!important}
-.app:is(.nosel,.moving) :is(.dock,.pull){translate:0 14px}.app.nosel :is(.brand,#mmove,#pdf,#views,#dicebox){translate:0 -8px}
-@starting-style{.brand,.dock,.pull,#mmove,#pdf,#views,#dicebox{opacity:0}.dock,.pull{translate:0 14px}.brand,#mmove,#pdf,#views,#dicebox{translate:0 -8px}}
+.app:is(.nosel,.moving) :is(.dock,.pull){translate:0 14px}.app.nosel :is(.brand,#dicebox){translate:0 -8px}
+@starting-style{.brand,.dock,.pull,#dicebox{opacity:0}.dock,.pull{translate:0 14px}.brand,#dicebox{translate:0 -8px}}
+/* its toolbar buttons open and close their own space, so the buttons beside them slide instead of jumping. Shut, a button is its two borders wide and the margin takes those and the gap back */
+#views,#vbtn{width:44px;min-width:0}#vbtn{padding:0;justify-content:center;flex:1 1 0}#mmove svg,#pdf svg,#vbtn svg{flex:none}
+#mmove,#pdf,#views{--t:.42s cubic-bezier(.32,.72,0,1);transition:width var(--t),margin-left var(--t),scale var(--t),opacity .28s ease,display .42s allow-discrete}
+.app.nosel :is(#mmove,#pdf,#views){width:2px;margin-left:-10px;scale:.8}.app.nosel #views .vmenu{display:none}
+@starting-style{#mmove,#pdf,#views{width:2px;margin-left:-10px;scale:.8;opacity:0}}
 .glass{background:linear-gradient(160deg,var(--sheen),transparent 55%),var(--glass);-webkit-backdrop-filter:saturate(190%) blur(26px);backdrop-filter:saturate(190%) blur(26px);border:1px solid var(--rim);box-shadow:inset 0 1px 0 var(--rim),inset 0 -1px 0 var(--rim2),0 1px 2px rgba(0,0,0,.06),0 12px 32px light-dark(rgba(0,0,0,.12),rgba(0,0,0,.4))}
 .glass .glass{box-shadow:inset 0 1px 0 var(--rim)}
 .top{position:absolute;top:16px;left:20px;right:16px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;pointer-events:none}
@@ -83,7 +87,7 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 .brand h1{font-size:22px;font-weight:700;letter-spacing:-.022em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .brand p{font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}      /* in order: what is on the canvas, how it looks, the instructions */
 @container (min-width:600px){.tools{flex-wrap:nowrap;flex:none}.brand{min-width:0}}      /* one row of buttons; a long title is cut short instead */
 .seg{display:inline-flex;padding:3px;gap:2px;border-radius:12px}
 .seg button{border:0;background:none;border-radius:9px;min-height:38px;padding:0 14px;font-size:14px;font-weight:500}
@@ -94,7 +98,7 @@ kbd{font:inherit;font-size:12px;padding:2px 7px;border-radius:6px;border:1px sol
 .pill svg{width:18px;height:18px}
 a.pill{text-decoration:none;color:inherit}a.pill[hidden]{display:none}
 .pop{position:absolute;top:72px;right:16px;width:min(330px,calc(100% - 32px));border-radius:18px;padding:4px 0;z-index:5}
-.pop[hidden]{display:none}
+.pop{transition:opacity .18s ease,translate .28s cubic-bezier(.32,.72,0,1),display .18s allow-discrete}.pop[hidden]{display:none;opacity:0;translate:0 -6px;pointer-events:none}@starting-style{.pop{opacity:0;translate:0 -6px}}
 .srow{display:flex;align-items:center;gap:6px;padding:7px 12px 7px 16px;font-size:14px}.srow>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow.on{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .srow button,.sadd{font:inherit;font-size:13px;color:var(--ink);border:1px solid var(--line);background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:9px;padding:4px 9px;cursor:pointer}.srow button svg{width:18px;height:18px;display:block}.srow button:disabled{opacity:.35;cursor:default}.srow button[aria-pressed=true]{background:#1a8cff;border-color:#1a8cff;color:#fff}
 .srow button.sname,.srow button.sname[aria-pressed=true]{flex:1;min-width:0;text-align:left;font-size:14px;color:var(--ink);background:none;border:0;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.srow.sel button.sname{font-weight:600;color:#1a8cff}
@@ -208,7 +212,7 @@ h3 span{color:var(--soft);font-weight:500}
  .app{display:block;height:auto;min-height:0}
  .stage{flex:none;height:60vh;height:60svh;min-height:360px}
  .top{left:14px;right:12px;top:12px;flex-direction:column}
- .tools{justify-content:flex-start}
+ .tools{justify-content:flex-start;}
  #panel{display:none}.app.wide .side{opacity:1;transform:none;visibility:visible;pointer-events:auto}.side{min-width:0}
  .brand h1{font-size:20px}
  .seg button{padding:0 11px}
@@ -232,7 +236,14 @@ h3 span{color:var(--soft);font-weight:500}
   <div class="top">
     <div class="brand"><h1 id="mtitle">Build guide</h1><p id="msub"></p></div>
     <div class="tools">
-            <button class="pill glass" id="mmove" title="Move" aria-label="Move this model" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button><div class="vdrop" id="views"><button class="pill glass" id="vbtn" title="Camera views" aria-label="Camera views" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><div class="vmenu glass" role="menu"><button role="menuitem" data-v="hero">Main</button><button role="menuitem" data-v="top">Top</button><button role="menuitem" data-v="rear">Rear</button><button role="menuitem" data-v="under">Under</button></div></div><button class="pill glass" id="scn" title="Models on this canvas" aria-label="Models on this canvas" aria-expanded="false" aria-controls="spop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></button><button class="pill glass" id="pdf" title="PDF instructions" aria-label="PDF instructions" aria-expanded="false" aria-controls="pdpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h4.5"/></svg></button><button class="pill glass" id="shot" title="Screenshot" aria-label="Screenshot" aria-expanded="false" aria-controls="shpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.5h3L9 5h6l1.5 2.5h3A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9a1.5 1.5 0 0 1 1.5-1.5z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button><button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
+      <button class="pill glass" id="scn" title="Models on this canvas" aria-label="Models on this canvas" aria-expanded="false" aria-controls="spop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></button>
+      <button class="pill glass" id="mmove" title="Move" aria-label="Move this model" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg></button>
+      <div class="vdrop" id="views"><button class="pill glass" id="vbtn" title="Camera views" aria-label="Camera views" aria-haspopup="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button><div class="vmenu glass" role="menu"><button role="menuitem" data-v="hero">Main</button><button role="menuitem" data-v="top">Top</button><button role="menuitem" data-v="rear">Rear</button><button role="menuitem" data-v="under">Under</button></div></div>
+      <button class="pill glass" id="disp" title="Display settings" aria-label="Display settings" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 8h8.5M19.5 8H20M4 16h.5M11.5 16H20"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></svg></button>
+      <button class="pill glass" id="shot" title="Screenshot" aria-label="Screenshot" aria-expanded="false" aria-controls="shpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.5h3L9 5h6l1.5 2.5h3A1.5 1.5 0 0 1 21 9v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18V9a1.5 1.5 0 0 1 1.5-1.5z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+      <button class="pill glass" id="pdf" title="PDF instructions" aria-label="PDF instructions" aria-expanded="false" aria-controls="pdpop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7.5A2.5 2.5 0 0 0 5 5.5v13A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h4.5"/></svg></button>
+      <button class="pill glass" id="panel" aria-controls="side" aria-pressed="false" aria-label="Hide step panel" title="Hide panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4"/><rect class="pane" x="14" y="7.5" width="4" height="9" rx="1.4" fill="currentColor" stroke="none"/></svg></button>
+      <button class="pill glass" id="leave"><span>Exit<span class="long"> character view</span></span><kbd>Esc</kbd></button>
     </div>
   </div>
   <div class="pop glass" id="pop" hidden role="group" aria-label="Display settings">
@@ -249,8 +260,7 @@ h3 span{color:var(--soft);font-weight:500}
   <button class="glass" id="mturn" title="Turn 90°" aria-label="Turn 90 degrees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4.5h-4.5"/></svg></button>
   <div class="pick glass" id="pick" hidden role="status"></div>
   <div class="hint glass" id="hint" aria-live="polite"></div>
-  <div class="walk glass" id="walk" hidden role="group" aria-label="Character view"><span class="keys2"><kbd>↑</kbd><kbd>↓</kbd> walk <i class="dot">·</i> <kbd>←</kbd><kbd>→</kbd> turn <i class="dot">·</i> <span class="extra"><kbd>Shift</kbd> run <i class="dot">·</i> <kbd>Space</kbd> jump <i class="dot">·</i> </span>drag to look</span><button id="leave">Leave <kbd>Esc</kbd></button></div>
-  <div class="hidehint glass" id="hidehint" hidden><kbd id="mod">⌘</kbd><kbd>\</kbd> hide controls</div>
+  <div class="walk glass" id="walk" hidden role="group" aria-label="Character view"><span class="keys2"><kbd>↑</kbd><kbd>↓</kbd> walk <i class="dot">·</i> <kbd>←</kbd><kbd>→</kbd> turn <i class="dot">·</i> <span class="extra"><kbd>Shift</kbd> run <i class="dot">·</i> <kbd>Space</kbd> jump <i class="dot">·</i> </span>drag to look<span class="hidekey"> <i class="dot">·</i> <kbd id="mod">⌘</kbd><kbd>\</kbd> hide controls</span></span></div>
   <div class="pad" id="pad" hidden><button data-k="ArrowUp" aria-label="Walk forward">↑</button><button data-k="ArrowLeft" aria-label="Turn left">←</button><button data-k="ArrowDown" aria-label="Walk back">↓</button><button data-k="ArrowRight" aria-label="Turn right">→</button><button data-k=" " aria-label="Jump">⤒</button></div>
   <div class="pop glass" id="spop" hidden role="group" aria-label="Models on this canvas"></div>
   <div class="pop glass vpop" id="shpop" hidden role="group" aria-label="Screenshot">
@@ -432,7 +442,7 @@ const main=async()=>{
     else c.addScaledVector(up,(dk?-.07:.12)*tn*d);      // keep the model clear of the step bar, or of the buttons on a phone
     d*=o.zoom||1;d=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,d));move(f.multiplyScalar(d).add(c),c,snap)};
   const move=(to,c,snap)=>{if(!isFinite(to.x+c.x)||pov)return;if(snap||calm||!isFinite(cam.position.x)||cam.position.distanceTo(ctl.target)<1){cam.position.copy(to);ctl.target.copy(c);fly=null;ctl.update()}else{const A=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),B=new THREE.Spherical().setFromVector3(to.clone().sub(c));while(B.theta-A.theta>Math.PI)B.theta-=2*Math.PI;while(A.theta-B.theta>Math.PI)B.theta+=2*Math.PI;fly={A,B,f:ctl.target.clone(),c,t:performance.now()}}draw()};
-  const wholeView=(v,snap)=>{mode='whole';if(!P.length)return fit([W0],v==='keep'?camDir():new V(...VIEW[v]),snap,{zoom:1});const bs=P.map(wbox);fit(bs,v==='keep'?camDir():new V(...VIEW[v]),snap,{pts:P.flatMap(p=>{const b=burst(p);return p.pts.map(v=>v.clone().add(b).applyMatrix4(root.matrixWorld))}),anchor:bs.reduce((a,x)=>a.union(x),new THREE.Box3()).getCenter(new V()),side:.97,top:docked()?.8:.86,sphere:true})};
+  const wholeView=(v,snap,ps=P,f=v==='keep'?camDir():new V(...VIEW[v]),zoom=1)=>{mode='whole';if(!P.length)return fit([W0],f,snap,{zoom:1});const bs=ps.map(wbox);fit(bs,f,snap,{pts:ps.flatMap(p=>{const b=burst(p);return p.pts.map(v=>v.clone().add(b).applyMatrix4(root.matrixWorld))}),anchor:bs.reduce((a,x)=>a.union(x),new THREE.Box3()).getCenter(new V()),side:.97,top:docked()?.8:.86,sphere:true,zoom})};
 
   // pick the side the new parts are easiest to see from: unblocked by earlier parts, near where they come in, close to the current view
   const rc=new THREE.Raycaster(),CAND=[];for(const el of[-35,20,40,62])for(const az of[0,35,90,145,180,215,270,325]){const e=el*Math.PI/180,a=az*Math.PI/180;const d=new V(Math.cos(e)*Math.sin(a),Math.sin(e),Math.cos(e)*Math.cos(a));d.q=az%90?.1:0;CAND.push(d)}
@@ -457,12 +467,13 @@ const main=async()=>{
       if(p.fat){p.fat.visible=now&&ol||hot&&sel.size<=150;p.fat.material=isDark()?FAT.d:FAT.l}
       p.lm=p.ln.material;p.lkm=p.lk.material});shine();draw();if(window.__fig)__fig()};
   // the model under the cursor gets blue outlines, like selecting all its parts, to show it can be clicked; the selected model doesn't
-  let HOV=-1;const shine=()=>{const g=HOV===SEL?-1:HOV,w=$('wire').checked,hot=isDark()?LN.now:LN.nowL;
-    for(const p of P){const on=g>=0&&(p.g||0)===g;p.ln.material=on?w?wline(p.L.color,false,true,0):hot:p.lm;p.lk.material=on&&w?wline(p.L.color,false,true,1):p.lkm}};
+  // LIT: the model just picked in the Models list. It stays outlined, with its controls held back (HELD), until the list closes
+  let HOV=-1,LIT=-1,HELD=false;const glow=g=>g===LIT||g===HOV&&g!==SEL;const shine=()=>{const w=$('wire').checked,hot=isDark()?LN.now:LN.nowL;
+    for(const p of P){const on=glow(p.g||0);p.ln.material=on?w?wline(p.L.color,false,true,0):hot:p.lm;p.lk.material=on&&w?wline(p.L.color,false,true,1):p.lkm}};
   const hover=g=>{if(g===HOV)return;HOV=g;$('c').classList.toggle('over',g>=0);shine();draw()};
   // click a model to bring up its Steps bar and Pull apart box (and show that model's own steps); click empty space to put them away
   const selectG=g=>{if(g>=0&&g!==A){A=g;NA=GN[g];cur=CUR[g];boom=BM[g];$('step').max=NA+1;$('boom').value=Math.round(boom*100);bv();const pk=picked;go(cur,false,true);picked=pk}
-    SEL=g;$('scn').classList.toggle('has',g>=0);document.querySelector('.app').classList.toggle('nosel',g<0);if(g<0)kb=null;shine();draw();lift();if(window.__slist)__slist();gsync()};
+    SEL=g;$('scn').classList.toggle('has',g>=0);document.querySelector('.app').classList.toggle('nosel',g<0||HELD);if(g<0)kb=null;shine();draw();lift();if(window.__slist)__slist();gsync()};
   const card=(i,q)=>{const L=D.lots[i];return`<div class="card"><b>${q}×</b><img src="${shots[i]}" alt=""><span class="n">${esc(L.name)}</span><span>${esc(D.colors[L.color].name)} · ${esc(L.bl)}</span></div>`};
   const dims=(()=>{const z=whole.getSize(new V()),cm=v=>Math.round(v/20*.8);return`About ${Math.round(z.z/20)} studs long, ${Math.round(z.x/20)} wide and ${Math.round(z.y/8)} plates tall: ${cm(z.z)} × ${cm(z.x)} × ${Math.round(z.y/20*.8*10)/10} cm. The grid on the floor is one stud per square.`})();
   const svg=d=>`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`,ICON={next:svg('M7.5 4l6 6-6 6'),again:svg('M4 10a6 6 0 1 0 1.8-4.3M4 3.5V6h2.5')};
@@ -533,7 +544,7 @@ const main=async()=>{
     if(!on){P.forEach(p=>p.b.visible=true);return}
     for(const{m,ps}of instL){ps.forEach((p,k)=>{if(p.h.visible&&!p.dm){if(p.dr&&p.dr.a)tmx.compose(p.h.position,p.h.quaternion,ONE).multiply(p.b.matrix);else{tmx.copy(p.b.matrix);const e=tmx.elements,o=p.h.position;e[12]+=o.x;e[13]+=o.y;e[14]+=o.z}const w=GW[p.g||0];if(w.rotation.y||w.position.lengthSq())tmx.premultiply(w.matrix);m.setMatrixAt(k,tmx);p.b.visible=false}else{m.setMatrixAt(k,zeroM);p.b.visible=true}});m.instanceMatrix.needsUpdate=true}
     for(const p of P)if(mat(p.L.color,'').transparent)p.b.visible=true};
-  const lines=hide=>{for(const p of P)p.ln.visible=!hide||!!p.hl||HOV>=0&&HOV!==SEL&&(p.g||0)===HOV||mat(p.L.color,'').transparent};      // see-through parts keep their lines, or they'd change look while the camera moves
+  const lines=hide=>{for(const p of P)p.ln.visible=!hide||!!p.hl||glow(p.g||0)||mat(p.L.color,'').transparent};      // see-through parts keep their lines, or they'd change look while the camera moves
   const applyReal=()=>{const r=real();EDGE.value=r?1:0;gl.shadowMap.enabled=r;key.castShadow=r;catcher.visible=r;scene.environment=r?studio():null;
     LS.forEach(l=>{l.intensity=l.userData.k*(r?(l===key?.95:l.isHemisphereLight?.2:.25):1);if(l.isHemisphereLight)l.groundColor.set(r?0x25282d:0x9aa0a6)});      // a darker ground bounce makes undersides and crevices read as shaded
     for(const k in memo)if(k[0]==='m'&&memo[k].isMeshStandardMaterial){gloss(memo[k],r);memo[k].needsUpdate=true}
@@ -548,7 +559,10 @@ const main=async()=>{
   $('boom').oninput=e=>{boom=e.target.value/100;BM[A]=boom;saved.boom=boom;save();bv();floor()};
   $('boom').onchange=()=>{if(!cur)return;refit(false)};      // re-frame once the slider is let go
   $('boom').onchange=()=>$('auto').checked&&cur<=NA?follow(false,true):wholeView('keep');
-  const pop=open=>{if(open&&!$('spop').hidden)spop(false);$('pop').hidden=!open;$('disp').setAttribute('aria-expanded',open)};
+  // a panel opens under its own button, kept on the canvas; on a phone it sits at the bottom
+  const hang=(p,b)=>{const s=$('stage').getBoundingClientRect(),e=$(p);e.style.right=matchMedia('(max-width:860px)').matches?'':Math.max(16,Math.min(s.right-$(b).getBoundingClientRect().right,s.width-16-e.offsetWidth))+'px'};
+  const OPENS=[['pop','disp'],['spop','scn'],['shpop','shot'],['pdpop','pdf']];addEventListener('resize',()=>{for(const[p,b]of OPENS)if(!$(p).hidden)hang(p,b)});document.querySelector('.tools').addEventListener('transitionend',e=>{if(e.propertyName==='width')for(const[p,b]of OPENS)if(!$(p).hidden)hang(p,b)});      // opened while the buttons were still sliding
+  const pop=open=>{if(open&&!$('spop').hidden)spop(false);$('pop').hidden=!open;$('disp').setAttribute('aria-expanded',open);if(open)hang('pop','disp')};
   $('disp').onclick=e=>{e.stopPropagation();pop($('pop').hidden)};
   addEventListener('pointerdown',e=>{if(!$('pop').hidden&&!e.target.closest('#pop,#disp'))pop(false)});
   $('views').onclick=e=>{const v=e.target.dataset.v;if(v)wholeView(v)};window.__floor=floor;window.__paint=paint;applyReal();
@@ -557,8 +571,8 @@ const main=async()=>{
     e.preventDefault();const d=e.key==='ArrowRight'?1:-1;if(kb==='pull')setBoom(Math.round(boom*100)+d*(e.shiftKey?10:4));else go(cur+d*(e.shiftKey?5:1))});      // ← → change the step (Shift: five) once the Steps bar has been clicked, or the pull-apart once its box has; otherwise the arrows fly the camera
   document.addEventListener('pointerdown',e=>{kb=e.target.closest('.dock')?'steps':e.target.closest('.pull')?'pull':null},true);
   const tab=a=>{for(const n of[1,2]){$('t'+n).setAttribute('aria-selected',n===a);$('p'+n).hidden=n!==a}};$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
-  let dn=null;$('c').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});$('c').addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(!pov&&figHit()){enter();return}
-    let hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!faded(p)).map(p=>p.b))[0];const hg=hit?(P[hit.object.userData.i].g||0):-1;sel.clear();
+  let dn=null,kept=false;$('c').addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY]});$('c').addEventListener('pointerup',e=>{const shut=kept;kept=false;if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>6)return;const b=$('c').getBoundingClientRect();rc.setFromCamera(new THREE.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);if(!pov&&figHit()){enter();return}
+    let hit=rc.intersectObjects(P.filter(p=>p.h.visible&&!faded(p)).map(p=>p.b))[0];const hg=hit?(P[hit.object.userData.i].g||0):-1;if(shut&&(!hit||hg===SEL))return;sel.clear();
     if(hit&&hg!==SEL){if(moveG>=0){pick(hg);paint();return}selectG(hg);hit=null}else if(!hit&&moveG<0)selectG(-1);      // while moving a model, an empty click leaves it selected so Move and Turn stay on screen      // the first click picks the model; once it is selected, clicking a part picks the part
     picked=hit?hit.object.userData.i:-1;
     if(hit){const p=P[picked];$('pick').innerHTML=`<b>${esc(p.L.name)}</b>${esc(D.colors[p.L.color].name)}, part ${esc(p.L.bl)}. Added in step ${p.ls+1}.`}$('pick').hidden=!hit;lift();paint()});
@@ -724,12 +738,12 @@ const main=async()=>{
     if(e.metaKey||e.ctrlKey||drag)return;
     if(e.code==='BracketLeft'||e.code==='BracketRight'){e.preventDefault();turn((e.code==='BracketLeft'?-1:1)*(e.shiftKey?90:15))}});
   // the Models panel
-  // go to a model: the camera frames it; in character view the figure walks over to stand in front of it
+  // go to a model: the camera goes to its main view, turned with it; in character view the figure walks over to stand in front of it
   const jump=g=>{const b=gbox(g);if(b.isEmpty())return;
     if(pov){if(pov.phase!=='walk')return;const c=b.getCenter(new V()),z=b.getSize(new V()),d=new V(FIG.pos.x-c.x,0,FIG.pos.z-c.z);if(d.lengthSq()<1)d.set(0,0,1);d.normalize();
       const r=Math.hypot(z.x,z.z)/2+RAD*3+60;FIG.pos.set(c.x+d.x*r,floorY(),c.z+d.z*r);FIG.baseY=FIG.pos.y;FIG.vy=0;FIG.yaw=Math.atan2(c.x-FIG.pos.x,c.z-FIG.pos.z);figBoxes=null;pose1()}
-    else fit([b],camDir(),false,{zoom:1.1})};
-  const spop=open=>{$('spop').hidden=!open;$('scn').setAttribute('aria-expanded',open);if(open){pop(false);panel(null);slist()}};
+    else wholeView('hero',false,gp(g).filter(p=>!p.del),new V(...VIEW.hero).transformDirection(seat(g)),1.12)};
+  const spop=open=>{$('spop').hidden=!open;$('scn').setAttribute('aria-expanded',open);if(open){pop(false);panel(null);slist();hang('spop','scn')}else if(LIT>=0){LIT=-1;HELD=false;document.querySelector('.app').classList.toggle('nosel',SEL<0);shine();draw();lift()}};
   let adding=false,catalog=null;
   const slist=()=>{if($('spop').hidden)return;const rows=GR,many=true;
     $('spop').innerHTML=rows.map((g,i)=>`<div class="srow${i===moveG?' on':''}${i===SEL?' sel':''}"><button class="sname" data-a="sel" data-i="${i}" aria-pressed="${i===SEL}" title="Select ${esc(g.title)}: show its steps and go to it">${esc(g.title)}</button><button data-a="rm" data-i="${i}" title="Take off the canvas" aria-label="Remove ${esc(g.title)}">✕</button></div>`).join('')+
@@ -737,7 +751,7 @@ const main=async()=>{
       `<button class="sadd" id="sadd">${adding?'Cancel':'Add a demo or saved model…'}</button>`+(adding?`<div class="spick">${catalog?catalog.map(m=>`<button data-add="${esc(m.id)}">${esc(m.title)}<small>${esc(m.subtitle||'')}</small></button>`).join(''):'<div class="snote">Loading…</div>'}</div>`:'')};
   window.__slist=slist;
   $('scn').onclick=e=>{e.stopPropagation();spop($('spop').hidden)};
-  addEventListener('pointerdown',e=>{if(!$('spop').hidden&&!e.target.closest('#spop,#scn'))spop(false)});
+  addEventListener('pointerdown',e=>{if(!$('spop').hidden&&!e.target.closest('#spop,#scn')){kept=LIT>=0&&e.target===$('c');spop(false)}});
   const post=(u,b)=>fetch(u,{method:'POST',body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
   const addModel=async(id,t)=>{if(t)t.disabled=true;try{if(SID){await post(`/api/scene/${SID}/add`,{model:id});location.reload()}
       else if(MP){const r=await post('/api/scene',{title:(meta.title||'Scene')+' + more',models:[MP,id]});location.href='/view?m='+r.id}}catch(x){if(t)t.disabled=false;hint2('<b>Could not add that model</b>Try again.')}};
@@ -753,7 +767,7 @@ const main=async()=>{
     if(t.dataset.up){up.click();return}
     if(t.id==='sadd'){adding=!adding;slist();if(adding&&!catalog){catalog=await fetch('/api/models').then(r=>r.json()).catch(()=>[]);slist()}return}
     if(t.dataset.add){addModel(t.dataset.add,t);return}
-    const i=+t.dataset.i;if(t.dataset.a==='sel'){if(SEL===i)selectG(-1);else{selectG(i);jump(i)}slist()}
+    const i=+t.dataset.i;if(t.dataset.a==='sel'){if(moveG>=0&&moveG!==i)pick(-1);HELD=document.querySelector('.app').classList.contains('nosel');LIT=i;selectG(i);jump(i);slist()}
     else if(t.dataset.a==='rm')removeG(i)};
   const removeG=async i=>{if(!confirm(`Take ${GR[i].title} off this canvas?`))return;
     if(SID)await post(`/api/scene/${SID}/remove`,{index:i}).catch(()=>0);
@@ -920,7 +934,7 @@ const main=async()=>{
   const openWay=()=>{const all=solid(),C=all.reduce((a,o)=>a.union(o.b),new THREE.Box3()).getCenter(new V()),toC=Math.atan2(C.x-FIG.pos.x,C.z-FIG.pos.z),objs=all,eye=FIG.pos.clone().addScaledVector(UP,FIG.eye);let best=FIG.yaw,bs=-1e9;
     for(let i=0;i<24;i++){const a=i/24*Math.PI*2;let d=0,lo=1e9;for(const pt of[-.15,0,.15]){const h=ray(eye,fwdOf(a+pt,-.06),800,objs),x=h?h.distance:1e9;lo=Math.min(lo,x);d+=h?Math.min(x,450):220}const sc=d/3+110*Math.cos(a-toC)-(lo<140?500:0);if(sc>bs){bs=sc;best=a}}return best};
   if(!/Mac|iPhone|iPad/.test(navigator.platform))$('mod').textContent='Ctrl';
-  const keys={},walkUI=on=>{$('hidehint').hidden=!on;$('walk').hidden=$('pad').hidden=!on;document.querySelector('.app').classList.toggle('pov',on)};
+  const keys={},walkUI=on=>{$('walk').hidden=$('pad').hidden=!on;document.querySelector('.app').classList.toggle('pov',on)};
   const enter=()=>{if(pov||!FIG.on)return;if(moveG>=0)pick(-1);selectG(-1);pop(false);panel(null);unhover();picked=-1;sel.clear();$('pick').hidden=true;paint();fly=null;ctl.enabled=false;$('c').style.cursor='';
     const yaw=openWay();
     const from={pos:cam.position.clone(),tgt:ctl.target.clone(),fov:cam.fov,near:cam.near};cam.near=1;cam.updateProjectionMatrix();
@@ -976,7 +990,7 @@ const main=async()=>{
   const gsync=()=>{for(const g of document.querySelectorAll('.pop .vs'))for(const b of g.children)b.setAttribute('aria-selected',b.dataset.v===GO[g.dataset.k]);$('pmine').textContent=MV()?`My views (${MV()})`:'My views'};
   for(const g of document.querySelectorAll('.pop .vs'))g.onclick=e=>{const b=e.target.closest('button');if(!b)return;GO[g.dataset.k]=b.dataset.v;saved.out=GO;save();gsync()};
   window.__views=()=>{if(MV())GO.cam='mine';else GO.cam='auto';saved.out=GO;save();gsync()};gsync();
-  const PANELS=[['shpop','shot'],['pdpop','pdf']],panel=id=>{for(const[p,b]of PANELS){$(p).hidden=p!==id;$(b).setAttribute('aria-expanded',p===id)}if(id){pop(false);spop(false)}};
+  const PANELS=[['shpop','shot'],['pdpop','pdf']],panel=id=>{for(const[p,b]of PANELS){$(p).hidden=p!==id;$(b).setAttribute('aria-expanded',p===id)}if(id){pop(false);spop(false);hang(id,PANELS.find(([p])=>p===id)[1])}};
   for(const[p,b]of PANELS)$(b).onclick=e=>{e.stopPropagation();panel($(p).hidden?p:null);$(b).blur()};$('disp').addEventListener('click',()=>panel(null));
   addEventListener('pointerdown',e=>{if(!e.target.closest('#shpop,#shot,#pdpop,#pdf'))panel(null)});
   const fname=(end,t=meta.title)=>`${(t||'Model').replace(/[^\p{L}\p{N}_\- ]+/gu,'').trim()||'Model'} ${end}`;
@@ -993,7 +1007,7 @@ const main=async()=>{
 
   // ---- screenshots: exactly what is on screen (orbiting, or through the figure's eyes), without the controls
   const SHAPES={square:[1,1],tall:[9,16],wide:[16,9]};
-  const screenshot=async()=>{if(rec||busy)return;panel(null);const b=$('stage').getBoundingClientRect(),asp=cam.aspect,fov=cam.fov,clear=GO.bg==='clear',dk=isDark(),max=Math.min(gl.capabilities.maxTextureSize,gl.getContext().getParameter(gl.getContext().MAX_RENDERBUFFER_SIZE));
+  const screenshot=async()=>{if(rec||busy)return;panel(null);spop(false);const b=$('stage').getBoundingClientRect(),asp=cam.aspect,fov=cam.fov,clear=GO.bg==='clear',dk=isDark(),max=Math.min(gl.capabilities.maxTextureSize,gl.getContext().getParameter(gl.getContext().MAX_RENDERBUFFER_SIZE));
     const r=SHAPES[GO.shape]?SHAPES[GO.shape][0]/SHAPES[GO.shape][1]:asp,short=GO.q==='4k'?2160:1080,f=Math.min(1,max/(short*Math.max(r,1/r))),W=Math.round(short*Math.max(1,r)*f),H=Math.round(short*Math.max(1,1/r)*f);
     unhover();const hot=[picked,sel],R=real(),bh=BH.visible;BH.visible=GZ.visible=false;picked=-1;sel=new Set();paint();syncInst(R);lines(R);      // a part you had clicked isn't outlined in the picture
     shootAt(W,H,fov,asp,Math.min(W/b.width,H/b.height));
