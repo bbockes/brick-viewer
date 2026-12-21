@@ -18,6 +18,7 @@ import convert, scenes
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMOS, UPLOADS = ROOT / "demos", ROOT / "uploads"
+SHOWN = ["falcon-75192", "starfighter-5973"]  # the demos the home page lists, in order; the rest can still be opened by link
 PAGES = {"/": ROOT / "web" / "index.html", "/view": ROOT / "viewer" / "index.html"}
 MAX_UPLOAD = 100 << 20
 ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
@@ -87,14 +88,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, (ROOT / "viewer" / "figure.json").read_bytes(), cache="public, max-age=3600")
         if path == "/api/demos":
             out = []
-            for d in sorted(DEMOS.iterdir()) if DEMOS.is_dir() else []:
+            for d in (DEMOS / i for i in SHOWN):
                 if (d / "model.json").is_file():
                     meta = json.loads((d / "meta.json").read_text()) if (d / "meta.json").is_file() else {}
                     out.append({"id": d.name, "title": meta.get("title", d.name), "subtitle": meta.get("subtitle", "")})
-            for d in sorted(scenes.SCENES.iterdir()) if scenes.SCENES.is_dir() else []:
-                if scenes.scene_file(d.name):
-                    sc = scenes.read(d.name)
-                    out.append({"id": d.name, "title": sc.get("title", "Scene"), "subtitle": f"{len(sc['models'])} models on one canvas"})
             return self.send(200, out)
         if path == "/api/models":
             return self.send(200, all_models())

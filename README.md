@@ -39,7 +39,7 @@ app/convert.py       .io file -> the viewer's model.json
 app/server.py        web server: upload page, viewer, conversions, demo list
 web/index.html       upload page
 viewer/index.html    3D viewer; everything model-specific comes from model.json
-demos/               demo models listed on the upload page (each folder's model.json and meta.json)
+demos/               demo models (each folder's model.json and meta.json); `SHOWN` in app/server.py picks the ones the upload page lists
 scenes/              saved canvases of several models (scenes/ID/scene.json: which models, and x/y/z/yaw for each; app/scenes.py merges them)
 uploads/             converted uploads, one folder per file (by content hash); not in git
 ```
