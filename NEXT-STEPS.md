@@ -177,13 +177,11 @@ The current server (`app/server.py`) is a local prototype. For a hosted product:
 
 ## Things to sort out before a hosted launch
 
-- **The part library.** The converter uses the parts library inside BrickLink Studio. That's fine
-  on someone's own computer, but a hosted service can't redistribute Studio's files. Switch to the
-  official **LDraw library** (free to use with credit, CC BY 4.0), plus its unofficial parts.
-  Most of Studio's parts come from it; check how many Studio-only parts real models use.
-- **Part names and BrickLink numbers.** These come from Studio's part table today. Replace with
-  LDraw's own part names, plus Rebrickable's part data for BrickLink numbers (check Rebrickable's
-  terms for that data).
+- **The part library.** Done: the converter reads only the official LDraw library (CC BY 4.0, credit
+  given). Unofficial LDraw parts aren't included yet, and printed or very new parts may be missing.
+- **Part names and BrickLink numbers.** These now come from LDraw's file headers. Where a header has no
+  BrickLink number the LDraw number is shown, so check parts lists against BrickLink's numbering.
+- **Colours.** `app/colors.json` holds the shades taken from the demo models; confirm we may use them.
 - **Licence-key APIs.** Check Gumroad's (and the others') current licence APIs and terms before
   building on them.
 - **Rebrickable's rules** for what designers may include with instructions sold there.

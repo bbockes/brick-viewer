@@ -179,6 +179,6 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORT", 8973))
     host = os.environ.get("HOST", "127.0.0.1")
-    convert.library(); convert.colors(); convert.names()        # load the part library before the first upload
+    convert.library(); convert.colors(); convert.fixes()        # load the part library before the first upload
     print(f"Build viewer on http://{'localhost' if host == '127.0.0.1' else host}:{port}", flush=True)
     ThreadingHTTPServer((host, port), Handler).serve_forever()

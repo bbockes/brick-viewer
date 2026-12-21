@@ -52,9 +52,10 @@ uploads/             converted uploads, one folder per file (by content hash); n
 - Any step with more than 15 parts (including a whole model saved without steps) is split into
   smaller steps: lowest layer first, up to 10 neighbouring parts a step. Smaller steps stay as
   they were set in Studio. Change `SPLIT_OVER` and `STEP_SIZE` in `app/convert.py` to adjust.
-- Each part's 3D shape comes from the LDraw library inside BrickLink Studio, as do colours;
-  part names and BrickLink numbers come from Studio's part table. Custom parts packed in the
-  `.io` are used too.
+- Each part's 3D shape comes from the official LDraw Parts Library, not from BrickLink Studio.
+  Names and BrickLink numbers come from the headers of those files, and custom parts packed in the
+  `.io` are used too. `app/colors.json` replaces some of LDraw's colour shades, and
+  `app/library_fixes.json` realigns the few parts whose origin differs from Studio's.
 - For pulling apart, each part slides off the earlier parts it touches. This is worked out from
   the parts' boxes, so a few parts on side studs or hinges may slide an unexpected way.
 
@@ -63,6 +64,10 @@ stickers (parts show in their base colour), and flexible parts like hoses keep t
 
 ## Requirements
 
-BrickLink Studio 2.0 installed (for its part library; set `STUDIO_DIR` if it isn't in
-`/Applications/Studio 2.0`) and Python 3.9+ with numpy (`PY` picks the Python; see
-`requirements.txt`).
+Python 3.9+ with numpy (`PY` picks the Python; see `requirements.txt`) and the LDraw library:
+run `./rb library` once to download it into `ldraw/`, or set `LDRAW_DIR`. BrickLink Studio is not needed.
+
+## Credits
+
+Part shapes are from the [LDraw Parts Library](https://www.ldraw.org), licensed
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (some older parts CC BY 2.0; each file says which).

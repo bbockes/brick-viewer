@@ -1,7 +1,8 @@
 """convert.py FILE.io [OUT.json]: a BrickLink Studio .io file -> the viewer's model.json.
 
 Reads the model inside the .io (a zip), expands submodels into the main model, keeps Studio's
-step order, and packs each part's 3D shape from the LDraw library that ships with Studio.
+step order, and packs each part's 3D shape from the official LDraw Parts Library (CC BY 4.0, ldraw.org).
+Nothing is read from a Studio installation.
 
 Submodels are built in place: a submodel's steps come just before the step that adds it, and
 copies of one submodel added in the same step are built together. A step with more than
@@ -10,20 +11,20 @@ up to STEP_SIZE neighbouring parts at a time. Smaller steps stay as they were se
 most of the model's parts are in steps that need splitting; then the whole model is built from the bottom up.
 
 Where things live (override with environment variables):
-  STUDIO_DIR  /Applications/Studio 2.0   its ldraw/ folder has the part shapes and colours,
-                                         its data/ folder the part names and BrickLink numbers
+  LDRAW_DIR   ldraw/ in this project     the LDraw library; `./rb library` downloads it
+  app/colors.json                         colour names and shades that replace LDraw's
+  app/library_fixes.json                  parts whose LDraw origin differs from the one Studio places them by
 """
 import base64, collections, io, json, os, re, sys, zipfile
 from pathlib import Path
 import numpy as np
 
-STUDIO_DIR = Path(os.environ.get("STUDIO_DIR", "/Applications/Studio 2.0"))
-LDRAW = STUDIO_DIR / "ldraw"
-DATA = STUDIO_DIR / "data"
+APP = Path(__file__).resolve().parent
+LDRAW = Path(os.environ.get("LDRAW_DIR", APP.parent / "ldraw"))
 IO_PASSWORD = b"soho0909"          # older Studio versions encrypt the zip with this
 MAX_LDR = 64 << 20                 # refuse a model file bigger than this once unzipped
 MAX_DEPTH = 40
-VERSION = 4                        # raise when the output changes: the server re-converts older uploads
+VERSION = 5                        # raise when the output changes: the server re-converts older uploads
 
 
 class BadFile(ValueError):
@@ -35,16 +36,16 @@ def norm(ref):
 
 
 # ---------------------------------------------------------------- library: files, colours, names
-_index = _colors = _names = None
+_index = _colors = _fixes = None
+_info = {}
 
 
 def library():
-    """'name.dat', 's/name.dat', '48/name.dat' -> file, from every part folder Studio uses."""
+    """'name.dat', 's/name.dat', '48/name.dat' -> file, from the library's part and primitive folders."""
     global _index
     if _index is None:
         _index = {}
-        for root in (LDRAW / "parts", LDRAW / "p", LDRAW / "UnOfficial" / "parts", LDRAW / "UnOfficial" / "p",
-                     LDRAW / "LEGO", DATA / "parts"):         # earlier folders win
+        for root in (LDRAW / "parts", LDRAW / "p"):           # earlier folders win
             for dp, dn, fn in os.walk(root):
                 if "textures" in dn: dn.remove("textures")
                 rel = os.path.relpath(dp, root).replace("\\", "/").lower()
@@ -52,17 +53,12 @@ def library():
                 for f in fn:
                     if f.lower().endswith(".dat"): _index.setdefault(pre + f.lower(), Path(dp) / f)
         if not _index:
-            raise RuntimeError(f"No LDraw part library under {LDRAW}. Set STUDIO_DIR to Studio's folder.")
+            raise RuntimeError(f"No LDraw part library under {LDRAW}. Run ./rb library, or set LDRAW_DIR.")
     return _index
 
 
-def _tsv(path):
-    if not path.exists(): return []
-    return [r.split("\t") for r in path.read_text(encoding="utf-8-sig", errors="replace").splitlines()[1:] if r.strip()]
-
-
 def colors():
-    """LDraw colour code -> (name, (r, g, b, a)). LDConfig.ldr first, then Studio's own table."""
+    """LDraw colour code -> (name, (r, g, b, a)). LDConfig.ldr, then app/colors.json over it."""
     global _colors
     if _colors is None:
         _colors = {}
@@ -77,20 +73,8 @@ def colors():
                         _colors[int(t[t.index("CODE") + 1])] = [t[2].replace("_", " "), (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)]
                     except (ValueError, IndexError):
                         pass
-        named = set()
-        for r in _tsv(DATA / "StudioColorDefinition.txt"):
-            r += [""] * (13 - len(r))
-            try: code = int(r[2])
-            except ValueError: continue
-            if code in named and r[12].strip() != "o": continue    # a colour can be listed twice: prefer the main row
-            named.add(code)
-            h = r[8].strip().lstrip("#")
-            rgba = _colors.get(code, [None, None])[1]
-            if rgba is None and len(h) == 6:
-                try: a = int(float(r[9] or 1) * 255)
-                except ValueError: a = 255
-                rgba = (int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16), a)
-            _colors[code] = [r[4].strip() or f"Colour {code}", rgba or (128, 128, 128, 255)]
+        for code, c in json.loads((APP / "colors.json").read_text()).items():
+            _colors[int(code)] = [c["name"], tuple(c["rgba"])]
     return _colors
 
 
@@ -100,16 +84,34 @@ def color(code):
     return colors().get(code, [f"Colour {code}", (128, 128, 128, 255)])
 
 
-def names():
-    """LDraw file name (lower case, no .dat) -> (description, BrickLink number), from Studio's part table."""
-    global _names
-    if _names is None:
-        _names = {}
-        for r in _tsv(DATA / "StudioPartDefinition2.txt"):
-            r += [""] * (16 - len(r))
-            k = norm(r[4]).removesuffix(".dat")
-            if k and k not in _names: _names[k] = (re.sub(r"\s+", " ", r[6]).strip(), r[2].strip())
-    return _names
+def info(key):
+    """A part file's name -> (description, BrickLink number or ""), from the header of its library file."""
+    if key not in _info:
+        desc, bl, p = "", "", library().get(key)
+        if p:
+            lines = p.read_text(encoding="utf-8-sig", errors="replace").splitlines()
+            desc = lines[0][1:].strip() if lines and lines[0].startswith("0") else ""
+            moved = re.match(r"~Moved to (\S+)", desc)
+            if moved and norm(moved[1]) + ".dat" != key:
+                _info[key] = ("", "")                                   # guards against a loop of moves
+                desc, bl = info(norm(moved[1]).removesuffix(".dat") + ".dat")
+            for ln in lines[:40]:
+                if ln.startswith("0 !KEYWORDS"):
+                    m = re.search(r"bricklink\s+([\w.-]+)", ln, re.I)
+                    if m: bl = m[1]
+        _info[key] = (re.sub(r"\s+", " ", desc).lstrip("~=_ "), bl)
+    return _info[key]
+
+
+def fixes():
+    """Part file name -> 4x4 matrix that moves LDraw's shape to where a .io file's placement expects it."""
+    global _fixes
+    if _fixes is None:
+        _fixes = {}
+        for k, v in json.loads((APP / "library_fixes.json").read_text()).items():
+            M = np.eye(4); M[:3, 3] = v[:3]; M[:3, :3] = np.array(v[3:]).reshape(3, 3)
+            _fixes[k] = M
+    return _fixes
 
 
 # ---------------------------------------------------------------- part shapes
@@ -126,6 +128,17 @@ class Shapes:
         p = library().get(key)
         if p is None and "/" in key: p = library().get(key.split("/", 1)[1])
         return p.read_text(encoding="utf-8-sig", errors="replace") if p else None
+
+    def placed(self, ref):
+        """flat() for a part placed by the model: with its correction from fixes(), if it has one."""
+        key = norm(ref)
+        M = None if key in self.custom else fixes().get(key)
+        if M is None: return self.flat(key)
+        if ("placed", key) not in self.memo:
+            sh = self.flat(key)
+            move = lambda a: a @ M[:3, :3].T + M[:3, 3]
+            self.memo[("placed", key)] = sh and (move(sh[0]), sh[1], move(sh[2]), move(sh[3]))
+        return self.memo[("placed", key)]
 
     def flat(self, ref, depth=0):
         """(triangles (n,3,3), colour per triangle (n,), edges (m,2,3), outlines (k,4,3)); None if the file is missing."""
@@ -170,15 +183,13 @@ class Shapes:
         return res
 
     def name(self, ref):
-        """A part's description: Studio's table, else the first line of its file (following '~Moved to')."""
+        """A part's description: from the library's file, else the first line of the one in the .io."""
         key = norm(ref)
-        n = names().get(key.removesuffix(".dat"))
-        if n and n[0]: return n[0]
-        text = self.text(key) or ""
-        first = next((ln[1:].strip(" 0") for ln in text.splitlines() if ln.startswith("0")), "")
-        m = re.match(r"~Moved to (\S+)", first)
-        if m: return self.name(m.group(1) + ".dat")
-        return re.sub(r"\s+", " ", first).lstrip("~") or key.removesuffix(".dat")
+        if key in self.custom:
+            first = next((ln[1:].strip() for ln in self.custom[key].splitlines() if ln.startswith("0")), "")
+        else:
+            first = info(key)[0]
+        return re.sub(r"\s+", " ", first).lstrip("~=_ ") or key.removesuffix(".dat")
 
 
 def pack(shape, scale):
@@ -304,7 +315,7 @@ def layers(parts, shapes):
     so the lowest bottom is the largest y), lowest layer first, each layer cut into runs of up to
     STEP_SIZE neighbouring parts, row by row across the layer."""
     if not parts: return []
-    boxes = [world_box(shapes.flat(k), M) for _, M, k in parts]
+    boxes = [world_box(shapes.placed(k), M) for _, M, k in parts]
     bottom = np.array([b[1][1] for b in boxes]); mid = np.array([(b[0] + b[1]) / 2 for b in boxes])
     order = sorted(range(len(parts)), key=lambda i: (-round(bottom[i] / 8), round(mid[i][2] / 40), mid[i][0]))
     out, cur, layer = [], [], None
@@ -359,7 +370,7 @@ def convert(data, title="Model"):
         for c, M, ref in step:
             key = norm(ref)
             if not key.endswith(".dat"): key += ".dat" if key + ".dat" in library() or key + ".dat" in custom else ""
-            sh = shapes.flat(key)
+            sh = shapes.placed(key)
             if sh is None or not len(sh[0]):
                 missing[ref] += 1; continue
             found.append((c, M, key))
@@ -375,16 +386,16 @@ def convert(data, title="Model"):
         pieces += [(s, c, M, key) for c, M, key in group]; s += 1
     if not pieces: raise BadFile("None of the parts in this file could be found in the part library.")
     used = sorted({p[3] for p in pieces})
-    reach = max(np.abs(shapes.flat(k)[0]).max() for k in used)
+    reach = max(np.abs(shapes.placed(k)[0]).max() for k in used)
     scale = min(50, int(32000 / max(reach, 1)))                        # positions are stored as 16-bit integers
     lots = sorted({(p[3], p[1]) for p in pieces}, key=lambda k: (k[1], k[0]))
     lot_of = {k: i for i, k in enumerate(lots)}
     qty = collections.Counter((p[3], p[1]) for p in pieces)
     order = sorted({p[0] for p in pieces}); step_no = {s: i for i, s in enumerate(order)}
     # world boxes of every part, for the pull-apart directions
-    boxes = [world_box(shapes.flat(key), M) for _, _, M, key in pieces]
+    boxes = [world_box(shapes.placed(key), M) for _, _, M, key in pieces]
     way, under = ways_in(np.array(boxes), np.array([step_no[p[0]] for p in pieces]))
-    bl = lambda k: names().get(k.removesuffix(".dat"), ("", ""))[1] or k.removesuffix(".dat")
+    bl = lambda k: info(k)[1] or k.removesuffix(".dat")
     warn = []
     if missing:
         n = sum(missing.values())
@@ -394,7 +405,7 @@ def convert(data, title="Model"):
     return {
         "meta": {"title": title, "subtitle": f"{len(pieces)} pieces", "converter": VERSION, **({"warnings": warn} if warn else {})},
         "scale": scale,
-        "meshes": {k.removesuffix(".dat"): pack(shapes.flat(k), scale) for k in used},
+        "meshes": {k.removesuffix(".dat"): pack(shapes.placed(k), scale) for k in used},
         "colors": {c: {"name": color(c)[0], "rgba": list(color(c)[1])} for c in sorted({k[1] for k in lots})},
         "lots": [{"part": k.removesuffix(".dat"), "color": c, "qty": qty[(k, c)], "name": shapes.name(k), "bl": bl(k)} for k, c in lots],
         "pieces": [{"l": lot_of[(key, c)], "s": step_no[s], "d": way[i], "u": under[i],
