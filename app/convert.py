@@ -1,7 +1,10 @@
-"""convert.py FILE.io [OUT.json]: a BrickLink Studio .io file -> the viewer's model.json.
+"""convert.py FILE [OUT.json]: a model file -> the viewer's model.json. FILE is a BrickLink Studio .io, an
+LDraw .ldr or .mpd, or a LEGO Digital Designer .lxf.
 
-Reads the model inside the .io (a zip), expands submodels into the main model, keeps Studio's
-step order, and packs each part's 3D shape from the official LDraw Parts Library (CC BY 4.0, ldraw.org).
+Reads the model (inside the .io, a zip; an .ldr or .mpd is the same LDraw text on its own; app/lxf.py turns an .lxf
+into LDraw text, with app/ldraw.xml mapping LDD's parts and colours to LDraw's), expands submodels into
+the main model, keeps the file's step order, and packs each part's 3D shape from the official LDraw Parts Library
+(CC BY 4.0, ldraw.org). Parts packed in the file (a .io's CustomParts, an .mpd's part sections) are used too.
 Nothing is read from a Studio installation.
 
 Submodels are built in place: a submodel's steps come just before the step that adds it, and
@@ -14,6 +17,10 @@ Where things live (override with environment variables):
   LDRAW_DIR   ldraw/ in this project     the LDraw library; `./rb library` downloads it
   app/colors.json                         colour names and shades that replace LDraw's
   app/library_fixes.json                  parts whose LDraw origin differs from the one Studio places them by
+  app/ldraw.xml                           LDD <-> LDraw parts, colours and origins, for .lxf files
+
+The static copy of the site runs this file in the browser (Pyodide, through app/browser.py), which fills in _index
+and swaps read_io: keep those names, and keep to numpy and the standard library.
 """
 import base64, collections, io, json, os, re, sys, zipfile
 from pathlib import Path
@@ -119,8 +126,9 @@ class Shapes:
     """Flattens LDraw part files into triangles (with colours), hard edges and curve outlines.
     Custom parts packed inside the .io are found before the library's."""
 
-    def __init__(self, custom=None):
+    def __init__(self, custom=None, studio=True):
         self.custom = custom or {}
+        self.studio = studio          # placed by Studio's part origins (a .io): apply fixes()
         self.memo = {}
 
     def text(self, key):
@@ -132,7 +140,7 @@ class Shapes:
     def placed(self, ref):
         """flat() for a part placed by the model: with its correction from fixes(), if it has one."""
         key = norm(ref)
-        M = None if key in self.custom else fixes().get(key)
+        M = None if key in self.custom or not self.studio else fixes().get(key)
         if M is None: return self.flat(key)
         if ("placed", key) not in self.memo:
             sh = self.flat(key)
@@ -246,6 +254,38 @@ def read_io(data):
     return read(main), custom
 
 
+PART_TYPE = re.compile(r"\s*0\s+!LDRAW_ORG\s+(Unofficial_)?(Part|Subpart|Primitive|8_Primitive|48_Primitive|Shortcut|Helper)\b", re.I)
+DRAWS = re.compile(r"\s*[2-5]\s")
+
+
+def read_ldraw(data):
+    """.ldr / .mpd bytes -> (model text, {embedded part key: text}). An .mpd's first section is the main model;
+    a later section is a part packed with the model (an !LDRAW_ORG part type, or lines that draw) or else a submodel."""
+    if len(data) > MAX_LDR: raise BadFile("This model file is too large.")
+    text = data.decode("utf-8-sig", errors="replace")
+    if not re.search(r"(?m)^\s*1\s", text):
+        raise BadFile("This file isn't a model this app can read. Choose a .io, .ldr, .mpd or .lxf file.")
+    keep, custom = [], {}
+    for i, (name, lines) in enumerate(submodels(text).items()):
+        if i and any(PART_TYPE.match(ln) or DRAWS.match(ln) for ln in lines): custom[name] = "\n".join(lines[1:])   # without its 0 FILE line, so the first line is its description
+        else: keep += lines
+    return "\n".join(keep), custom
+
+
+def read_model(data):
+    """Upload bytes -> (model text, {custom part key: text}, studio). A zip is a Studio .io or an LDD .lxf (whose
+    model lxf.py turns into LDraw text); anything else is an LDraw .ldr or .mpd. studio: placements follow Studio's
+    part origins, so fixes() apply."""
+    if data[:2] != b"PK": return (*read_ldraw(data), False)
+    try: names = zipfile.ZipFile(io.BytesIO(data)).namelist()
+    except zipfile.BadZipFile: names = []                             # read_io says what's wrong
+    studio_model = any(n in names for n in ("model.ldr", "model2.ldr", "modelv2.ldr"))   # a .io can carry a model.lxfml too
+    if not studio_model and any(n.lower().endswith(".lxfml") for n in names):
+        import lxf
+        return lxf.read(data), {}, False
+    return (*read_io(data), True)
+
+
 def submodels(text):
     """Model text -> ordered {name: [lines]}; the first is the main model."""
     subs, cur = {}, None
@@ -356,13 +396,13 @@ def ways_in(boxes, step):
 
 # ---------------------------------------------------------------- convert
 def convert(data, title="Model"):
-    """.io bytes -> the viewer's model data (a dict). Raises BadFile for files it can't read."""
-    text, custom = read_io(data)
+    """Model file bytes (.io, .ldr, .mpd, .lxf) -> the viewer's model data (a dict). Raises BadFile for files it can't read."""
+    text, custom, studio = read_model(data)
     subs = submodels(text)
     if not subs: raise BadFile("The model in this file is empty.")
     main = next(iter(subs))
     steps = expand(subs, main, np.eye(4), 16)
-    shapes = Shapes(custom)
+    shapes = Shapes(custom, studio)
     pieces, missing, s = [], collections.Counter(), 0
     found_steps = []
     for step in steps:
