@@ -64,22 +64,26 @@ const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'
 const rd=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){}};
 if((rd('lego-rebuilds')||{}).light)document.documentElement.dataset.mode='light';      // same Light mode setting as the viewer
 const RK='build-viewer:recent',recent=rd(RK)||[];
-const card=m=>`<a href="/view?m=${encodeURIComponent(m.id)}"><b>${esc(m.title)}</b><span>${esc(m.subtitle||'')}</span></a>`;
+const card=m=>`<a href="viewer/?m=${encodeURIComponent(m.id)}"><b>${esc(m.title)}</b><span>${esc(m.subtitle||'')}</span></a>`;
 const showRecent=()=>{$('rh').hidden=!recent.length;$('recent').innerHTML=recent.map(card).join('')};showRecent();
-fetch('/api/demos').then(r=>r.json()).then(d=>$('demos').innerHTML=d.map(card).join('')).catch(()=>{});
+// Paths are relative, so the page works from the app's server and from a static copy of the repo (GitHub Pages), where only demos open
+const json=u=>fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+json('demos/shown.json').then(ids=>Promise.all(ids.map(id=>json(`demos/${id}/meta.json`).then(m=>({id,title:m.title||id,subtitle:m.subtitle})).catch(()=>null))))
+  .then(d=>$('demos').innerHTML=d.filter(Boolean).map(card).join('')).catch(()=>{});
 
 const say=(t,err)=>{$('msg').textContent=t;$('msg').classList.toggle('err',!!err)};
 const send=async f=>{
   if(!f)return;if(!/\.io$/i.test(f.name))return say('Choose a BrickLink Studio file ending in .io.',true);
   say('');$('drop').classList.add('busy');$('wtitle').textContent=`Reading ${f.name}…`;
   try{
-    const r=await fetch('/api/convert?name='+encodeURIComponent(f.name),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:f});
+    const r=await fetch('api/convert?name='+encodeURIComponent(f.name),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:f});
+    if(!r.ok&&!/json/.test(r.headers.get('content-type')||''))throw Error("Uploading isn't available on this site yet.");      // a static copy (GitHub Pages): no server to convert files
     const d=await r.json().catch(()=>({error:'The server sent back something unexpected.'}));
     if(!r.ok)throw Error(d.error||'Upload failed.');
     const i=recent.findIndex(m=>m.id===d.id);if(i>=0)recent.splice(i,1);
     recent.unshift({id:d.id,title:d.title,subtitle:`${d.pieces} pieces, ${d.steps} steps`});recent.length=Math.min(recent.length,8);
     try{localStorage.setItem(RK,JSON.stringify(recent))}catch(e){}
-    location.href='/view?m='+encodeURIComponent(d.id);
+    location.href='viewer/?m='+encodeURIComponent(d.id);
   }catch(e){$('drop').classList.remove('busy');say(e.message==='Failed to fetch'?'Could not reach the server. Is it running?':e.message,true)}
 };
 $('file').onchange=e=>{send(e.target.files[0]);e.target.value=''};

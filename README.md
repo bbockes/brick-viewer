@@ -31,15 +31,22 @@ The plan for where this goes next is in [NEXT-STEPS.md](NEXT-STEPS.md).
 Then open http://localhost:8973, drop in a `.io` file, and the viewer opens on the finished model.
 `HOST=0.0.0.0 ./rb serve` opens it to other devices on your network.
 
+### On GitHub Pages
+
+The repo itself is a static copy of the site: https://bbockes.github.io/lego-rebuilds/ (Pages deploys `main` from the
+root; `.nojekyll` serves the files as they are). The pages use relative paths that match the repo's files, so the home
+page lists the demos and the viewer opens them (`viewer/?m=ID` reads `demos/ID/model.json`). Converting uploads and
+saving canvases of several models need `./rb serve`; on the static site the viewer hides those controls.
+
 ## Layout
 
 ```
 rb                   ./rb serve (the app), ./rb convert FILE.io (one file, no server)
 app/convert.py       .io file -> the viewer's model.json
 app/server.py        web server: upload page, viewer, conversions, demo list
-web/index.html       upload page
+index.html           home page: upload, recent uploads, demos
 viewer/index.html    3D viewer; everything model-specific comes from model.json
-demos/               demo models (each folder's model.json and meta.json); `SHOWN` in app/server.py picks the ones the upload page lists
+demos/               demo models (each folder's model.json and meta.json); demos/shown.json picks the ones the home page lists
 scenes/              saved canvases of several models (scenes/ID/scene.json: which models, and x/y/z/yaw for each; app/scenes.py merges them)
 uploads/             converted uploads, one folder per file (by content hash); not in git
 ```

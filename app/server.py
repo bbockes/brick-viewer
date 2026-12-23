@@ -1,10 +1,14 @@
 """server.py [PORT]: the web app. Upload a Studio .io file, then step through it in the 3D viewer.
 
-  GET  /                 upload page (web/index.html)
-  GET  /view?m=ID        the viewer (viewer/index.html) for a demo or an upload
-  GET  /model/ID.json    a model's data: demos/ID/model.json, else uploads/ID/model.json
-  GET  /api/demos        the demo models: [{id, title, subtitle}]
+  GET  /                 upload page (index.html)
+  GET  /viewer/?m=ID     the viewer (viewer/index.html) for a demo, an upload or a scene; /view?m=ID (old links) goes there
+  GET  /model/ID.json    a model's data: demos/ID/model.json, else uploads/ID/model.json, or a scene's models merged
+  GET  /demos/...        demos/shown.json (the demos the home page lists) and each demo's meta.json and model.json, as files
+  GET  /api/models       every demo and upload: [{id, title, subtitle}]
   POST /api/convert      body: the .io file; ?name=FILE.io gives the title. Returns {id, title, pieces, steps, warnings}
+
+The pages use relative paths and the server's paths match the repo's files, so a static copy of the repo
+(GitHub Pages) shows the home page and opens the demos; uploads and scenes need this server.
 
 Uploads are stored by content hash (uploads/ID/model.json), so the same file is converted once
 and every link to it keeps working. Uploading it again after the converter changes converts it again. Listens on 127.0.0.1 unless HOST is set (HOST=0.0.0.0 to share).
@@ -18,8 +22,9 @@ import convert, scenes
 
 ROOT = Path(__file__).resolve().parent.parent
 DEMOS, UPLOADS = ROOT / "demos", ROOT / "uploads"
-SHOWN = ["falcon-75192", "starfighter-5973"]  # the demos the home page lists, in order; the rest can still be opened by link
-PAGES = {"/": ROOT / "web" / "index.html", "/view": ROOT / "viewer" / "index.html"}
+PAGES = {"/": ROOT / "index.html", "/index.html": ROOT / "index.html",
+         "/viewer/": ROOT / "viewer" / "index.html", "/viewer/index.html": ROOT / "viewer" / "index.html"}
+FILES = {"/viewer/figure.json": ROOT / "viewer" / "figure.json", "/demos/shown.json": DEMOS / "shown.json"}
 MAX_UPLOAD = 100 << 20
 ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 lock = threading.Lock()          # one conversion at a time: they share the part cache
@@ -80,19 +85,23 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if self.command != "HEAD": self.wfile.write(body)
 
+    def redirect(self, to):
+        self.send_response(302)
+        self.send_header("Location", to)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def do_GET(self):
-        path = urlparse(self.path).path.rstrip("/") or "/"
-        if path in PAGES:
-            return self.send(200, PAGES[path].read_bytes(), "text/html; charset=utf-8")
-        if path == "/figure.json":
-            return self.send(200, (ROOT / "viewer" / "figure.json").read_bytes(), cache="public, max-age=3600")
-        if path == "/api/demos":
-            out = []
-            for d in (DEMOS / i for i in SHOWN):
-                if (d / "model.json").is_file():
-                    meta = json.loads((d / "meta.json").read_text()) if (d / "meta.json").is_file() else {}
-                    out.append({"id": d.name, "title": meta.get("title", d.name), "subtitle": meta.get("subtitle", "")})
-            return self.send(200, out)
+        url = urlparse(self.path)
+        if url.path in ("/view", "/view/", "/viewer"):      # old links, and the viewer without its slash (its paths are relative to /viewer/)
+            return self.redirect("/viewer/" + ("?" + url.query if url.query else ""))
+        if url.path in PAGES:
+            return self.send(200, PAGES[url.path].read_bytes(), "text/html; charset=utf-8")
+        d = re.match(r"^/demos/([^/]+)/(meta|model)\.json$", url.path)
+        f = FILES.get(url.path) or (DEMOS / d.group(1) / f"{d.group(2)}.json" if d and ID.match(d.group(1)) else None)
+        if f and f.is_file():
+            return self.send(200, f.read_bytes(), cache="public, max-age=3600" if f.name in ("model.json", "figure.json") else "no-cache")
+        path = url.path.rstrip("/") or "/"
         if path == "/api/models":
             return self.send(200, all_models())
         m = re.match(r"^/model/([^/]+)\.json$", path)
