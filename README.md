@@ -1,8 +1,8 @@
-# Build viewer
+# Brick Viewer
 
-A small web app: upload a BrickLink Studio `.io` file and step through the build in 3D. Turn the
-model around, follow Studio's building steps, pull it apart layer by layer, and tick parts off
-a checklist.
+A small web app: upload a model file and step through the build in 3D: a BrickLink Studio `.io`, an LDraw `.ldr`
+or `.mpd`, or a LEGO Digital Designer `.lxf`. Turn the model around, follow its building steps, pull it apart layer
+by layer, and tick parts off a checklist.
 
 **PDF instructions** (the page button) makes a printable booklet in the browser: a cover, every step
 with its parts and a picture, and a parts list. The camera is either automatic, with the model
@@ -28,22 +28,36 @@ The plan for where this goes next is in [NEXT-STEPS.md](NEXT-STEPS.md).
 ./rb serve
 ```
 
-Then open http://localhost:8973, drop in a `.io` file, and the viewer opens on the finished model.
+Then open http://localhost:8973, drop in a model file, and the viewer opens on the finished model.
 `HOST=0.0.0.0 ./rb serve` opens it to other devices on your network.
 
 ### On GitHub Pages
 
-The repo itself is a static copy of the site: https://bbockes.github.io/lego-rebuilds/ (Pages deploys `main` from the
-root; `.nojekyll` serves the files as they are). The pages use relative paths that match the repo's files, so the home
-page lists the demos and the viewer opens them (`viewer/?m=ID` reads `demos/ID/model.json`). Converting uploads and
-saving canvases of several models need `./rb serve`; on the static site the viewer hides those controls.
+https://bbockes.github.io/brick-viewer/ is a static copy of the site, with no server. On each push to `main` the
+workflow in `.github/workflows/pages.yml` downloads the LDraw library and runs `./rb site`, which copies the repo's
+files and adds `library/`: every part file, gzipped, and an index of their names (about 100 MB). Pages must be set to
+deploy from GitHub Actions (Settings → Pages → Source). The pages use relative paths that match the repo's files, so
+the home page lists the demos and the viewer opens them (`viewer/?m=ID` reads `demos/ID/model.json`).
+
+There, a dropped model file is converted in the browser: `app/worker.js` runs `app/convert.py` itself in
+[Pyodide](https://pyodide.org) (Python in WebAssembly, about 9 MB from jsDelivr the first time), through
+`app/browser.py`, which fetches only the part files the model needs. The output is the server's. The model.json is
+kept in the browser (IndexedDB, the 8 most recent), so its link works only there. The Falcon (7,500 parts) takes
+about 11 seconds, small models a few, plus Pyodide's download the first time. Saving canvases of several models needs
+`./rb serve`; on the static site the viewer hides those controls.
+
+To try the static copy locally: `./rb site .site/brick-viewer`, then the "static" preview in `.claude/launch.json`
+serves it at http://localhost:8975/brick-viewer/.
 
 ## Layout
 
 ```
-rb                   ./rb serve (the app), ./rb convert FILE.io (one file, no server)
-app/convert.py       .io file -> the viewer's model.json
+rb                   ./rb serve (the app), ./rb convert FILE (one file, no server), ./rb site OUT (the static copy)
+app/convert.py       model file (.io, .ldr, .mpd, .lxf) -> the viewer's model.json
+app/lxf.py           LEGO Digital Designer .lxf -> LDraw text, for convert.py; app/ldraw.xml maps LDD's parts and colours
 app/server.py        web server: upload page, viewer, conversions, demo list
+app/site.py          the static copy for GitHub Pages: the repo's files and the part library, gzipped (library/)
+app/worker.js        on the static copy: converts a model file in the browser with convert.py in Pyodide (app/browser.py)
 index.html           home page: upload, recent uploads, demos
 viewer/index.html    3D viewer; everything model-specific comes from model.json
 demos/               demo models (each folder's model.json and meta.json); demos/shown.json picks the ones the home page lists
@@ -53,15 +67,17 @@ uploads/             converted uploads, one folder per file (by content hash); n
 
 ## How a file is converted
 
-- The model inside the `.io` (a zip) is read with its steps in Studio's order.
+- The model is read with its steps in the file's order: the LDraw model inside a `.io` (a zip), an `.ldr` or `.mpd`
+  as it is, or an `.lxf` (a zip of LDD's XML) turned into LDraw by `app/lxf.py`, which takes each LDD part and
+  colour's LDraw counterpart from `app/ldraw.xml`, and steps from LDD's building guide when the file has one.
 - Submodels are built in place: their steps come just before the step that adds them, and
   copies of one submodel added in the same step are built together.
 - Any step with more than 15 parts (including a whole model saved without steps) is split into
   smaller steps: lowest layer first, up to 10 neighbouring parts a step. Smaller steps stay as
   they were set in Studio. Change `SPLIT_OVER` and `STEP_SIZE` in `app/convert.py` to adjust.
 - Each part's 3D shape comes from the official LDraw Parts Library, not from BrickLink Studio.
-  Names and BrickLink numbers come from the headers of those files, and custom parts packed in the
-  `.io` are used too. `app/colors.json` replaces some of LDraw's colour shades, and
+  Names and BrickLink numbers come from the headers of those files, and parts packed in the file
+  (a `.io`'s custom parts, an `.mpd`'s part sections) are used too. `app/colors.json` replaces some of LDraw's colour shades, and
   `app/library_fixes.json` realigns the few parts whose origin differs from Studio's.
 - For pulling apart, each part slides off the earlier parts it touches. This is worked out from
   the parts' boxes, so a few parts on side studs or hinges may slide an unexpected way.
@@ -78,3 +94,6 @@ run `./rb library` once to download it into `ldraw/`, or set `LDRAW_DIR`. BrickL
 
 Part shapes are from the [LDraw Parts Library](https://www.ldraw.org), licensed
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (some older parts CC BY 2.0; each file says which).
+
+The LDD to LDraw mapping (`app/ldraw.xml`) is maintained by Sylvain Sauvage, https://gitlab.com/sylvainls/lxf2ldr; it
+has no explicit licence and is shared as free to use and modify.

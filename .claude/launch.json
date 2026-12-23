@@ -14,6 +14,13 @@
       "runtimeArgs": ["serve", "8974"],
       "port": 8974,
       "url": "http://localhost:8974"
+    },
+    {
+      "name": "static",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8975", "--bind", "127.0.0.1", "--directory", ".site"],
+      "port": 8975,
+      "url": "http://localhost:8975"
     }
   ]
 }

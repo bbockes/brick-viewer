@@ -1,6 +1,6 @@
 # Next steps: an instructions tool for MOC designers
 
-The plan for turning the build viewer into something designers pay for. It covers what to build,
+The plan for turning Brick Viewer into something designers pay for. It covers what to build,
 in what order, and what to check first. It is not a marketplace: designers keep selling wherever
 they already do, and this tool makes and protects their instructions.
 

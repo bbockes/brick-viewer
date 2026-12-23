@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" data-mode="dark"><head><meta charset="utf-8">
 <title>Build Guide</title>
-<meta name="claude:search" content="Interactive 3D building instructions for a model uploaded as a BrickLink Studio .io file. Step through the build while the camera turns to show each step's new parts, pull the layers apart with a slider, switch to a colored wireframe view, turn it with an draggable orientation cube over a stud-grid floor, and tick parts off a checklist. A clean, minimal digital version of a paper instruction booklet.">
+<link rel="icon" type="image/png" href="../favicon.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="claude:search" content="Interactive 3D building instructions for a model uploaded as a BrickLink Studio .io, LDraw .ldr or .mpd, or LEGO Digital Designer .lxf file. Step through the build while the camera turns to show each step's new parts, pull the layers apart with a slider, switch to a colored wireframe view, turn it with an draggable orientation cube over a stud-grid floor, and tick parts off a checklist. A clean, minimal digital version of a paper instruction booklet.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <style>
@@ -306,7 +307,8 @@ document.documentElement.dataset.mode=saved.light||(saved.light==null&&saved.dar
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved));if(PKEY)localStorage.setItem(PKEY,JSON.stringify(prog))}catch(e){}};
 // ?m=ID loads /model/ID.json from the app's server (a demo, an upload or a scene); a published guide has its model.json beside the page.
 // Paths are relative to the page (the server serves it at /viewer/), so a static copy of the repo (GitHub Pages) works too: there
-// model/ID.json is missing and the demo's own demos/ID/model.json loads instead. STATIC: no server, so no uploads or saved canvases.
+// model/ID.json is missing and the demo's own demos/ID/model.json loads instead, or else a file the home page converted in this
+// browser (app/worker.js keeps them in IndexedDB). STATIC: no server, so no uploads or saved canvases.
 const MP=new URLSearchParams(location.search).get('m'),SRC=MP&&/^[\w-]+$/.test(MP)?`../model/${MP}.json`:'model.json';
 let STATIC=SRC==='model.json';
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -317,9 +319,12 @@ const load=async url=>{const r=await fetch(url,{cache:'no-cache'});if(!r.ok)thro
   for(;;){const{done,value}=await rd.read();if(done)break;bits.push(value);got+=value.length;const t=total>=got?total:0;
     $('loadmsg').textContent=`Loading 3D parts… ${(got/1e6).toFixed(1)}${t?' of '+(t/1e6).toFixed(1):''} MB`;$('loadfill').style.width=(t?got/t*100:Math.min(95,got/3e4))+'%'}
   return JSON.parse(new TextDecoder().decode(await new Blob(bits).arrayBuffer()))};
+const onDevice=id=>new Promise(ok=>{try{const r=indexedDB.open('brick-viewer',1);r.onupgradeneeded=()=>r.result.createObjectStore('models');r.onerror=()=>ok(null);
+  r.onsuccess=()=>{const q=r.result.transaction('models').objectStore('models').get(id);q.onsuccess=()=>{ok(q.result||null);r.result.close()};q.onerror=()=>ok(null)}}catch(e){ok(null)}});
 const main=async()=>{
   if(!window.THREE||!THREE.OrbitControls)return fail('The 3D library could not load. Check your connection and reload.');
-  const D=await load(SRC).catch(e=>{if(STATIC||e.message!=='404')throw e;STATIC=true;return load(`../demos/${MP}/model.json`)}),N=D.pieces.reduce((a,p)=>Math.max(a,p.s+1),0),V=THREE.Vector3;
+  const D=await load(SRC).catch(e=>{if(STATIC||e.message!=='404')throw e;STATIC=true;
+    return load(`../demos/${MP}/model.json`).catch(async x=>{const s=x.message==='404'&&await onDevice(MP);if(!s)throw x;return JSON.parse(s)})}),N=D.pieces.reduce((a,p)=>Math.max(a,p.s+1),0),V=THREE.Vector3;
   const meta=D.meta||{},done='Finished build',MK=meta.key||MP||'model';
   PKEY=KEY+':'+MK;prog=rd(PKEY)||(MK===OLD&&rd(OLD))||{};prog={step:prog.step,steps:prog.steps||{},got:prog.got||{},views:prog.views||{}};
   if(meta.title){$('mtitle').textContent=meta.title;document.title=meta.title+' Build Guide'}$('msub').textContent=meta.subtitle||'';
@@ -745,7 +750,7 @@ const main=async()=>{
   let adding=false,catalog=null;
   const slist=()=>{if($('spop').hidden)return;const rows=GR,many=true;
     $('spop').innerHTML=rows.map((g,i)=>`<div class="srow${i===moveG?' on':''}${i===SEL?' sel':''}"><button class="sname" data-a="sel" data-i="${i}" aria-pressed="${i===SEL}" title="Select ${esc(g.title)}: show its steps and go to it">${esc(g.title)}</button>${STATIC?'':`<button data-a="rm" data-i="${i}" title="Take off the canvas" aria-label="Remove ${esc(g.title)}">✕</button>`}</div>`).join('')+(STATIC?'':
-      `<button class="sadd" data-up="1">Upload a .io file…</button>`+
+      `<button class="sadd" data-up="1">Upload a model file…</button>`+
       `<button class="sadd" id="sadd">${adding?'Cancel':'Add a demo or saved model…'}</button>`+(adding?`<div class="spick">${catalog?catalog.map(m=>`<button data-add="${esc(m.id)}">${esc(m.title)}<small>${esc(m.subtitle||'')}</small></button>`).join(''):'<div class="snote">Loading…</div>'}</div>`:''))};
   window.__slist=slist;
   $('scn').onclick=e=>{e.stopPropagation();spop($('spop').hidden)};
@@ -753,15 +758,15 @@ const main=async()=>{
   const post=(u,b)=>fetch(u,{method:'POST',body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
   const addModel=async(id,t)=>{if(t)t.disabled=true;try{if(SID){await post(`../api/scene/${SID}/add`,{model:id});location.reload()}
       else if(MP){const r=await post('../api/scene',{title:(meta.title||'Scene')+' + more',models:[MP,id]});location.href='./?m='+r.id}}catch(x){if(t)t.disabled=false;hint2('<b>Could not add that model</b>Try again.')}};
-  const up=document.createElement('input');up.type='file';up.accept='.io';up.hidden=true;document.body.appendChild(up);
+  const up=document.createElement('input');up.type='file';up.accept='.io,.ldr,.mpd,.lxf';up.hidden=true;document.body.appendChild(up);
   up.onchange=async()=>{const f=up.files[0];up.value='';if(!f)return;
     if(STATIC)return hint2("<b>Could not read that file</b>Uploading isn't available on this site yet.");
-    if(!/\.io$/i.test(f.name))return hint2('<b>That is not a .io file</b>Pick a BrickLink Studio file.');
+    if(!/\.(io|ldr|mpd|lxf)$/i.test(f.name))return hint2('<b>That is not a model file</b>Pick a .io, .ldr, .mpd or .lxf file.');
     hint2(`<b>Reading ${esc(f.name)}…</b>Big models take a few seconds.`);
     try{const r=await fetch('../api/convert?name='+encodeURIComponent(f.name),{method:'POST',body:f}),j=await r.json();if(!r.ok)throw Error(j.error||r.status);catalog=null;await addModel(j.id)}
-    catch(x){hint2(`<b>Could not read that file</b>${esc(x.message||'Try another .io file.')}`)}};
+    catch(x){hint2(`<b>Could not read that file</b>${esc(x.message||'Try another file.')}`)}};
   $('stage').addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
-  $('stage').addEventListener('drop',e=>{const f=e.dataTransfer?.files;if(!f||!f.length)return;e.preventDefault();up.files=f;up.onchange()});      // drop a .io file anywhere on the canvas to add it
+  $('stage').addEventListener('drop',e=>{const f=e.dataTransfer?.files;if(!f||!f.length)return;e.preventDefault();up.files=f;up.onchange()});      // drop a model file anywhere on the canvas to add it
   $('spop').onclick=async e=>{const t=e.target.closest('button');if(!t)return;
     if(t.dataset.up){up.click();return}
     if(t.id==='sadd'){adding=!adding;slist();if(adding&&!catalog){catalog=await fetch('../api/models').then(r=>r.json()).catch(()=>[]);slist()}return}

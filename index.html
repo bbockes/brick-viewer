@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" data-mode="dark"><head><meta charset="utf-8">
-<title>Build Viewer</title>
+<title>Brick Viewer</title>
+<link rel="icon" type="image/png" href="favicon.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="Upload a BrickLink Studio .io file and step through the build in 3D.">
+<meta name="description" content="Upload a BrickLink Studio, LDraw or LEGO Digital Designer model and step through the build in 3D.">
 <style>
 :root{color-scheme:light dark;--font:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;
 --bg:light-dark(#f5f5f7,#000);--panel:light-dark(#fff,#1c1c1e);--ink:light-dark(#1d1d1f,#f5f5f7);--soft:light-dark(#6e6e73,#98989d);
@@ -38,13 +39,13 @@ footer{margin-top:56px;font-size:13px;color:var(--soft)}
 </style></head><body>
 <main>
   <h1>See your build, step by step</h1>
-  <p class="lead">Upload a BrickLink Studio <b>.io</b> file to turn it around in 3D, follow Studio's building steps and pull it apart layer by layer.</p>
+  <p class="lead">Upload a BrickLink Studio <b>.io</b>, LDraw <b>.ldr</b> or <b>.mpd</b>, or LEGO Digital Designer <b>.lxf</b> file to turn it around in 3D, follow its building steps and pull it apart layer by layer.</p>
 
   <label class="drop" id="drop" tabindex="0" aria-describedby="msg">
-    <input type="file" id="file" accept=".io">
+    <input type="file" id="file" accept=".io,.ldr,.mpd,.lxf">
     <div class="idle">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 14v3.5A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5V14"/></svg>
-      <b>Drop a .io file here</b><small>or click to choose one</small>
+      <b>Drop a model file here</b><small>or click to choose one</small>
     </div>
     <div class="working" role="status"><div class="spin"></div><b id="wtitle">Reading your model…</b><small>Big models can take a little while.</small></div>
   </label>
@@ -56,7 +57,7 @@ footer{margin-top:56px;font-size:13px;color:var(--soft)}
   <h2>Demo models</h2>
   <div class="list" id="demos"></div><p class="none">No demos available.</p>
 
-  <footer>Files are converted on this server and kept, so a model's link keeps working. Part shapes come from the <a href="https://www.ldraw.org">LDraw</a> Parts Library, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
+  <footer><span id="kept">Files are converted on this server and kept, so a model's link keeps working.</span> Part shapes come from the <a href="https://www.ldraw.org">LDraw</a> Parts Library, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
 </main>
 <script>
 {
@@ -72,14 +73,28 @@ json('demos/shown.json').then(ids=>Promise.all(ids.map(id=>json(`demos/${id}/met
   .then(d=>$('demos').innerHTML=d.filter(Boolean).map(card).join('')).catch(()=>{});
 
 const say=(t,err)=>{$('msg').textContent=t;$('msg').classList.toggle('err',!!err)};
+// With the app's server (./rb serve) files are converted there. A static copy of the site (GitHub Pages) has no server:
+// app/worker.js converts them in the browser and keeps them in IndexedDB, and the viewer opens them from there.
+const server=fetch('api/models',{cache:'no-store'}).then(r=>r.ok&&/json/.test(r.headers.get('content-type')||'')).catch(()=>false);
+server.then(s=>{if(!s)$('kept').textContent='Files are converted in your browser and kept on this device.'});
+let worker=null;
+const warm=()=>server.then(s=>{if(!s&&!worker)worker=new Worker('app/worker.js',{type:'module'})});      // starts loading the converter
+const upload=async f=>{
+  const r=await fetch('api/convert?name='+encodeURIComponent(f.name),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:f});
+  const d=await r.json().catch(()=>({error:'The server sent back something unexpected.'}));
+  if(!r.ok)throw Error(d.error||'Upload failed.');
+  return d};
+const here=async f=>{
+  await warm();const file=await f.arrayBuffer();
+  const d=await new Promise((ok,no)=>{worker.onmessage=e=>ok(e.data);worker.onerror=e=>{e.preventDefault();worker=null;no(Error("Uploading isn't available on this site yet."))};
+    worker.postMessage({file,name:f.name,keep:recent.map(m=>m.id)},[file])});
+  if(d.error)throw Error(d.error);
+  return d};
 const send=async f=>{
-  if(!f)return;if(!/\.io$/i.test(f.name))return say('Choose a BrickLink Studio file ending in .io.',true);
+  if(!f)return;if(!/\.(io|ldr|mpd|lxf)$/i.test(f.name))return say('Choose a .io, .ldr, .mpd or .lxf file.',true);
   say('');$('drop').classList.add('busy');$('wtitle').textContent=`Reading ${f.name}…`;
   try{
-    const r=await fetch('api/convert?name='+encodeURIComponent(f.name),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:f});
-    if(!r.ok&&!/json/.test(r.headers.get('content-type')||''))throw Error("Uploading isn't available on this site yet.");      // a static copy (GitHub Pages): no server to convert files
-    const d=await r.json().catch(()=>({error:'The server sent back something unexpected.'}));
-    if(!r.ok)throw Error(d.error||'Upload failed.');
+    const d=await(await server?upload(f):here(f));
     const i=recent.findIndex(m=>m.id===d.id);if(i>=0)recent.splice(i,1);
     recent.unshift({id:d.id,title:d.title,subtitle:`${d.pieces} pieces, ${d.steps} steps`});recent.length=Math.min(recent.length,8);
     try{localStorage.setItem(RK,JSON.stringify(recent))}catch(e){}
@@ -87,6 +102,7 @@ const send=async f=>{
   }catch(e){$('drop').classList.remove('busy');say(e.message==='Failed to fetch'?'Could not reach the server. Is it running?':e.message,true)}
 };
 $('file').onchange=e=>{send(e.target.files[0]);e.target.value=''};
+$('drop').addEventListener('click',warm);$('drop').addEventListener('dragenter',warm);
 $('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
 for(const t of['dragenter','dragover'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.add('over')});
 for(const t of['dragleave','drop'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.remove('over')});

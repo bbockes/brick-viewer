@@ -1,6 +1,7 @@
-# Build viewer
+# Brick Viewer
 
-A web app: users upload a BrickLink Studio `.io` file and step through the build in the 3D viewer.
+A web app: users upload a model file (BrickLink Studio `.io`, LDraw `.ldr`/`.mpd`, or LEGO Digital Designer `.lxf`)
+and step through the build in the 3D viewer.
 See README.md for the layout and how a file is converted, and NEXT-STEPS.md for the product
 plan (an instructions tool for MOC designers, with licence keys for buyers) and build order.
 

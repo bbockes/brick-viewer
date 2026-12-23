@@ -1,11 +1,12 @@
-"""server.py [PORT]: the web app. Upload a Studio .io file, then step through it in the 3D viewer.
+"""server.py [PORT]: the web app. Upload a model file (.io, .ldr, .mpd, .lxf), then step through it in the 3D viewer.
 
   GET  /                 upload page (index.html)
   GET  /viewer/?m=ID     the viewer (viewer/index.html) for a demo, an upload or a scene; /view?m=ID (old links) goes there
   GET  /model/ID.json    a model's data: demos/ID/model.json, else uploads/ID/model.json, or a scene's models merged
   GET  /demos/...        demos/shown.json (the demos the home page lists) and each demo's meta.json and model.json, as files
+  GET  /favicon.png      the site's icon, and /apple-touch-icon.png for iPhone home screens
   GET  /api/models       every demo and upload: [{id, title, subtitle}]
-  POST /api/convert      body: the .io file; ?name=FILE.io gives the title. Returns {id, title, pieces, steps, warnings}
+  POST /api/convert      body: the model file; ?name=FILE.io (or .ldr, .mpd, .lxf) gives the title. Returns {id, title, pieces, steps, warnings}
 
 The pages use relative paths and the server's paths match the repo's files, so a static copy of the repo
 (GitHub Pages) shows the home page and opens the demos; uploads and scenes need this server.
@@ -24,7 +25,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DEMOS, UPLOADS = ROOT / "demos", ROOT / "uploads"
 PAGES = {"/": ROOT / "index.html", "/index.html": ROOT / "index.html",
          "/viewer/": ROOT / "viewer" / "index.html", "/viewer/index.html": ROOT / "viewer" / "index.html"}
-FILES = {"/viewer/figure.json": ROOT / "viewer" / "figure.json", "/demos/shown.json": DEMOS / "shown.json"}
+FILES = {"/viewer/figure.json": ROOT / "viewer" / "figure.json", "/demos/shown.json": DEMOS / "shown.json",
+         "/favicon.png": ROOT / "favicon.png", "/apple-touch-icon.png": ROOT / "apple-touch-icon.png"}
 MAX_UPLOAD = 100 << 20
 ID = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 lock = threading.Lock()          # one conversion at a time: they share the part cache
@@ -72,7 +74,7 @@ def all_models():
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "BuildViewer"
+    server_version = "BrickViewer"
 
     def send(self, code, body, kind="application/json", cache="no-cache"):
         if isinstance(body, (dict, list)): body = json.dumps(body).encode()
@@ -100,7 +102,9 @@ class Handler(BaseHTTPRequestHandler):
         d = re.match(r"^/demos/([^/]+)/(meta|model)\.json$", url.path)
         f = FILES.get(url.path) or (DEMOS / d.group(1) / f"{d.group(2)}.json" if d and ID.match(d.group(1)) else None)
         if f and f.is_file():
-            return self.send(200, f.read_bytes(), cache="public, max-age=3600" if f.name in ("model.json", "figure.json") else "no-cache")
+            png = f.suffix == ".png"
+            return self.send(200, f.read_bytes(), "image/png" if png else "application/json",
+                             cache="public, max-age=3600" if png or f.name in ("model.json", "figure.json") else "no-cache")
         path = url.path.rstrip("/") or "/"
         if path == "/api/models":
             return self.send(200, all_models())
@@ -124,7 +128,7 @@ class Handler(BaseHTTPRequestHandler):
         if size > MAX_UPLOAD: return self.send(413, {"error": f"The file is larger than {MAX_UPLOAD >> 20} MB."})
         data = self.rfile.read(size)
         name = unquote(parse_qs(url.query).get("name", ["Model"])[0])
-        title = re.sub(r"\.io$", "", os.path.basename(name), flags=re.I).strip()[:80] or "Model"
+        title = re.sub(r"\.(io|ldr|mpd|lxf)$", "", os.path.basename(name), flags=re.I).strip()[:80] or "Model"
         mid = hashlib.sha256(data).hexdigest()[:16]
         out = UPLOADS / mid / "model.json"
         try:
@@ -189,5 +193,5 @@ if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get("PORT", 8973))
     host = os.environ.get("HOST", "127.0.0.1")
     convert.library(); convert.colors(); convert.fixes()        # load the part library before the first upload
-    print(f"Build viewer on http://{'localhost' if host == '127.0.0.1' else host}:{port}", flush=True)
+    print(f"Brick Viewer on http://{'localhost' if host == '127.0.0.1' else host}:{port}", flush=True)
     ThreadingHTTPServer((host, port), Handler).serve_forever()

@@ -19,8 +19,8 @@ Where things live (override with environment variables):
   app/library_fixes.json                  parts whose LDraw origin differs from the one Studio places them by
   app/ldraw.xml                           LDD <-> LDraw parts, colours and origins, for .lxf files
 
-The static copy of the site runs this file in the browser (Pyodide, through app/browser.py), which fills in _index
-and swaps read_io: keep those names, and keep to numpy and the standard library.
+The static copy of the site runs this file and app/lxf.py in the browser (Pyodide, through app/browser.py), which
+fills in _index and swaps read_model: keep those names, and keep to numpy and the standard library.
 """
 import base64, collections, io, json, os, re, sys, zipfile
 from pathlib import Path

@@ -1,0 +1,41 @@
+# Publishes the site to GitHub Pages: the repo's files plus library/, the LDraw part library the browser converts .io files
+# with (app/site.py builds it; see README). Needs Settings → Pages → Source: GitHub Actions.
+name: Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      # the library is downloaded again only when ldraw.org publishes a new one
+      - name: Find the library's version
+        id: ldraw
+        run: echo "etag=$(curl -fsSI https://library.ldraw.org/library/updates/complete.zip | grep -i '^etag:' | cut -d' ' -f2- | tr -dc 'A-Za-z0-9-')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: ldraw
+          key: ldraw-${{ steps.ldraw.outputs.etag }}
+      - run: "[ -d ldraw ] || PY=python3 ./rb library"
+      - run: PY=python3 ./rb site _site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v5
